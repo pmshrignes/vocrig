@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="VOCRIG Healthcare Vocational Education - Practical learning, OJT, internship and career opportunities.">
+<title>Healthcare | VOCRIG – Vocational Education</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--sky:#eaf4fb;--teal:#0f766e;--ink:#243447;--muted:#627487;--white:#fff;--line:#dce6ee;--gold:#f4b942}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;color:var(--ink);line-height:1.65;background:#f7fafc}
+a{text-decoration:none;color:inherit}.wrap{width:min(1120px,92%);margin:auto}
+header{background:var(--navy);color:white;position:sticky;top:0;z-index:10;box-shadow:0 3px 14px #102a4322}
+.nav{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-size:1.35rem;font-weight:800;letter-spacing:.5px}.brand span{color:#7dd3fc}
+nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}nav a{font-size:.93rem;color:#eaf4fb}nav a:hover{color:#7dd3fc}
+.lang{border:1px solid #8ba6bd;background:transparent;color:white;padding:7px 12px;border-radius:8px;cursor:pointer}
+.hero{background:linear-gradient(120deg,#102a43ed,#1769aadf),linear-gradient(45deg,#0f766e,#1769aa);color:white;padding:76px 0 68px}
+.hero-grid{display:grid;grid-template-columns:1.4fr .8fr;gap:38px;align-items:center}.eyebrow{color:#bae6fd;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-size:.82rem}
+h1{font-size:clamp(2.2rem,5vw,3.7rem);line-height:1.15;margin:12px 0 18px}.hero p{font-size:1.08rem;color:#e4f1fa;max-width:650px}
+.btn{display:inline-block;background:var(--gold);color:#172b3d;font-weight:700;padding:12px 20px;border-radius:9px;margin-top:14px}.hero-card{background:#ffffff14;border:1px solid #ffffff40;border-radius:18px;padding:25px;backdrop-filter:blur(5px)}
+.hero-card strong{font-size:2.3rem;display:block;color:#fff}.hero-card small{color:#d8eafa}
+section{padding:62px 0}.section-head{text-align:center;max-width:720px;margin:0 auto 32px}.section-head h2{color:var(--navy);font-size:2rem;margin:0 0 8px}.section-head p{color:var(--muted);margin:0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 5px 18px #17324a08}.card .ico{font-size:1.8rem}.card h3{color:var(--navy);margin:10px 0 7px}.card p{margin:0;color:var(--muted)}
+.soft{background:var(--sky)}.classes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.classbox{background:white;border-radius:13px;padding:20px;text-align:center;border:1px solid var(--line)}.classbox b{font-size:1.8rem;color:var(--blue);display:block}.classbox span{color:var(--muted);font-size:.9rem}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}.panel{background:white;border-radius:16px;padding:26px;border:1px solid var(--line)}.ticks{padding:0;list-style:none}.ticks li{padding:8px 0;border-bottom:1px dashed var(--line)}.ticks li:before{content:"✓";color:var(--teal);font-weight:bold;margin-right:10px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.step{padding:18px;background:white;border-radius:12px;border-top:4px solid var(--teal)}.step b{color:var(--navy);display:block;margin-bottom:6px}
+.career{background:var(--navy);color:white}.career .section-head h2,.career .section-head p{color:white}.career .card{background:#ffffff0d;border-color:#ffffff25;color:white}.career .card h3,.career .card p{color:white}
+.cta{background:linear-gradient(110deg,#eaf4fb,#d9f3ee);border:1px solid #c9e5e5;border-radius:18px;padding:32px;text-align:center}.cta h2{color:var(--navy);margin:0 0 8px}
+footer{background:#0b1f32;color:#c8d6e2;padding:28px 0;text-align:center}footer strong{color:white}.note{font-size:.88rem;color:var(--muted)}
+@media(max-width:760px){.nav{padding:12px 0;align-items:flex-start;flex-direction:column}nav{gap:12px}.hero-grid,.split{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.classes,.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.cards{grid-template-columns:1fr}.hero{padding:54px 0}.classes,.steps{grid-template-columns:1fr 1fr}section{padding:46px 0}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap nav">
+  <a class="brand" href="index.html">VOC<span>RIG</span></a>
+  <nav aria-label="Main navigation">
+   <a href="index.html" data-hi="होम" data-en="Home">होम</a>
+   <a href="#about" data-hi="परिचय" data-en="About">परिचय</a>
+   <a href="#learning" data-hi="प्रशिक्षण" data-en="Training">प्रशिक्षण</a>
+   <a href="#career" data-hi="करियर" data-en="Career">करियर</a>
+   <a href="#admission" data-hi="प्रवेश" data-en="Admission">प्रवेश</a>
+  </nav>
+  <button class="lang" id="langBtn" type="button">English</button>
+ </div>
+</header>
+
+<main>
+<section class="hero">
+ <div class="wrap hero-grid">
+  <div>
+   <div class="eyebrow" data-hi="व्यावसायिक शिक्षा • स्वास्थ्य सेवा" data-en="VOCATIONAL EDUCATION • HEALTHCARE">व्यावसायिक शिक्षा • स्वास्थ्य सेवा</div>
+   <h1 data-hi="Healthcare Trade" data-en="Healthcare Trade">Healthcare Trade</h1>
+   <p data-hi="सीखें, अभ्यास करें और स्वास्थ्य सेवा के क्षेत्र में अपने भविष्य की मजबूत नींव तैयार करें। हमारा उद्देश्य विद्यार्थियों में ज्ञान, व्यावहारिक कौशल, स्वच्छता, सुरक्षा और संवेदनशील रोगी-व्यवहार विकसित करना है।" data-en="Learn, practise and build a strong foundation for a future in healthcare. We aim to develop knowledge, practical skills, hygiene, safety and compassionate patient care.">सीखें, अभ्यास करें और स्वास्थ्य सेवा के क्षेत्र में अपने भविष्य की मजबूत नींव तैयार करें। हमारा उद्देश्य विद्यार्थियों में ज्ञान, व्यावहारिक कौशल, स्वच्छता, सुरक्षा और संवेदनशील रोगी-व्यवहार विकसित करना है।</p>
+   <a class="btn" href="#learning" data-hi="प्रशिक्षण देखें →" data-en="Explore Training →">प्रशिक्षण देखें →</a>
+  </div>
+  <div class="hero-card">
+   <strong>Learn • Practise • Care</strong>
+   <p data-hi="कक्षा-कक्ष से कौशल प्रयोगशाला तक और फिर कार्यस्थल के वास्तविक अनुभव तक।" data-en="From classroom learning to skill-lab practice and real workplace exposure.">कक्षा-कक्ष से कौशल प्रयोगशाला तक और फिर कार्यस्थल के वास्तविक अनुभव तक।</p>
+   <small>VOCRIG | Healthcare Education</small>
+  </div>
+ </div>
+</section>
+
+<section id="about">
+ <div class="wrap">
+  <div class="section-head"><h2 data-hi="Healthcare Trade का परिचय" data-en="About Healthcare Trade">Healthcare Trade का परिचय</h2>
+   <p data-hi="स्वास्थ्य सेवा क्षेत्र में आवश्यक आधारभूत ज्ञान और रोजगारोन्मुख कौशल का विकास।" data-en="Building foundational knowledge and job-oriented skills required in the healthcare sector.">स्वास्थ्य सेवा क्षेत्र में आवश्यक आधारभूत ज्ञान और रोजगारोन्मुख कौशल का विकास।</p></div>
+  <div class="cards">
+   <article class="card"><div class="ico">📘</div><h3 data-hi="सैद्धांतिक ज्ञान" data-en="Theory">सैद्धांतिक ज्ञान</h3><p data-hi="मानव शरीर, स्वास्थ्य, रोग, पोषण, संक्रमण नियंत्रण और स्वास्थ्य सेवाओं की जानकारी।" data-en="Understanding the human body, health, illness, nutrition, infection control and healthcare services.">मानव शरीर, स्वास्थ्य, रोग, पोषण, संक्रमण नियंत्रण और स्वास्थ्य सेवाओं की जानकारी।</p></article>
+   <article class="card"><div class="ico">🩺</div><h3 data-hi="व्यावहारिक कौशल" data-en="Practical Skills">व्यावहारिक कौशल</h3><p data-hi="Vital signs, प्राथमिक सहायता, रोगी की देखभाल और उपकरणों का सुरक्षित उपयोग।" data-en="Vital signs, first aid, patient care and safe use of healthcare equipment.">Vital signs, प्राथमिक सहायता, रोगी की देखभाल और उपकरणों का सुरक्षित उपयोग।</p></article>
+   <article class="card"><div class="ico">🤝</div><h3 data-hi="सेवा एवं संवेदनशीलता" data-en="Care & Empathy">सेवा एवं संवेदनशीलता</h3><p data-hi="संचार, सहानुभूति, गोपनीयता, सम्मान और टीम के साथ कार्य करने की क्षमता।" data-en="Communication, empathy, privacy, respect and the ability to work as part of a team.">संचार, सहानुभूति, गोपनीयता, सम्मान और टीम के साथ कार्य करने की क्षमता।</p></article>
+  </div>
+ </div>
+</section>
+
+<section class="soft">
+ <div class="wrap">
+  <div class="section-head"><h2 data-hi="कक्षा 9वीं से 12वीं तक" data-en="Classes 9 to 12">कक्षा 9वीं से 12वीं तक</h2><p data-hi="विद्यार्थियों को क्रमबद्ध तरीके से स्वास्थ्य सेवा संबंधी ज्ञान और कौशल सिखाए जाते हैं।" data-en="Students progressively develop healthcare knowledge and practical skills.">विद्यार्थियों को क्रमबद्ध तरीके से स्वास्थ्य सेवा संबंधी ज्ञान और कौशल सिखाए जाते हैं।</p></div>
+  <div class="classes">
+   <div class="classbox"><b>09</b><span data-hi="कक्षा 9वीं" data-en="Class 9">कक्षा 9वीं</span></div>
+   <div class="classbox"><b>10</b><span data-hi="कक्षा 10वीं" data-en="Class 10">कक्षा 10वीं</span></div>
+   <div class="classbox"><b>11</b><span data-hi="कक्षा 11वीं" data-en="Class 11">कक्षा 11वीं</span></div>
+   <div class="classbox"><b>12</b><span data-hi="कक्षा 12वीं" data-en="Class 12">कक्षा 12वीं</span></div>
+  </div>
+ </div>
+</section>
+
+<section id="learning">
+ <div class="wrap">
+  <div class="section-head"><h2 data-hi="प्रशिक्षण एवं सीखने की गतिविधियाँ" data-en="Training & Learning Activities">प्रशिक्षण एवं सीखने की गतिविधियाँ</h2><p data-hi="करके सीखना (Learning by Doing) व्यावसायिक शिक्षा का महत्वपूर्ण हिस्सा है।" data-en="Learning by doing is an important part of vocational education.">करके सीखना (Learning by Doing) व्यावसायिक शिक्षा का महत्वपूर्ण हिस्सा है।</p></div>
+  <div class="split">
+   <div class="panel"><h3 data-hi="कौशल प्रयोगशाला में अभ्यास" data-en="Skill Lab Practice">कौशल प्रयोगशाला में अभ्यास</h3>
+    <ul class="ticks"><li data-hi="Vital Signs – तापमान, नाड़ी, श्वसन एवं रक्तचाप" data-en="Vital signs – temperature, pulse, respiration and blood pressure">Vital Signs – तापमान, नाड़ी, श्वसन एवं रक्तचाप</li>
+    <li data-hi="हाथों की स्वच्छता एवं संक्रमण नियंत्रण" data-en="Hand hygiene and infection prevention">हाथों की स्वच्छता एवं संक्रमण नियंत्रण</li>
+    <li data-hi="प्राथमिक सहायता एवं Basic Life Support की आधारभूत जानकारी" data-en="Basic first aid and Basic Life Support awareness">प्राथमिक सहायता एवं Basic Life Support की आधारभूत जानकारी</li>
+    <li data-hi="रोगी की सुरक्षित देखभाल एवं Body Mechanics" data-en="Safe patient care and body mechanics">रोगी की सुरक्षित देखभाल एवं Body Mechanics</li></ul>
+   </div>
+   <div class="panel"><h3 data-hi="अन्य गतिविधियाँ" data-en="Other Activities">अन्य गतिविधियाँ</h3>
+    <ul class="ticks"><li data-hi="अतिथि व्याख्यान एवं विशेषज्ञ संवाद" data-en="Guest lectures and expert interactions">अतिथि व्याख्यान एवं विशेषज्ञ संवाद</li>
+    <li data-hi="अस्पताल एवं स्वास्थ्य संस्थानों का भ्रमण" data-en="Visits to hospitals and healthcare facilities">अस्पताल एवं स्वास्थ्य संस्थानों का भ्रमण</li>
+    <li data-hi="प्रोजेक्ट, पोर्टफोलियो एवं कौशल प्रदर्शन" data-en="Projects, portfolios and skill demonstrations">प्रोजेक्ट, पोर्टफोलियो एवं कौशल प्रदर्शन</li>
+    <li data-hi="व्यावहारिक मूल्यांकन एवं टीम गतिविधियाँ" data-en="Practical assessments and team activities">व्यावहारिक मूल्यांकन एवं टीम गतिविधियाँ</li></ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="soft">
+ <div class="wrap">
+  <div class="section-head"><h2 data-hi="OJT एवं Internship" data-en="OJT & Internship">OJT एवं Internship</h2><p data-hi="अस्पताल या स्वास्थ्य संस्थान में वास्तविक कार्य वातावरण को समझने और सीखने का अवसर।" data-en="An opportunity to understand and learn in a real healthcare workplace.">अस्पताल या स्वास्थ्य संस्थान में वास्तविक कार्य वातावरण को समझने और सीखने का अवसर।</p></div>
+  <div class="steps">
+   <div class="step"><b>01. Orientation</b><span data-hi="संस्थान, नियम और सुरक्षा प्रक्रियाओं की जानकारी।" data-en="Introduction to the facility, rules and safety procedures.">संस्थान, नियम और सुरक्षा प्रक्रियाओं की जानकारी।</span></div>
+   <div class="step"><b>02. Observation</b><span data-hi="स्वास्थ्य कर्मियों के कार्यों का निरीक्षण।" data-en="Observing the work of healthcare staff.">स्वास्थ्य कर्मियों के कार्यों का निरीक्षण।</span></div>
+   <div class="step"><b>03. Supervised Practice</b><span data-hi="प्रशिक्षक/अधिकृत स्टाफ के मार्गदर्शन में अभ्यास।" data-en="Practice under the guidance of an instructor or authorised staff.">प्रशिक्षक/अधिकृत स्टाफ के मार्गदर्शन में अभ्यास।</span></div>
+   <div class="step"><b>04. Reflection</b><span data-hi="सीखे गए कौशल का रिकॉर्ड और मूल्यांकन।" data-en="Recording and reviewing the skills learned.">सीखे गए कौशल का रिकॉर्ड और मूल्यांकन।</span></div>
+  </div>
+  <p class="note" style="text-align:center;margin-top:18px" data-hi="सभी गतिविधियाँ संबंधित संस्थान के नियमों, अनुमति और प्रशिक्षित स्टाफ के निर्देशन में की जानी चाहिए।" data-en="All activities must follow the facility's rules, permissions and supervision by trained staff.">सभी गतिविधियाँ संबंधित संस्थान के नियमों, अनुमति और प्रशिक्षित स्टाफ के निर्देशन में की जानी चाहिए।</p>
+ </div>
+</section>
+
+<section class="career" id="career">
+ <div class="wrap">
+  <div class="section-head"><h2 data-hi="आगे करियर के अवसर" data-en="Career Pathways">आगे करियर के अवसर</h2><p data-hi="Healthcare Trade आगे की पढ़ाई और कौशल विकास के लिए आधार तैयार करता है।" data-en="Healthcare Trade can provide a foundation for further study and skill development.">Healthcare Trade आगे की पढ़ाई और कौशल विकास के लिए आधार तैयार करता है।</p></div>
+  <div class="cards">
+   <article class="card"><div class="ico">🏥</div><h3 data-hi="Patient Care Assistant" data-en="Patient Care Assistant">Patient Care Assistant</h3><p data-hi="रोगी की दैनिक देखभाल में प्रशिक्षित टीम की सहायता।" data-en="Assisting trained teams with day-to-day patient care.">रोगी की दैनिक देखभाल में प्रशिक्षित टीम की सहायता।</p></article>
+   <article class="card"><div class="ico">🧑‍⚕️</div><h3 data-hi="General Duty Assistant" data-en="General Duty Assistant">General Duty Assistant</h3><p data-hi="स्वास्थ्य संस्थानों में निर्धारित भूमिका के अनुसार सहायता।" data-en="Supporting healthcare services within the assigned role.">स्वास्थ्य संस्थानों में निर्धारित भूमिका के अनुसार सहायता।</p></article>
+   <article class="card"><div class="ico">🎓</div><h3 data-hi="आगे की पढ़ाई" data-en="Further Education">आगे की पढ़ाई</h3><p data-hi="योग्यता एवं प्रवेश नियमों के अनुसार संबंधित पाठ्यक्रमों में आगे अध्ययन।" data-en="Pursuing related courses subject to eligibility and admission requirements.">योग्यता एवं प्रवेश नियमों के अनुसार संबंधित पाठ्यक्रमों में आगे अध्ययन।</p></article>
+  </div>
+ </div>
+</section>
+
+<section id="admission">
+ <div class="wrap">
+  <div class="cta"><h2 data-hi="Healthcare सीखें, कौशल बढ़ाएँ!" data-en="Learn Healthcare. Build Skills!">Healthcare सीखें, कौशल बढ़ाएँ!</h2>
+   <p data-hi="कक्षा 9वीं एवं 11वीं में प्रवेश और Healthcare Trade की उपलब्धता की जानकारी के लिए अपने विद्यालय से संपर्क करें।" data-en="Contact your school for admission to Classes 9 and 11 and availability of the Healthcare Trade.">कक्षा 9वीं एवं 11वीं में प्रवेश और Healthcare Trade की उपलब्धता की जानकारी के लिए अपने विद्यालय से संपर्क करें।</p>
+   <p><strong>VOCRIG – Vocational Education</strong></p>
+   <p class="note" data-hi="विद्यालय/संस्थान की जानकारी यहाँ जोड़ी जा सकती है।" data-en="School or institution details can be added here.">विद्यालय/संस्थान की जानकारी यहाँ जोड़ी जा सकती है।</p>
+  </div>
+ </div>
+</section>
+</main>
+<footer><div class="wrap"><strong>VOCRIG</strong> | Vocational Education<br><span data-hi="ज्ञान • कौशल • आत्मविश्वास" data-en="Knowledge • Skills • Confidence">ज्ञान • कौशल • आत्मविश्वास</span><p class="note" style="color:#a9bac9">© <span id="year"></span> VOCRIG. All rights reserved.</p></div></footer>
+<script>
+let english=false;
+const langBtn=document.getElementById('langBtn');
+langBtn.addEventListener('click',()=>{
+ english=!english;
+ document.documentElement.lang=english?'en':'hi';
+ document.querySelectorAll('[data-hi][data-en]').forEach(el=>{el.textContent=english?el.dataset.en:el.dataset.hi});
+ langBtn.textContent=english?'हिन्दी':'English';
+});
+document.getElementById('year').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
