@@ -171,6 +171,9 @@ const raw = `9
 2712341|Sarita Mahant|Com.|40`;
 
 // Robust class-wise parser and renderer
+// Safe defaults: roll numbers are stored in each student record; father names are shown when available.
+const fathers={};
+const rollNos={};
 const students={"9":[],"10":[],"11":[],"12":[]};
 let cls=null;
 raw.split(/\r?\n/).forEach(line=>{
