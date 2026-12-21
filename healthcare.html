@@ -21,7 +21,7 @@ h1{font-size:clamp(2.2rem,5vw,3.7rem);line-height:1.15;margin:12px 0 18px}.hero 
 section{padding:62px 0}.section-head{text-align:center;max-width:720px;margin:0 auto 32px}.section-head h2{color:var(--navy);font-size:2rem;margin:0 0 8px}.section-head p{color:var(--muted);margin:0}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 5px 18px #17324a08}.card .ico{font-size:1.8rem}.card h3{color:var(--navy);margin:10px 0 7px}.card p{margin:0;color:var(--muted)}
 .soft{background:var(--sky)}.classes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.classbox{background:white;border-radius:13px;padding:20px;text-align:center;border:1px solid var(--line)}.classbox b{font-size:1.8rem;color:var(--blue);display:block}.classbox span{color:var(--muted);font-size:.9rem}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}.panel{background:white;border-radius:16px;padding:26px;border:1px solid var(--line)}.ticks{padding:0;list-style:none}.ticks li{padding:8px 0;border-bottom:1px dashed var(--line)}.ticks li:before{content:"✓";color:var(--teal);font-weight:bold;margin-right:10px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}.split>.panel{height:100%}.panel{background:white;border-radius:16px;padding:26px;border:1px solid var(--line)}.ticks{padding:0;list-style:none}.ticks li{padding:8px 0;border-bottom:1px dashed var(--line)}.ticks li:before{content:"✓";color:var(--teal);font-weight:bold;margin-right:10px}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.step{padding:18px;background:white;border-radius:12px;border-top:4px solid var(--teal)}.step b{color:var(--navy);display:block;margin-bottom:6px}
 .career{background:var(--navy);color:white}.career .section-head h2,.career .section-head p{color:white}.career .card{background:#ffffff0d;border-color:#ffffff25;color:white}.career .card h3,.career .card p{color:white}
 .cta{background:linear-gradient(110deg,#eaf4fb,#d9f3ee);border:1px solid #c9e5e5;border-radius:18px;padding:32px;text-align:center}.cta h2{color:var(--navy);margin:0 0 8px}
@@ -117,10 +117,18 @@ footer{background:#0b1f32;color:#c8d6e2;padding:28px 0;text-align:center}footer 
    <p class="note" data-hi="सभी अभ्यास कौशल प्रयोगशाला में प्रशिक्षक की निगरानी में करें। वास्तविक रोगी पर प्रक्रिया केवल अधिकृत स्वास्थ्यकर्मी की अनुमति एवं प्रत्यक्ष पर्यवेक्षण में ही करें।" data-en="Perform all practice in the skill lab under instructor supervision. Procedures on real patients require authorised healthcare staff permission and direct supervision.">सभी अभ्यास कौशल प्रयोगशाला में प्रशिक्षक की निगरानी में करें। वास्तविक रोगी पर प्रक्रिया केवल अधिकृत स्वास्थ्यकर्मी की अनुमति एवं प्रत्यक्ष पर्यवेक्षण में ही करें।</p>
    </div>
    <div class="panel"><h3 data-hi="अन्य गतिविधियाँ" data-en="Other Activities">अन्य गतिविधियाँ</h3>
-    <ul class="ticks"><li data-hi="अतिथि व्याख्यान एवं विशेषज्ञ संवाद" data-en="Guest lectures and expert interactions">अतिथि व्याख्यान एवं विशेषज्ञ संवाद</li>
-    <li data-hi="अस्पताल एवं स्वास्थ्य संस्थानों का भ्रमण" data-en="Visits to hospitals and healthcare facilities">अस्पताल एवं स्वास्थ्य संस्थानों का भ्रमण</li>
-    <li data-hi="प्रोजेक्ट, पोर्टफोलियो एवं कौशल प्रदर्शन" data-en="Projects, portfolios and skill demonstrations">प्रोजेक्ट, पोर्टफोलियो एवं कौशल प्रदर्शन</li>
-    <li data-hi="व्यावहारिक मूल्यांकन एवं टीम गतिविधियाँ" data-en="Practical assessments and team activities">व्यावहारिक मूल्यांकन एवं टीम गतिविधियाँ</li></ul>
+    <ul class="ticks">
+    <li data-hi="अतिथि व्याख्यान एवं विशेषज्ञों के साथ संवाद" data-en="Guest lectures and interactions with experts">अतिथि व्याख्यान एवं विशेषज्ञों के साथ संवाद</li>
+    <li data-hi="अस्पताल, PHC, CHC एवं स्वास्थ्य संस्थानों का शैक्षणिक भ्रमण" data-en="Educational visits to hospitals, PHCs, CHCs and healthcare facilities">अस्पताल, PHC, CHC एवं स्वास्थ्य संस्थानों का शैक्षणिक भ्रमण</li>
+    <li data-hi="स्वास्थ्य कर्मियों – डॉक्टर, नर्स, ANM एवं ASHA की भूमिका का अध्ययन" data-en="Study the roles of doctors, nurses, ANMs and ASHAs">स्वास्थ्य कर्मियों – डॉक्टर, नर्स, ANM एवं ASHA की भूमिका का अध्ययन</li>
+    <li data-hi="स्वास्थ्य, स्वच्छता, पोषण एवं टीकाकरण पर जागरूकता अभियान" data-en="Awareness campaigns on health, hygiene, nutrition and immunisation">स्वास्थ्य, स्वच्छता, पोषण एवं टीकाकरण पर जागरूकता अभियान</li>
+    <li data-hi="समूह चर्चा, प्रश्नोत्तरी एवं Role Play" data-en="Group discussions, quizzes and role plays">समूह चर्चा, प्रश्नोत्तरी एवं Role Play</li>
+    <li data-hi="प्रोजेक्ट, चार्ट, मॉडल एवं पोर्टफोलियो निर्माण" data-en="Projects, charts, models and portfolio development">प्रोजेक्ट, चार्ट, मॉडल एवं पोर्टफोलियो निर्माण</li>
+    <li data-hi="कौशल प्रदर्शन, Demo एवं सहपाठी शिक्षण" data-en="Skill demonstrations, demos and peer learning">कौशल प्रदर्शन, Demo एवं सहपाठी शिक्षण</li>
+    <li data-hi="अवलोकन रिपोर्ट, केस स्टडी एवं फील्ड रिपोर्ट तैयार करना" data-en="Preparing observation reports, case studies and field reports">अवलोकन रिपोर्ट, केस स्टडी एवं फील्ड रिपोर्ट तैयार करना</li>
+    <li data-hi="व्यावहारिक मूल्यांकन, Viva एवं टीम गतिविधियाँ" data-en="Practical assessments, viva and team activities">व्यावहारिक मूल्यांकन, Viva एवं टीम गतिविधियाँ</li>
+    </ul>
+    <p class="note" data-hi="विद्यार्थियों में संवाद, टीमवर्क, आत्मविश्वास और कार्यस्थल की समझ विकसित करने के लिए ये गतिविधियाँ आयोजित की जाती हैं।" data-en="These activities build communication, teamwork, confidence and workplace awareness.">विद्यार्थियों में संवाद, टीमवर्क, आत्मविश्वास और कार्यस्थल की समझ विकसित करने के लिए ये गतिविधियाँ आयोजित की जाती हैं।</p>
    </div>
   </div>
  </div>
