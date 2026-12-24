@@ -1,22 +1,54 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.admin == true;
+    }
 
     match /users/{userId} {
-      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow read: if isSignedIn() &&
+                  (request.auth.uid == userId || isAdmin());
       allow write: if isAdmin();
+    }
+
+    match /registrations/{registrationId} {
+      allow create: if isSignedIn() &&
+                    request.auth.uid == registrationId &&
+                    request.resource.data.uid == request.auth.uid &&
+                    request.resource.data.status == 'pending';
+
+      allow read: if isSignedIn() &&
+                  (request.auth.uid == registrationId || isAdmin());
+
+      allow update, delete: if isAdmin();
     }
 
     match /students/{studentId} {
-      allow read: if signedIn() && (request.auth.uid == studentId || isAdmin());
+      allow read: if isSignedIn() &&
+                  (isAdmin() ||
+                   (resource.data.keys().hasAny(['uid']) &&
+                    resource.data.uid == request.auth.uid) ||
+                   (resource.data.keys().hasAny(['ownerUid']) &&
+                    resource.data.ownerUid == request.auth.uid));
+
       allow create, update, delete: if isAdmin();
+
+      match /{document=**} {
+        allow read, write: if isAdmin();
+      }
     }
 
-    match /students/{studentId}/{document=**} {
-      allow read: if signedIn() && (request.auth.uid == studentId || isAdmin());
-      allow write: if isAdmin();
+    // Aadhaar and bank details are stored separately.
+    // Only an authenticated Admin can read or write this collection.
+    match /privateStudentData/{studentId} {
+      allow read, create, update, delete: if isAdmin();
     }
 
     match /{document=**} {
