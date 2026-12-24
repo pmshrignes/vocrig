@@ -535,13 +535,13 @@ function renderMarksClassRoster(){
  if(!cls){$("marksClassRoster").innerHTML="<p>पहले कक्षा चुनें।</p>";$("marksClassCount").textContent="पहले कक्षा चुनें।";return;}
  if(!students.length){$("marksClassRoster").innerHTML="<p>इस कक्षा में कोई विद्यार्थी रिकॉर्ड नहीं मिला।</p>";$("marksClassCount").textContent="0 विद्यार्थी";return;}
  let components;
- if(boardPractical) components=[["theory","Theory",100],["practical","Practical",100]];
+ if(boardPractical) components=boardComponentOptions.map(([key,label])=>[key,label,boardComponentMax[key]]);
  else if(mode==="theory_practical") components=[["theory","Theory",Number($("marksMaximum").value)||100],["practical","Practical",Number($("marksMaximum").value)||100]];
  else if(mode==="theory_project") components=[["theory","Theory",Number($("marksMaximum").value)||100],["project","Project",Number($("marksProjectMaximum").value)||100]];
  else components=boardComponentOptions.map(([key,label])=>[key,label,boardComponentMax[key]]);
- const weighted=boardPractical||mode==="theory_practical";
+ const weighted=mode==="theory_practical"&&!boardPractical;
  const projectMode=mode==="theory_project"&&!boardPractical;
- const boardInternalExternal=mode==="board_internal_external"&&!boardPractical;
+ const boardInternalExternal=boardPractical;
  const combinedMax=projectMode?components.reduce((sum,c)=>sum+Number(c[2]||0),0):0;
  const boardTotalMax=boardInternalExternal?components.reduce((sum,c)=>sum+Number(c[2]||0),0):0;
  const head=components.map(c=>'<th>'+c[1]+' प्राप्त अंक / '+c[2]+'</th>').join("")+(projectMode?'<th>कुल प्राप्त अंक / '+combinedMax+'</th>':"")+(boardInternalExternal?'<th>कुल प्राप्त अंक / '+boardTotalMax+'</th><th>कुल का 70%</th>':"")+(weighted?'<th>Theory 30%</th><th>Practical 70%</th><th>कुल / 100</th>':"");
@@ -613,7 +613,7 @@ $("marksForm").addEventListener("submit",async e=>{
   });
   await Promise.all(entries.map(async entry=>{
    const ref=doc(db,"students",entry.uid),snap=await getDoc(ref),data=snap.exists()?snap.data():{},marks=Array.isArray(data.marks)?data.marks:[];
-   entry.values.forEach(value=>marks.push({exam,subject,assessmentMode:exam==="BOARD PRACTICAL EXAM"?"theory_practical":mode,component:value.component,obtained:value.obtained,maxMarks:value.maxMarks,updatedAt:new Date().toISOString()}));
+   entry.values.forEach(value=>marks.push({exam,subject,assessmentMode:exam==="BOARD PRACTICAL EXAM"?"board_internal_external":mode,component:value.component,obtained:value.obtained,maxMarks:value.maxMarks,updatedAt:new Date().toISOString()}));
    await setDoc(ref,{marks,marksUpdatedAt:serverTimestamp()},{merge:true});
   }));
   showAdminResult("कक्षा "+cls+" के "+entries.length+" विद्यार्थियों के सभी अंक सफलतापूर्वक सेव हो गए।");
