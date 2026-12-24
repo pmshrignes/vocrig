@@ -321,7 +321,7 @@ function monthlyReportRows(){
   const cells=Array.from({length:days},(_,i)=>{
    const day=i+1,date=month+"-"+String(day).padStart(2,"0"),v=s.attendanceRecords?.[date];
    if(new Date(date+"T00:00:00Z").getUTCDay()===0){sun++;return "रविवार";}
-   if(typeof v==="string"&&v.startsWith("Holiday:")){h++;return v.slice(8)||"अवकाश";}
+   if(typeof v==="string"&&v.startsWith("Holiday:")){h++;return "H";}
    if(v==="Present"){p++;return "P";}
    if(v==="Absent"){a++;return "A";}
    return "—";
@@ -333,7 +333,7 @@ function monthlyReportRows(){
 }
 function renderMonthlyReport(data){
  const labels=["नाम","पिता का नाम","रोल नंबर",...Array.from({length:data.days},(_,i)=>String(i+1).padStart(2,"0")),"Present","Absent","Holiday","Sunday","उपस्थिति %"];
- const body=data.rows.map(r=>"<tr><td>"+escapeHtml(r.s.name)+"</td><td>"+escapeHtml(r.s.roll)+"</td>"+r.cells.map(v=>"<td style='text-align:center;min-width:34px;font-weight:700;color:"+(v==="P"?"#12805c":v==="A"?"#b42318":v==="रविवार"?"#24558a":v!=="—"?"#805b12":"#7b8790")+"'>"+escapeHtml(v==="रविवार"?"र":v.startsWith("अवकाश")? "H":v)+"</td>").join("")+"<td>"+r.p+"</td><td>"+r.a+"</td><td>"+r.h+"</td><td>"+r.sun+"</td><td>"+r.pct+"%</td></tr>").join("");
+ const body=data.rows.map(r=>"<tr><td>"+escapeHtml(r.s.name)+"</td><td>"+escapeHtml(r.s.father||"")+"</td><td>"+escapeHtml(r.s.roll)+"</td>"+r.cells.map(v=>"<td style='text-align:center;min-width:34px;font-weight:700;color:"+(v==="P"?"#12805c":v==="A"?"#b42318":v==="रविवार"?"#24558a":v!=="—"?"#805b12":"#7b8790")+"'>"+escapeHtml(v==="रविवार"?"र":v)+"</td>").join("")+"<td>"+r.p+"</td><td>"+r.a+"</td><td>"+r.h+"</td><td>"+r.sun+"</td><td>"+r.pct+"%</td></tr>").join("");
  $("monthlyReportTable").innerHTML="<table><thead><tr>"+labels.map((v,i)=>"<th style='"+(i>=3&&i<3+data.days?"text-align:center;min-width:34px":"")+"'>"+escapeHtml(v)+"</th>").join("")+"</tr></thead><tbody>"+body+"</tbody></table>";
  const totals=data.rows.reduce((t,r)=>({p:t.p+r.p,a:t.a+r.a,h:t.h+r.h,sun:t.sun+r.sun}),{p:0,a:0,h:0,sun:0});
  $("monthlyReportSummary").textContent="कक्षा "+data.cls+" · "+data.month+" · विद्यार्थी: "+data.rows.length+" · Present: "+totals.p+" · Absent: "+totals.a+" · Holiday: "+totals.h+" · Sunday (विद्यार्थी-दिन): "+totals.sun+" | P/A ही प्रतिशत में गिने गए हैं।";
@@ -343,9 +343,9 @@ function renderMonthlyReport(data){
 function downloadMonthlyCsv(){
  try{
   const data=monthlyReportRows();
-  const header=["विद्यार्थी का नाम","रोल नंबर",...Array.from({length:data.days},(_,i)=>String(i+1).padStart(2,"0")),"Present","Absent","Holiday","Sunday","उपस्थिति प्रतिशत"];
-  const lines=[header,...data.rows.map(r=>[r.s.name,r.s.roll,...r.cells.map(v=>v==="P"?"Present":v==="A"?"Absent":v==="—"?"":v),r.p,r.a,r.h,r.sun,r.pct+"%"])];
-  const csv="\\uFEFF"+lines.map(row=>row.map(csvCell).join(",")).join("\\r\\n");
+  const header=["विद्यार्थी का नाम","पिता का नाम","रोल नंबर",...Array.from({length:data.days},(_,i)=>String(i+1).padStart(2,"0")),"Present","Absent","Holiday","Sunday","उपस्थिति प्रतिशत"];
+  const lines=[header,...data.rows.map(r=>[r.s.name,r.s.father||"",r.s.roll,...r.cells.map(v=>v==="P"?"Present":v==="A"?"Absent":v==="H"?"Holiday":v==="रविवार"?"Sunday":v==="—"?"":v),r.p,r.a,r.h,r.sun,r.pct+"%"])];
+  const csv="\uFEFF"+lines.map(row=>row.map(csvCell).join(",")).join("\r\n");
   const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download="VOCRIG_Attendance_Class_"+data.cls+"_"+data.month+".csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
