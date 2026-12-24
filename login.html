@@ -26,13 +26,32 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <main>
 <div class="intro"><h1>VOCRIG Login Portal</h1><p>PM SHRI Government Natwar English School, Raigarh</p></div>
 <section class="panel" id="loginPanel">
-<div class="tabs"><button class="tab active" id="studentTab" type="button">🎓 Student Login</button><button class="tab" id="adminTab" type="button">🔐 Admin Login</button></div>
+<div class="tabs" style="grid-template-columns:repeat(3,1fr)"><button class="tab active" id="studentTab" type="button">🎓 Student</button><button class="tab" id="teacherTab" type="button">👩‍🏫 Teacher</button><button class="tab" id="adminTab" type="button">🔐 Admin</button></div>
 <form class="form" id="studentForm">
 <h2>विद्यार्थी लॉगिन</h2><p class="hint">अपना पंजीकृत मोबाइल नंबर और PIN दर्ज करें।</p>
 <label for="roll">मोबाइल नंबर</label><input id="roll" autocomplete="username" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" required>
 <label for="pin">Student PIN</label><input id="pin" type="password" autocomplete="current-password" inputmode="numeric" maxlength="12" placeholder="अपना PIN दर्ज करें" required>
 <button class="submit" type="submit">Login करें</button><div class="status" id="studentStatus" role="status"></div>
 <p class="hint" style="margin-top:18px">नया विद्यार्थी हैं? <button type="button" id="showRegistration" class="logout">नया पंजीकरण करें</button></p>
+</form>
+<form class="form hidden" id="teacherForm">
+<h2>शिक्षक लॉगिन</h2><p class="hint">स्वीकृत शिक्षक अपने ईमेल और पासवर्ड से Login करें।</p>
+<label for="teacherLoginEmail">ईमेल</label><input id="teacherLoginEmail" type="email" autocomplete="username" required placeholder="शिक्षक का ईमेल">
+<label for="teacherLoginPassword">पासवर्ड</label><input id="teacherLoginPassword" type="password" autocomplete="current-password" required placeholder="पासवर्ड">
+<button class="submit" type="submit">Teacher Login</button><div class="status" id="teacherLoginStatus" role="status"></div>
+<p class="hint" style="margin-top:18px">पहली बार हैं? <button type="button" id="showTeacherRegistration" class="logout">Teacher Registration करें</button></p>
+</form>
+<form class="form hidden" id="teacherRegistrationForm">
+<h2>शिक्षक पंजीकरण</h2><p class="hint">अपनी कक्षाएँ और पढ़ाए जाने वाले विषय चुनें। Admin की मंजूरी के बाद Login सक्रिय होगा।</p>
+<label for="teacherRegName">शिक्षक का पूरा नाम</label><input id="teacherRegName" maxlength="80" required placeholder="पूरा नाम">
+<label for="teacherRegEmail">ईमेल</label><input id="teacherRegEmail" type="email" required placeholder="आपका ईमेल">
+<label for="teacherRegPassword">पासवर्ड बनाएँ</label><input id="teacherRegPassword" type="password" minlength="8" required placeholder="कम से कम 8 अक्षर">
+<label for="teacherRegPassword2">पासवर्ड दोबारा दर्ज करें</label><input id="teacherRegPassword2" type="password" minlength="8" required placeholder="पासवर्ड की पुष्टि">
+<label>आप किन कक्षाओं को पढ़ाते हैं?</label>
+<div id="teacherClassChoices" style="display:flex;gap:12px;flex-wrap:wrap"><label><input type="checkbox" class="teacher-class-choice" value="9" style="width:auto"> 9वीं</label><label><input type="checkbox" class="teacher-class-choice" value="10" style="width:auto"> 10वीं</label><label><input type="checkbox" class="teacher-class-choice" value="11" style="width:auto"> 11वीं</label><label><input type="checkbox" class="teacher-class-choice" value="12" style="width:auto"> 12वीं</label></div>
+<div id="teacherSubjectChoices" class="admin-list" style="margin-top:12px">पहले कक्षा चुनें, फिर विषय दिखाई देंगे।</div>
+<button class="submit" type="submit">शिक्षक पंजीकरण भेजें</button><div class="status" id="teacherRegistrationStatus" role="status"></div>
+<p class="hint" style="margin-top:18px"><button type="button" id="backTeacherLogin" class="logout">Teacher Login पर वापस जाएँ</button></p>
 </form>
 <form class="form hidden" id="registrationForm">
 <h2>विद्यार्थी पंजीकरण</h2><p class="hint">अपनी सही जानकारी भरें। आपका खाता Admin की मंजूरी के बाद सक्रिय होगा।</p>
@@ -53,15 +72,15 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <p class="hint" style="margin-top:18px"><button type="button" id="backToLogin" class="logout">Login पर वापस जाएँ</button></p>
 </form>
 <form class="form hidden" id="adminForm">
-<h2>Admin / Teacher Login</h2><p class="hint">केवल अधिकृत शिक्षक और एडमिन के लिए।</p>
+<h2>Admin Login</h2><p class="hint">केवल अधिकृत Admin खाते के लिए।</p>
 <label for="email">Admin Email</label><input id="email" type="email" autocomplete="username" placeholder="अधिकृत ईमेल" required>
 <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="पासवर्ड" required>
 <button class="submit" type="submit">Admin Login</button><div class="status" id="adminStatus" role="status"></div>
 </form>
 </section>
 <section class="panel hidden" id="dashboard">
-<div class="dashboard"><button class="logout" id="logout" type="button">Logout</button><h2 id="welcome">Welcome</h2><p id="roleText"></p><div class="profile" id="profile"></div><section class="record-card hidden" id="studentProfilePanel"><h3>👤 मेरी विद्यार्थी प्रोफाइल</h3><div id="studentProfileDetails"></div></section>
-<section class="student-records hidden" id="studentRecords"><div class="record-card"><h3>📅 मेरी उपस्थिति</h3><div id="attendanceDisplay" class="record-muted">रिकॉर्ड लोड हो रहा है...</div></div><div class="record-card"><h3>📝 मेरे अंक</h3><div id="marksDisplay" class="record-muted">रिकॉर्ड लोड हो रहा है...</div></div></section><section class="admin-tools hidden" id="adminTools"><h3>विद्यार्थी प्रबंधन</h3><h4>नए पंजीकरण — मंजूरी के लिए</h4><div class="admin-list" id="pendingStudentList">Pending पंजीकरण लोड हो रहे हैं...</div><h4 style="margin-top:22px">Admin द्वारा विद्यार्थी जोड़ें</h4><p class="hint">विद्यार्थी का विवरण भरें। PIN एक बार स्क्रीन पर दिखेगा—इसे सुरक्षित तरीके से विद्यार्थी को दें।</p><form id="addStudentForm"><div class="admin-grid"><div><label for="newStudentName">विद्यार्थी का नाम</label><input id="newStudentName" required maxlength="80" placeholder="पूरा नाम"></div><div><label for="newStudentFather">पिता का नाम</label><input id="newStudentFather" required maxlength="80" placeholder="पिता का पूरा नाम"></div><div><label for="newStudentRoll">रोल नंबर</label><input id="newStudentRoll" required maxlength="20" placeholder="जैसे 101"></div><div><label for="newStudentClass">कक्षा</label><select id="newStudentClass" required><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="newStudentTrade">ट्रेड</label><select id="newStudentTrade" required><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div><button class="admin-action" type="submit">विद्यार्थी जोड़ें और PIN बनाएँ</button></form><div class="admin-result" id="studentCreateResult" role="status"></div><div class="admin-tools" style="margin-top:20px"><h3>✏️ विद्यार्थी रिकॉर्ड सुधारें / हटाएँ</h3><p class="hint">जानकारी सुधारें। हटाने पर रिकॉर्ड Archive होगा; पुराने अंक और उपस्थिति सुरक्षित रहेंगे।</p><label for="profileStudentSelect">विद्यार्थी चुनें</label><select id="profileStudentSelect" style="width:100%;padding:11px;border:1px solid #cbd9e2;border-radius:8px"><option value="">विद्यार्थी चुनें</option></select><div class="admin-grid"><div><label for="editProfileName">विद्यार्थी का नाम</label><input id="editProfileName" maxlength="80"></div><div><label for="editProfileFather">पिता का नाम</label><input id="editProfileFather" maxlength="80"></div><div><label for="editProfileMother">माता का नाम</label><input id="editProfileMother" maxlength="80"></div><div><label for="editProfileMobile">मोबाइल नंबर (Login ID)</label><input id="editProfileMobile" readonly></div><div><label for="editProfileRoll">रोल नंबर</label><input id="editProfileRoll" maxlength="20"></div><div><label for="editProfileDob">जन्मतिथि</label><input id="editProfileDob" type="date"></div><div><label for="editProfileGender">लिंग</label><select id="editProfileGender"><option value="">चुनें</option><option value="पुरुष">पुरुष</option><option value="महिला">महिला</option><option value="अन्य">अन्य</option></select></div><div><label for="editProfileClass">कक्षा</label><select id="editProfileClass"><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="editProfileTrade">ट्रेड</label><select id="editProfileTrade"><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div><div><label for="editProfileSession">प्रवेश सत्र</label><input id="editProfileSession" maxlength="9" placeholder="जैसे 2026-27"></div><div style="grid-column:1/-1"><label for="editProfileAddress">पूरा पता</label><textarea id="editProfileAddress" rows="2" maxlength="300" style="width:100%;padding:11px;border:1px solid #cbd9e2;border-radius:8px;font:inherit"></textarea></div><div style="grid-column:1/-1"><label for="editProfilePhoto">विद्यार्थी का फोटो (JPG / PNG)</label><input id="editProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp"><small class="record-muted">फोटो अपने आप छोटा करके सुरक्षित किया जाएगा। 5 MB तक की फोटो चुनें।</small><div id="editProfilePhotoPreview" style="margin-top:8px"></div></div></div><div class="record-card" style="margin:14px 0;border:1px solid #e2c98d;background:#fffaf0"><h4>🔒 गोपनीय विवरण — केवल Admin</h4><p class="hint">आधार और बैंक जानकारी अलग सुरक्षित रिकॉर्ड में सेव होगी। विद्यार्थी के प्रोफाइल और Dashboard में नहीं दिखेगी।</p><div class="admin-grid"><div><label for="privateAadhaar">आधार नंबर</label><input id="privateAadhaar" type="password" inputmode="numeric" maxlength="12" placeholder="12 अंकों का आधार नंबर"></div><div><label for="privateBankName">बैंक का नाम</label><input id="privateBankName" maxlength="80" placeholder="बैंक का नाम"></div><div><label for="privateAccountHolder">खाताधारक का नाम</label><input id="privateAccountHolder" maxlength="80" placeholder="Account Holder Name"></div><div><label for="privateAccountNumber">बैंक खाता संख्या</label><input id="privateAccountNumber" type="password" inputmode="numeric" maxlength="18" placeholder="खाता संख्या"></div><div><label for="privateIfsc">IFSC कोड</label><input id="privateIfsc" maxlength="11" autocapitalize="characters" placeholder="जैसे SBIN0000001"></div></div><small class="record-muted">गोपनीय नंबर स्क्रीन पर छिपे रहेंगे। इन्हें केवल अपने विश्वसनीय Admin खाते से ही खोलें।</small><div style="margin-top:10px"><button class="admin-action" id="savePrivateStudentData" type="button">🔒 गोपनीय विवरण सुरक्षित सेव करें</button><span id="privateDataStatus" class="record-muted" style="margin-left:8px"></span></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="admin-action" id="saveStudentProfile" type="button">बदलाव सेव करें</button><button class="logout" id="archiveStudentProfile" type="button">विद्यार्थी रिकॉर्ड हटाएँ (Archive)</button></div><div class="admin-result" id="profileUpdateResult" role="status"></div></div><button class="admin-action" id="refreshStudents" type="button">विद्यार्थी सूची Refresh करें</button>
+<div class="dashboard"><button class="logout" id="logout" type="button">Logout</button><h2 id="welcome">Welcome</h2><p id="roleText"></p><div class="profile" id="profile"></div><section class="admin-tools hidden" id="teacherTools"><h3>👩‍🏫 Teacher Dashboard</h3><p class="hint">आपके Admin द्वारा स्वीकृत विषय नीचे दिए गए हैं। अंक और उपस्थिति की सुविधा अगले चरण में जोड़ी जाएगी।</p><div id="teacherSubjectSummary" class="admin-list"></div></section><section class="record-card hidden" id="studentProfilePanel"><h3>👤 मेरी विद्यार्थी प्रोफाइल</h3><div id="studentProfileDetails"></div></section>
+<section class="student-records hidden" id="studentRecords"><div class="record-card"><h3>📅 मेरी उपस्थिति</h3><div id="attendanceDisplay" class="record-muted">रिकॉर्ड लोड हो रहा है...</div></div><div class="record-card"><h3>📝 मेरे अंक</h3><div id="marksDisplay" class="record-muted">रिकॉर्ड लोड हो रहा है...</div></div></section><section class="admin-tools hidden" id="adminTools"><h3>विद्यार्थी प्रबंधन</h3><h4>नए शिक्षक पंजीकरण — मंजूरी के लिए</h4><div class="admin-list" id="pendingTeacherList">शिक्षक आवेदन लोड हो रहे हैं...</div><h4 style="margin-top:22px">नए विद्यार्थी पंजीकरण — मंजूरी के लिए</h4><div class="admin-list" id="pendingStudentList">Pending पंजीकरण लोड हो रहे हैं...</div><h4 style="margin-top:22px">Admin द्वारा विद्यार्थी जोड़ें</h4><p class="hint">विद्यार्थी का विवरण भरें। PIN एक बार स्क्रीन पर दिखेगा—इसे सुरक्षित तरीके से विद्यार्थी को दें।</p><form id="addStudentForm"><div class="admin-grid"><div><label for="newStudentName">विद्यार्थी का नाम</label><input id="newStudentName" required maxlength="80" placeholder="पूरा नाम"></div><div><label for="newStudentFather">पिता का नाम</label><input id="newStudentFather" required maxlength="80" placeholder="पिता का पूरा नाम"></div><div><label for="newStudentRoll">रोल नंबर</label><input id="newStudentRoll" required maxlength="20" placeholder="जैसे 101"></div><div><label for="newStudentClass">कक्षा</label><select id="newStudentClass" required><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="newStudentTrade">ट्रेड</label><select id="newStudentTrade" required><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div><button class="admin-action" type="submit">विद्यार्थी जोड़ें और PIN बनाएँ</button></form><div class="admin-result" id="studentCreateResult" role="status"></div><div class="admin-tools" style="margin-top:20px"><h3>✏️ विद्यार्थी रिकॉर्ड सुधारें / हटाएँ</h3><p class="hint">जानकारी सुधारें। हटाने पर रिकॉर्ड Archive होगा; पुराने अंक और उपस्थिति सुरक्षित रहेंगे।</p><label for="profileStudentSelect">विद्यार्थी चुनें</label><select id="profileStudentSelect" style="width:100%;padding:11px;border:1px solid #cbd9e2;border-radius:8px"><option value="">विद्यार्थी चुनें</option></select><div class="admin-grid"><div><label for="editProfileName">विद्यार्थी का नाम</label><input id="editProfileName" maxlength="80"></div><div><label for="editProfileFather">पिता का नाम</label><input id="editProfileFather" maxlength="80"></div><div><label for="editProfileMother">माता का नाम</label><input id="editProfileMother" maxlength="80"></div><div><label for="editProfileMobile">मोबाइल नंबर (Login ID)</label><input id="editProfileMobile" readonly></div><div><label for="editProfileRoll">रोल नंबर</label><input id="editProfileRoll" maxlength="20"></div><div><label for="editProfileDob">जन्मतिथि</label><input id="editProfileDob" type="date"></div><div><label for="editProfileGender">लिंग</label><select id="editProfileGender"><option value="">चुनें</option><option value="पुरुष">पुरुष</option><option value="महिला">महिला</option><option value="अन्य">अन्य</option></select></div><div><label for="editProfileClass">कक्षा</label><select id="editProfileClass"><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="editProfileTrade">ट्रेड</label><select id="editProfileTrade"><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div><div><label for="editProfileSession">प्रवेश सत्र</label><input id="editProfileSession" maxlength="9" placeholder="जैसे 2026-27"></div><div style="grid-column:1/-1"><label for="editProfileAddress">पूरा पता</label><textarea id="editProfileAddress" rows="2" maxlength="300" style="width:100%;padding:11px;border:1px solid #cbd9e2;border-radius:8px;font:inherit"></textarea></div><div style="grid-column:1/-1"><label for="editProfilePhoto">विद्यार्थी का फोटो (JPG / PNG)</label><input id="editProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp"><small class="record-muted">फोटो अपने आप छोटा करके सुरक्षित किया जाएगा। 5 MB तक की फोटो चुनें।</small><div id="editProfilePhotoPreview" style="margin-top:8px"></div></div></div><div class="record-card" style="margin:14px 0;border:1px solid #e2c98d;background:#fffaf0"><h4>🔒 गोपनीय विवरण — केवल Admin</h4><p class="hint">आधार और बैंक जानकारी अलग सुरक्षित रिकॉर्ड में सेव होगी। विद्यार्थी के प्रोफाइल और Dashboard में नहीं दिखेगी।</p><div class="admin-grid"><div><label for="privateAadhaar">आधार नंबर</label><input id="privateAadhaar" type="password" inputmode="numeric" maxlength="12" placeholder="12 अंकों का आधार नंबर"></div><div><label for="privateBankName">बैंक का नाम</label><input id="privateBankName" maxlength="80" placeholder="बैंक का नाम"></div><div><label for="privateAccountHolder">खाताधारक का नाम</label><input id="privateAccountHolder" maxlength="80" placeholder="Account Holder Name"></div><div><label for="privateAccountNumber">बैंक खाता संख्या</label><input id="privateAccountNumber" type="password" inputmode="numeric" maxlength="18" placeholder="खाता संख्या"></div><div><label for="privateIfsc">IFSC कोड</label><input id="privateIfsc" maxlength="11" autocapitalize="characters" placeholder="जैसे SBIN0000001"></div></div><small class="record-muted">गोपनीय नंबर स्क्रीन पर छिपे रहेंगे। इन्हें केवल अपने विश्वसनीय Admin खाते से ही खोलें।</small><div style="margin-top:10px"><button class="admin-action" id="savePrivateStudentData" type="button">🔒 गोपनीय विवरण सुरक्षित सेव करें</button><span id="privateDataStatus" class="record-muted" style="margin-left:8px"></span></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="admin-action" id="saveStudentProfile" type="button">बदलाव सेव करें</button><button class="logout" id="archiveStudentProfile" type="button">विद्यार्थी रिकॉर्ड हटाएँ (Archive)</button></div><div class="admin-result" id="profileUpdateResult" role="status"></div></div><button class="admin-action" id="refreshStudents" type="button">विद्यार्थी सूची Refresh करें</button>
 <div class="admin-tools" style="margin-top:20px"><h3>रिकॉर्ड प्रबंधन</h3><p class="hint">उपस्थिति और अंक के लिए अलग-अलग सेक्शन चुनें।</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px"><button class="admin-action" id="showAttendanceSection" type="button">📅 उपस्थिति प्रबंधन</button><button class="logout" id="showMarksSection" type="button">📝 अंक प्रबंधन</button></div><div id="attendanceManagementSection"><h4 style="margin-top:24px">📅 विद्यार्थी की उपस्थिति अपडेट करें</h4>
 <form id="attendanceForm">
 <div class="admin-grid">
@@ -141,13 +160,17 @@ const $ = id => document.getElementById(id);
 $("year").textContent = new Date().getFullYear();
 function showStatus(id, message, type="error"){const el=$(id);el.textContent=message;el.className="status "+type;}
 function setMode(mode){
-  $("studentTab").classList.toggle("active",mode==="student");
-  $("adminTab").classList.toggle("active",mode==="admin");
-  $("studentForm").classList.toggle("hidden",mode!=="student");
-  $("adminForm").classList.toggle("hidden",mode!=="admin");
+  ["student","teacher","admin"].forEach(key=>$(key+"Tab").classList.toggle("active",mode===key));
+  ["studentForm","teacherForm","teacherRegistrationForm","registrationForm","adminForm"].forEach(id=>$(id).classList.add("hidden"));
+  if(mode==="student")$("studentForm").classList.remove("hidden");
+  if(mode==="teacher")$("teacherForm").classList.remove("hidden");
+  if(mode==="admin")$("adminForm").classList.remove("hidden");
 }
 $("studentTab").addEventListener("click",()=>setMode("student"));
+$("teacherTab").addEventListener("click",()=>setMode("teacher"));
 $("adminTab").addEventListener("click",()=>setMode("admin"));
+$("showTeacherRegistration").addEventListener("click",()=>{$("teacherForm").classList.add("hidden");$("teacherRegistrationForm").classList.remove("hidden");});
+$("backTeacherLogin").addEventListener("click",()=>{$("teacherRegistrationForm").classList.add("hidden");$("teacherForm").classList.remove("hidden");});
 function ready(){if(!configured){showStatus("studentStatus","Login अभी चालू नहीं है। Firebase project config जोड़ना बाकी है।","error");return false;}return true;}
 function rollEmail(roll){return roll.trim().toLowerCase().replace(/[^a-z0-9]/g,"")+"@students.vocrig.in";}
 function normalizeMobile(phone){let digits=String(phone||"").replace(/\D/g,"");if(digits.length===12&&digits.startsWith("91"))digits=digits.slice(2);if(digits.length===11&&digits.startsWith("0"))digits=digits.slice(1);return digits;}
@@ -162,7 +185,7 @@ async function openDashboard(user, expectedRole){
   const token = await getIdTokenResult(user);
   if(expectedRole==="admin" && token.claims.admin!==true) throw new Error("इस खाते पर Admin permission सक्रिय नहीं है। Firebase Admin SDK से admin claim सेट करें।");
   if(data.role!==expectedRole) throw new Error("इस Login के लिए आपका account अधिकृत नहीं है।");
-  if(expectedRole==="student"&&data.active===false) throw new Error("यह विद्यार्थी खाता Admin द्वारा निष्क्रिय किया गया है। विद्यालय से संपर्क करें।");
+  if((expectedRole==="student"||expectedRole==="teacher")&&data.active===false) throw new Error("यह खाता Admin द्वारा निष्क्रिय किया गया है। विद्यालय से संपर्क करें।");
   $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");
   $("welcome").textContent="नमस्ते, "+(data.name||(expectedRole==="admin"?"Avnish Sharma":"VOCRIG User"));
   $("roleText").textContent=expectedRole==="admin"?"Admin / Teacher Mode":"Student Mode";
@@ -172,12 +195,14 @@ async function openDashboard(user, expectedRole){
   if(data.trade) details.push("ट्रेड: "+data.trade);
   $("profile").textContent=details.join(" · ")||"आपका प्रोफाइल रिकॉर्ड उपलब्ध है।";
   $("studentProfilePanel").classList.toggle("hidden",expectedRole!=="student");
+  $("teacherTools").classList.toggle("hidden",expectedRole!=="teacher");
+  if(expectedRole==="teacher") renderTeacherSubjectSummary(data.subjects||[]);
   if(expectedRole==="student") renderStudentProfile(data);
   $("adminNotice").classList.toggle("hidden",expectedRole!=="admin");
   $("adminTools").classList.toggle("hidden",expectedRole!=="admin");
   $("studentRecords").classList.toggle("hidden",expectedRole!=="student");
   if(expectedRole==="student") await loadStudentRecords(user.uid);
-  if(expectedRole==="admin") { await loadPendingStudents(); await loadStudentList(); await loadRecordStudentOptions(); }
+  if(expectedRole==="admin") { await loadPendingTeacherApplications(); await loadPendingStudents(); await loadStudentList(); await loadRecordStudentOptions(); }
 }
 $("studentForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!ready())return;
@@ -193,6 +218,11 @@ $("studentForm").addEventListener("submit",async e=>{
     }
     showStatus("studentStatus",msg);
   }
+});
+$("teacherForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!ready())return;
+  try{const cred=await signInWithEmailAndPassword(auth,$("teacherLoginEmail").value.trim().toLowerCase(),$("teacherLoginPassword").value);await openDashboard(cred.user,"teacher");}
+  catch(err){showStatus("teacherLoginStatus",err.code==="auth/invalid-credential"?"ईमेल या पासवर्ड गलत है, या Admin की मंजूरी बाकी है।":(err.message||"Teacher Login नहीं हो सका।"));}
 });
 $("adminForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!configured){showStatus("adminStatus","Firebase project config जोड़ना बाकी है।");return;}
@@ -266,6 +296,74 @@ async function loadStudentRecords(uid){
 function showAdminResult(message,isError=false){const el=$("studentCreateResult");el.textContent=message;el.className="admin-result"+(isError?" error":"");el.style.display="block";}
 function makeStudentPin(){const a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000+(a[0]%900000));}
 async function verifyAdminSession(){if(!auth.currentUser)throw new Error("कृपया Admin के रूप में दोबारा Login करें।");const token=await getIdTokenResult(auth.currentUser,true);if(token.claims.admin!==true)throw new Error("इस खाते पर Admin अनुमति नहीं मिली।");}
+const teacherSubjectCatalog={
+ "9":[["सामान्य विषय",["हिंदी","अंग्रेज़ी","संस्कृत","गणित","विज्ञान","सामाजिक विज्ञान"]],["व्यावसायिक विषय",["Healthcare","IT/ITeS"]]],
+ "10":[["सामान्य विषय",["हिंदी","अंग्रेज़ी","संस्कृत","गणित","विज्ञान","सामाजिक विज्ञान"]],["व्यावसायिक विषय",["Healthcare","IT/ITeS"]]],
+ "11":[["भाषा एवं सामान्य विषय",["हिंदी","अंग्रेज़ी","संस्कृत"]],["विज्ञान संकाय",["भौतिकी","रसायन शास्त्र","जीव विज्ञान","गणित"]],["कला संकाय",["इतिहास","भूगोल","राजनीति विज्ञान","समाजशास्त्र","मनोविज्ञान","अर्थशास्त्र","गृह विज्ञान","भारतीय संगीत","कृषि (कला समूह)","ड्राइंग एवं डिजाइनिंग","नृत्य कला"]],["वाणिज्य संकाय",["लेखाशास्त्र","व्यावसाय अध्ययन","अर्थशास्त्र","वाणिज्यिक गणित","कंप्यूटर एप्लीकेशन"]],["अन्य / व्यावसायिक",["कृषि विज्ञान के तत्व एवं गणित","पशुपालन एवं दुग्ध प्रौद्योगिकी","फसल उत्पादन एवं उद्यान शास्त्र","औद्योगिक संगठन के मूल तत्व","Healthcare","IT/ITeS"]]],
+ "12":[["भाषा एवं सामान्य विषय",["हिंदी","अंग्रेज़ी","संस्कृत"]],["विज्ञान संकाय",["भौतिकी","रसायन शास्त्र","जीव विज्ञान","गणित"]],["कला संकाय",["इतिहास","भूगोल","राजनीति विज्ञान","समाजशास्त्र","मनोविज्ञान","अर्थशास्त्र","गृह विज्ञान","भारतीय संगीत","कृषि (कला समूह)","ड्राइंग एवं डिजाइनिंग","नृत्य कला"]],["वाणिज्य संकाय",["लेखाशास्त्र","व्यावसाय अध्ययन","अर्थशास्त्र","वाणिज्यिक गणित","कंप्यूटर एप्लीकेशन"]],["अन्य / व्यावसायिक",["कृषि विज्ञान के तत्व एवं गणित","पशुपालन एवं दुग्ध प्रौद्योगिकी","फसल उत्पादन एवं उद्यान शास्त्र","औद्योगिक संगठन के मूल तत्व","शरीर क्रिया विज्ञान एवं प्राथमिक चिकित्सा","आहार एवं पोषण","Healthcare","IT/ITeS"]]]
+};
+function renderTeacherSubjectChoices(){
+ const classes=Array.from(document.querySelectorAll(".teacher-class-choice:checked")).map(x=>x.value);
+ if(!classes.length){$("teacherSubjectChoices").textContent="पहले कक्षा चुनें, फिर विषय दिखाई देंगे।";return;}
+ $("teacherSubjectChoices").innerHTML=classes.map(cls=>{
+  const groups=teacherSubjectCatalog[cls]||[];
+  return '<div style="padding:12px;border-bottom:1px solid #e3edf2"><h4 style="margin:0 0 8px">कक्षा '+cls+'वीं</h4>'+groups.map(([group,subjects])=>'<div style="margin:8px 0"><b>'+escapeHtml(group)+'</b><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px">'+subjects.map(subject=>'<label style="display:flex;align-items:center;gap:6px;font-weight:500;margin:2px 0"><input type="checkbox" class="teacher-subject-choice" data-class="'+cls+'" data-subject="'+escapeHtml(subject)+'" data-group="'+escapeHtml(group)+'" style="width:auto"> '+escapeHtml(subject)+'</label>').join("")+'</div></div>').join("")+'</div>';
+ }).join("");
+}
+document.querySelectorAll(".teacher-class-choice").forEach(x=>x.addEventListener("change",renderTeacherSubjectChoices));
+function renderTeacherSubjectSummary(subjects){
+ const rows=Array.isArray(subjects)?subjects:[];
+ $("teacherSubjectSummary").innerHTML=rows.length?'<table><thead><tr><th>कक्षा</th><th>विषय</th><th>समूह</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+escapeHtml(x.class)+'वीं</td><td>'+escapeHtml(x.subject)+'</td><td>'+escapeHtml(x.group||"—")+'</td></tr>').join("")+'</tbody></table>':"आपको अभी कोई विषय आवंटित नहीं है। Admin से संपर्क करें।";
+}
+$("teacherRegistrationForm").addEventListener("submit",async e=>{
+ e.preventDefault();let created=null;
+ try{
+  if(!configured)throw new Error("Firebase config उपलब्ध नहीं है।");
+  const name=$("teacherRegName").value.trim(),email=$("teacherRegEmail").value.trim().toLowerCase(),password=$("teacherRegPassword").value,password2=$("teacherRegPassword2").value;
+  const classes=Array.from(document.querySelectorAll(".teacher-class-choice:checked")).map(x=>x.value);
+  const subjects=Array.from(document.querySelectorAll(".teacher-subject-choice:checked")).map(x=>({class:x.dataset.class,subject:x.dataset.subject,group:x.dataset.group}));
+  if(!name||!email||password.length<8||password!==password2)throw new Error("नाम, सही ईमेल और समान पासवर्ड (कम से कम 8 अक्षर) दर्ज करें।");
+  if(!classes.length||!subjects.length)throw new Error("कम से कम एक कक्षा और एक विषय चुनें।");
+  const credential=await createUserWithEmailAndPassword(studentAuth,email,password);created=credential.user;
+  await setDoc(doc(studentDb,"teacherApplications",created.uid),{uid:created.uid,name,email,classes,subjects,status:"pending",createdAt:serverTimestamp()});
+  await signOut(studentAuth);created=null;
+  $("teacherRegistrationForm").reset();$("teacherSubjectChoices").textContent="पहले कक्षा चुनें, फिर विषय दिखाई देंगे。";
+  showStatus("teacherRegistrationStatus","शिक्षक आवेदन सफलतापूर्वक भेज दिया गया है। Admin की मंजूरी के बाद आप ईमेल और पासवर्ड से Login कर सकेंगे।","info");
+ }catch(err){
+  if(created){try{await deleteUser(created);}catch(cleanupError){console.error(cleanupError);}}
+  showStatus("teacherRegistrationStatus",err.code==="auth/email-already-in-use"?"यह ईमेल पहले से पंजीकृत है।":(err.message||"शिक्षक पंजीकरण नहीं हो सका।"));
+ }
+});
+async function loadPendingTeacherApplications(){
+ try{
+  await verifyAdminSession();
+  const snap=await getDocs(collection(db,"teacherApplications")),rows=[];
+  snap.forEach(d=>{const x=d.data();if(x.status==="pending")rows.push({id:d.id,...x});});
+  rows.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
+  $("pendingTeacherList").innerHTML=rows.length?'<table><thead><tr><th>शिक्षक</th><th>ईमेल</th><th>कक्षाएँ</th><th>चुने विषय</th><th>कार्यवाही</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+escapeHtml(x.name)+'</td><td>'+escapeHtml(x.email)+'</td><td>'+escapeHtml((x.classes||[]).join(", "))+'</td><td>'+escapeHtml((x.subjects||[]).map(y=>y.class+"वीं - "+y.subject).join(", "))+'</td><td><button class="admin-action" data-teacher-approve="'+escapeHtml(x.id)+'" type="button">Approve</button> <button class="logout" data-teacher-reject="'+escapeHtml(x.id)+'" type="button">Reject</button></td></tr>').join("")+'</tbody></table>':"<p>कोई Pending शिक्षक आवेदन नहीं है।</p>";
+  $("pendingTeacherList").querySelectorAll("[data-teacher-approve]").forEach(b=>b.addEventListener("click",()=>approveTeacherApplication(b.dataset.teacherApprove)));
+  $("pendingTeacherList").querySelectorAll("[data-teacher-reject]").forEach(b=>b.addEventListener("click",()=>rejectTeacherApplication(b.dataset.teacherReject)));
+ }catch(e){$("pendingTeacherList").textContent="शिक्षक आवेदन नहीं खुले: "+(e.message||"त्रुटि");}
+}
+async function approveTeacherApplication(uid){
+ try{
+  await verifyAdminSession();
+  const ref=doc(db,"teacherApplications",uid),snap=await getDoc(ref);
+  if(!snap.exists()||snap.data().status!=="pending")throw new Error("Pending शिक्षक आवेदन नहीं मिला।");
+  const app=snap.data(),all=await getDocs(collection(db,"users"));
+  const occupied=[];
+  all.forEach(d=>{const x=d.data();if(x.role==="teacher"&&x.active!==false)(x.subjects||[]).forEach(y=>occupied.push(y.class+"|"+y.subject));});
+  const conflicts=(app.subjects||[]).filter(x=>occupied.includes(x.class+"|"+x.subject));
+  if(conflicts.length)throw new Error("इन विषयों पर पहले से शिक्षक नियुक्त हैं: "+conflicts.map(x=>"कक्षा "+x.class+" "+x.subject).join(", "));
+  await setDoc(doc(db,"users",uid),{uid,role:"teacher",name:app.name,email:app.email,classes:app.classes||[],subjects:app.subjects||[],active:true,approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
+  await updateDoc(ref,{status:"approved",approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
+  await loadPendingTeacherApplications();showAdminResult("शिक्षक "+app.name+" का पंजीकरण स्वीकृत हो गया।");
+ }catch(e){showAdminResult(e.message||"शिक्षक आवेदन स्वीकृत नहीं हुआ।",true);}
+}
+async function rejectTeacherApplication(uid){
+ try{await verifyAdminSession();await updateDoc(doc(db,"teacherApplications",uid),{status:"rejected",rejectedAt:serverTimestamp(),rejectedBy:auth.currentUser.uid});await loadPendingTeacherApplications();showAdminResult("शिक्षक आवेदन Reject कर दिया गया।");}
+ catch(e){showAdminResult(e.message||"आवेदन Reject नहीं हुआ।",true);}
+}
 async function loadPendingStudents(){
  try {
   await verifyAdminSession();
@@ -759,6 +857,6 @@ $("marksForm").addEventListener("submit",async e=>{
   renderMarksClassRoster();
  }catch(err){showAdminResult(err.message||"अंक सेव नहीं हुए।",true);}
 });
-$("logout").addEventListener("click",async()=>{if(auth)await signOut(auth);$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("studentForm").reset();$("adminForm").reset();setMode("student");});
+$("logout").addEventListener("click",async()=>{if(auth)await signOut(auth);$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("studentForm").reset();$("adminForm").reset();$("teacherForm").reset();$("teacherRegistrationForm").reset();setMode("student");});
 </script>
 </body></html>
