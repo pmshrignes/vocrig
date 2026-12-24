@@ -98,8 +98,9 @@ $("studentTab").addEventListener("click",()=>setMode("student"));
 $("adminTab").addEventListener("click",()=>setMode("admin"));
 function ready(){if(!configured){showStatus("studentStatus","Login अभी चालू नहीं है। Firebase project config जोड़ना बाकी है।","error");return false;}return true;}
 function rollEmail(roll){return roll.trim().toLowerCase().replace(/[^a-z0-9]/g,"")+"@students.vocrig.in";}
-function phoneEmail(phone){return phone.replace(/\D/g,"")+"@students.vocrig.in";}
-function validMobile(phone){return /^[6-9]\d{9}$/.test(phone);}
+function normalizeMobile(phone){let digits=String(phone||"").replace(/\D/g,"");if(digits.length===12&&digits.startsWith("91"))digits=digits.slice(2);if(digits.length===11&&digits.startsWith("0"))digits=digits.slice(1);return digits;}
+function phoneEmail(phone){return normalizeMobile(phone)+"@students.vocrig.in";}
+function validMobile(phone){const digits=normalizeMobile(phone);return digits.length===10&&/^[6-9][0-9]{9}$/.test(digits);}
 $("showRegistration").addEventListener("click",()=>{$("studentForm").classList.add("hidden");$("registrationForm").classList.remove("hidden");});
 $("backToLogin").addEventListener("click",()=>{$("registrationForm").classList.add("hidden");$("studentForm").classList.remove("hidden");});
 async function openDashboard(user, expectedRole){
@@ -124,7 +125,7 @@ async function openDashboard(user, expectedRole){
 $("studentForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!ready())return;
   try{
-    const mobile=$("roll").value.trim(), pin=$("pin").value;
+    const mobile=normalizeMobile($("roll").value), pin=$("pin").value;
     if(!validMobile(mobile)) throw new Error("सही 10 अंकों का मोबाइल नंबर दर्ज करें।");
     const cred=await signInWithEmailAndPassword(auth,phoneEmail(mobile),pin);
     await openDashboard(cred.user,"student");
@@ -187,7 +188,7 @@ $("registrationForm").addEventListener("submit",async e=>{
  e.preventDefault();
  try {
   if(!configured)throw new Error("Firebase config उपलब्ध नहीं है।");
-  const name=$("regName").value.trim(),fatherName=$("regFather").value.trim(),mobile=$("regMobile").value.trim(),rollNumber=$("regRoll").value.trim(),cls=$("regClass").value,trade=$("regTrade").value,pin=$("regPin").value,pin2=$("regPinConfirm").value;
+  const name=$("regName").value.trim(),fatherName=$("regFather").value.trim(),mobile=normalizeMobile($("regMobile").value),rollNumber=$("regRoll").value.trim(),cls=$("regClass").value,trade=$("regTrade").value,pin=$("regPin").value,pin2=$("regPinConfirm").value;
   if(!validMobile(mobile))throw new Error("सही 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।");
   if(pin.length<6 || pin!==pin2)throw new Error("PIN कम से कम 6 अंक का हो और दोनों PIN एक जैसे हों।");
   const credential=await createUserWithEmailAndPassword(studentAuth,phoneEmail(mobile),pin);
