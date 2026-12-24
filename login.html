@@ -322,7 +322,18 @@ $("generateMarksheet").addEventListener("click",async()=>{
    const g=grouped[key],part=m.component;
    if(part&&g[part])g[part].push(m);else g.legacy.push(m);
   });
-  const sumPart=arr=>({obtained:arr.reduce((n,m)=>n+Number(m.obtained||0),0),maximum:arr.reduce((n,m)=>n+Number(m.maxMarks||0),0)});
+  const sumPart=arr=>{
+   const latestByComponent=new Map();
+   arr.forEach((m,index)=>{
+    const key=m.component||("legacy-"+index);
+    const previous=latestByComponent.get(key);
+    const currentTime=Date.parse(m.updatedAt||"")||index;
+    const previousTime=previous?(Date.parse(previous.updatedAt||"")||previous._index):-1;
+    if(!previous||currentTime>=previousTime)latestByComponent.set(key,{...m,_index:index});
+   });
+   const latest=Array.from(latestByComponent.values());
+   return {obtained:latest.reduce((n,m)=>n+Number(m.obtained||0),0),maximum:latest.reduce((n,m)=>n+Number(m.maxMarks||0),0)};
+  };
   const calculated=Object.values(grouped).map(g=>{
    const t=sumPart(g.theory),p=sumPart(g.practical),j=sumPart(g.project),old=sumPart(g.legacy);
    if(g.mode==="board_internal_external"){
@@ -618,7 +629,11 @@ $("marksForm").addEventListener("submit",async e=>{
   });
   await Promise.all(entries.map(async entry=>{
    const ref=doc(db,"students",entry.uid),snap=await getDoc(ref),data=snap.exists()?snap.data():{},marks=Array.isArray(data.marks)?data.marks:[];
-   entry.values.forEach(value=>marks.push({exam,subject,assessmentMode:exam==="BOARD PRACTICAL EXAM"?"board_internal_external":mode,component:value.component,obtained:value.obtained,maxMarks:value.maxMarks,updatedAt:new Date().toISOString()}));
+   entry.values.forEach(value=>{
+    const existingIndex=marks.findIndex(m=>String(m.exam||"").trim()===exam&&String(m.subject||"").trim()===subject&&m.component===value.component);
+    const record={exam,subject,assessmentMode:exam==="BOARD PRACTICAL EXAM"?"board_internal_external":mode,component:value.component,obtained:value.obtained,maxMarks:value.maxMarks,updatedAt:new Date().toISOString()};
+    if(existingIndex>=0)marks[existingIndex]=record;else marks.push(record);
+   });
    await setDoc(ref,{marks,marksUpdatedAt:serverTimestamp()},{merge:true});
   }));
   showAdminResult("कक्षा "+cls+" के "+entries.length+" विद्यार्थियों के सभी अंक सफलतापूर्वक सेव हो गए।");
