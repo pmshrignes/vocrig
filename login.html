@@ -419,7 +419,7 @@ function updateTeacherMarksRow(uid){
 function teacherReportSubjects(student){
  const cls=String(student.class||""),trade=String(student.trade||"").toLowerCase(),stream=String(student.stream||"").toLowerCase();
  const vocational=trade.includes("health")?"Healthcare":trade.includes("it")?"IT/ITeS":(student.trade||"");
- if(cls==="9"||cls==="10")return ["हिंदी","अंग्रेज़ी","संस्कृत","गणित","विज्ञान","सामाजिक विज्ञान",vocational].filter(Boolean);
+ if(cls==="9"||cls==="10")return ["हिंदी","अंग्रेज़ी","गणित","विज्ञान","सामाजिक विज्ञान",...(vocational? [vocational]:["संस्कृत"])];
  const common=["हिंदी","अंग्रेज़ी"];
  let main=[];
  if(stream.includes("pcm")||stream.includes("गणित"))main=["भौतिकी","रसायन शास्त्र","गणित"];
