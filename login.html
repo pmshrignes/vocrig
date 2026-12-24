@@ -79,7 +79,7 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 </form>
 </section>
 <section class="panel hidden" id="dashboard">
-<div class="dashboard"><button class="logout" id="logout" type="button">Logout</button><h2 id="welcome">Welcome</h2><p id="roleText"></p><div class="profile" id="profile"></div><section class="admin-tools hidden" id="teacherTools"><h3>👩‍🏫 Teacher Dashboard</h3><p class="hint">आपके Admin द्वारा स्वीकृत विषय नीचे दिए गए हैं। अंक और उपस्थिति की सुविधा अगले चरण में जोड़ी जाएगी।</p><div id="teacherSubjectSummary" class="admin-list"></div></section><section class="record-card hidden" id="studentProfilePanel"><h3>👤 मेरी विद्यार्थी प्रोफाइल</h3><div id="studentProfileDetails"></div></section>
+<div class="dashboard"><button class="logout" id="logout" type="button">Logout</button><h2 id="welcome">Welcome</h2><p id="roleText"></p><div class="profile" id="profile"></div><section class="admin-tools hidden" id="teacherTools"><h3>👩‍🏫 Teacher Dashboard</h3><p class="hint">आपके Admin द्वारा स्वीकृत कक्षा और विषय। आप केवल अपने आवंटित विषय के अंक दर्ज और अपडेट कर सकते हैं।</p><div id="teacherSubjectSummary" class="admin-list"></div><h4 style="margin-top:22px">📝 विषयवार अंक दर्ज करें</h4><form id="teacherMarksForm"><div class="admin-grid"><div><label for="teacherMarksClass">कक्षा</label><select id="teacherMarksClass" required><option value="">कक्षा चुनें</option></select></div><div><label for="teacherMarksSubject">आपका विषय</label><select id="teacherMarksSubject" required><option value="">विषय चुनें</option></select></div><div><label for="teacherMarksExam">परीक्षा</label><select id="teacherMarksExam" required><option value="">परीक्षा चुनें</option><option>SA1</option><option>SA2</option><option>SA3</option><option>FA1</option><option>FA2</option><option>FA3</option><option>ANNUAL EXAM</option><option>SSC EXAM</option><option>BOARD PRACTICAL EXAM</option></select></div><div><label for="teacherMarksMode">अंक गणना का प्रकार</label><select id="teacherMarksMode"><option value="theory_practical">Theory + Practical (70:30)</option><option value="theory_project">Theory + Project (सीधे जोड़ें)</option><option value="board_internal_external">BOARD EXAM (Internal + External)</option></select></div></div><p class="hint" id="teacherMarksHint">कक्षा, विषय और परीक्षा चुनने के बाद विद्यार्थियों की सूची दिखाई देगी।</p><div class="admin-list" id="teacherMarksRoster"></div><button class="admin-action" type="submit">मेरे विषय के अंक सुरक्षित करें</button></form><div class="admin-result" id="teacherMarksResult" role="status"></div></section><section class="record-card hidden" id="studentProfilePanel"><h3>👤 मेरी विद्यार्थी प्रोफाइल</h3><div id="studentProfileDetails"></div></section>
 <section class="student-records hidden" id="studentRecords"><div class="record-card"><h3>📅 मेरी उपस्थिति</h3><div id="attendanceDisplay" class="record-muted">रिकॉर्ड लोड हो रहा है...</div></div><div class="record-card"><h3>📝 मेरे अंक</h3><div id="marksDisplay" class="record-muted">रिकॉर्ड लोड हो रहा है...</div></div></section><section class="admin-tools hidden" id="adminTools"><h3>विद्यार्थी प्रबंधन</h3><h4>नए शिक्षक पंजीकरण — मंजूरी के लिए</h4><div class="admin-list" id="pendingTeacherList">शिक्षक आवेदन लोड हो रहे हैं...</div><h4 style="margin-top:22px">नए विद्यार्थी पंजीकरण — मंजूरी के लिए</h4><div class="admin-list" id="pendingStudentList">Pending पंजीकरण लोड हो रहे हैं...</div><h4 style="margin-top:22px">Admin द्वारा विद्यार्थी जोड़ें</h4><p class="hint">विद्यार्थी का विवरण भरें। PIN एक बार स्क्रीन पर दिखेगा—इसे सुरक्षित तरीके से विद्यार्थी को दें।</p><form id="addStudentForm"><div class="admin-grid"><div><label for="newStudentName">विद्यार्थी का नाम</label><input id="newStudentName" required maxlength="80" placeholder="पूरा नाम"></div><div><label for="newStudentFather">पिता का नाम</label><input id="newStudentFather" required maxlength="80" placeholder="पिता का पूरा नाम"></div><div><label for="newStudentRoll">रोल नंबर</label><input id="newStudentRoll" required maxlength="20" placeholder="जैसे 101"></div><div><label for="newStudentClass">कक्षा</label><select id="newStudentClass" required><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="newStudentTrade">ट्रेड</label><select id="newStudentTrade" required><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div><button class="admin-action" type="submit">विद्यार्थी जोड़ें और PIN बनाएँ</button></form><div class="admin-result" id="studentCreateResult" role="status"></div><div class="admin-tools" style="margin-top:20px"><h3>✏️ विद्यार्थी रिकॉर्ड सुधारें / हटाएँ</h3><p class="hint">जानकारी सुधारें। हटाने पर रिकॉर्ड Archive होगा; पुराने अंक और उपस्थिति सुरक्षित रहेंगे।</p><label for="profileStudentSelect">विद्यार्थी चुनें</label><select id="profileStudentSelect" style="width:100%;padding:11px;border:1px solid #cbd9e2;border-radius:8px"><option value="">विद्यार्थी चुनें</option></select><div class="admin-grid"><div><label for="editProfileName">विद्यार्थी का नाम</label><input id="editProfileName" maxlength="80"></div><div><label for="editProfileFather">पिता का नाम</label><input id="editProfileFather" maxlength="80"></div><div><label for="editProfileMother">माता का नाम</label><input id="editProfileMother" maxlength="80"></div><div><label for="editProfileMobile">मोबाइल नंबर (Login ID)</label><input id="editProfileMobile" readonly></div><div><label for="editProfileRoll">रोल नंबर</label><input id="editProfileRoll" maxlength="20"></div><div><label for="editProfileDob">जन्मतिथि</label><input id="editProfileDob" type="date"></div><div><label for="editProfileGender">लिंग</label><select id="editProfileGender"><option value="">चुनें</option><option value="पुरुष">पुरुष</option><option value="महिला">महिला</option><option value="अन्य">अन्य</option></select></div><div><label for="editProfileClass">कक्षा</label><select id="editProfileClass"><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="editProfileTrade">ट्रेड</label><select id="editProfileTrade"><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div><div><label for="editProfileSession">प्रवेश सत्र</label><input id="editProfileSession" maxlength="9" placeholder="जैसे 2026-27"></div><div style="grid-column:1/-1"><label for="editProfileAddress">पूरा पता</label><textarea id="editProfileAddress" rows="2" maxlength="300" style="width:100%;padding:11px;border:1px solid #cbd9e2;border-radius:8px;font:inherit"></textarea></div><div style="grid-column:1/-1"><label for="editProfilePhoto">विद्यार्थी का फोटो (JPG / PNG)</label><input id="editProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp"><small class="record-muted">फोटो अपने आप छोटा करके सुरक्षित किया जाएगा। 5 MB तक की फोटो चुनें।</small><div id="editProfilePhotoPreview" style="margin-top:8px"></div></div></div><div class="record-card" style="margin:14px 0;border:1px solid #e2c98d;background:#fffaf0"><h4>🔒 गोपनीय विवरण — केवल Admin</h4><p class="hint">आधार और बैंक जानकारी अलग सुरक्षित रिकॉर्ड में सेव होगी। विद्यार्थी के प्रोफाइल और Dashboard में नहीं दिखेगी।</p><div class="admin-grid"><div><label for="privateAadhaar">आधार नंबर</label><input id="privateAadhaar" type="password" inputmode="numeric" maxlength="12" placeholder="12 अंकों का आधार नंबर"></div><div><label for="privateBankName">बैंक का नाम</label><input id="privateBankName" maxlength="80" placeholder="बैंक का नाम"></div><div><label for="privateAccountHolder">खाताधारक का नाम</label><input id="privateAccountHolder" maxlength="80" placeholder="Account Holder Name"></div><div><label for="privateAccountNumber">बैंक खाता संख्या</label><input id="privateAccountNumber" type="password" inputmode="numeric" maxlength="18" placeholder="खाता संख्या"></div><div><label for="privateIfsc">IFSC कोड</label><input id="privateIfsc" maxlength="11" autocapitalize="characters" placeholder="जैसे SBIN0000001"></div></div><small class="record-muted">गोपनीय नंबर स्क्रीन पर छिपे रहेंगे। इन्हें केवल अपने विश्वसनीय Admin खाते से ही खोलें।</small><div style="margin-top:10px"><button class="admin-action" id="savePrivateStudentData" type="button">🔒 गोपनीय विवरण सुरक्षित सेव करें</button><span id="privateDataStatus" class="record-muted" style="margin-left:8px"></span></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="admin-action" id="saveStudentProfile" type="button">बदलाव सेव करें</button><button class="logout" id="archiveStudentProfile" type="button">विद्यार्थी रिकॉर्ड हटाएँ (Archive)</button></div><div class="admin-result" id="profileUpdateResult" role="status"></div></div><button class="admin-action" id="refreshStudents" type="button">विद्यार्थी सूची Refresh करें</button>
 <div class="admin-tools" style="margin-top:20px"><h3>रिकॉर्ड प्रबंधन</h3><p class="hint">उपस्थिति और अंक के लिए अलग-अलग सेक्शन चुनें।</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px"><button class="admin-action" id="showAttendanceSection" type="button">📅 उपस्थिति प्रबंधन</button><button class="logout" id="showMarksSection" type="button">📝 अंक प्रबंधन</button></div><div id="attendanceManagementSection"><h4 style="margin-top:24px">📅 विद्यार्थी की उपस्थिति अपडेट करें</h4>
 <form id="attendanceForm">
@@ -132,7 +132,7 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, getIdTokenResult } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 // Firebase Console → Project settings → Your apps से अपनी वास्तविक config यहाँ डालें।
 const firebaseConfig = {
@@ -197,7 +197,7 @@ async function openDashboard(user, expectedRole){
   $("profile").textContent=details.join(" · ")||"आपका प्रोफाइल रिकॉर्ड उपलब्ध है।";
   $("studentProfilePanel").classList.toggle("hidden",expectedRole!=="student");
   $("teacherTools").classList.toggle("hidden",expectedRole!=="teacher");
-  if(expectedRole==="teacher") renderTeacherSubjectSummary(data.subjects||[]);
+  if(expectedRole==="teacher") { renderTeacherSubjectSummary(data.subjects||[]); setupTeacherMarks(data); }
   if(expectedRole==="student") renderStudentProfile(data);
   $("adminNotice").classList.toggle("hidden",expectedRole!=="admin");
   $("adminTools").classList.toggle("hidden",expectedRole!=="admin");
@@ -312,7 +312,112 @@ function renderTeacherSubjectChoices(){
  }).join("");
 }
 document.querySelectorAll(".teacher-class-choice").forEach(x=>x.addEventListener("change",renderTeacherSubjectChoices));
+
+function teacherResult(message,isError=false){
+ const el=$("teacherMarksResult");el.textContent=message;el.className="admin-result"+(isError?" error":"");el.style.display="block";
+}
+let activeTeacherProfile=null,teacherRosterCache=[];
 function renderTeacherSubjectSummary(subjects){
+ const rows=Array.isArray(subjects)?subjects:[];
+ $("teacherSubjectSummary").innerHTML=rows.length?'<table><thead><tr><th>कक्षा</th><th>विषय</th><th>समूह</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+escapeHtml(x.class)+'वीं</td><td>'+escapeHtml(x.subject)+'</td><td>'+escapeHtml(x.group||"—")+'</td></tr>').join("")+'</tbody></table>':"आपको अभी कोई विषय आवंटित नहीं है। Admin से संपर्क करें।";
+}
+function setupTeacherMarks(profile){
+ activeTeacherProfile=profile;
+ const assignments=Array.isArray(profile.subjects)?profile.subjects:[];
+ const classes=[...new Set(assignments.map(x=>String(x.class)))].sort();
+ $("teacherMarksClass").innerHTML='<option value="">कक्षा चुनें</option>'+classes.map(c=>'<option value="'+escapeHtml(c)+'">कक्षा '+escapeHtml(c)+'वीं</option>').join("");
+ $("teacherMarksSubject").innerHTML='<option value="">विषय चुनें</option>';
+ $("teacherMarksRoster").innerHTML="कक्षा, विषय और परीक्षा चुनें।";
+ $("teacherMarksClass").onchange=()=>{
+  const cls=$("teacherMarksClass").value;
+  const options=assignments.filter(x=>String(x.class)===cls);
+  $("teacherMarksSubject").innerHTML='<option value="">विषय चुनें</option>'+options.map((x,i)=>'<option value="'+i+'">'+escapeHtml(x.subject)+(x.group?' — '+escapeHtml(x.group):'')+'</option>').join("");
+  renderTeacherMarksRoster();
+ };
+ $("teacherMarksSubject").onchange=renderTeacherMarksRoster;
+ $("teacherMarksExam").onchange=renderTeacherMarksRoster;
+ $("teacherMarksMode").onchange=renderTeacherMarksRoster;
+}
+function teacherComponents(){
+ const exam=$("teacherMarksExam").value,mode=$("teacherMarksMode").value;
+ if(exam==="BOARD PRACTICAL EXAM"||mode==="board_internal_external")return boardComponentOptions.map(([key,label])=>[key,label,boardComponentMax[key]]);
+ if(mode==="theory_project")return [["theory","Theory",100],["project","Project",100]];
+ return [["theory","Theory",100],["practical","Practical",100]];
+}
+async function renderTeacherMarksRoster(){
+ const cls=$("teacherMarksClass").value,subjectIndex=$("teacherMarksSubject").value,exam=$("teacherMarksExam").value;
+ const assignment=(activeTeacherProfile?.subjects||[]).filter(x=>String(x.class)===cls)[Number(subjectIndex)];
+ if(!cls||!assignment||!exam){$("teacherMarksRoster").innerHTML="कक्षा, विषय और परीक्षा चुनें।";return;}
+ try{
+  $("teacherMarksRoster").textContent="विद्यार्थियों की सूची लोड हो रही है...";
+  const snap=await getDocs(query(collection(db,"students"),where("class","==",cls)));
+  teacherRosterCache=[];snap.forEach(d=>{const x=d.data();if(x.active!==false)teacherRosterCache.push({uid:d.id,...x});});
+  teacherRosterCache.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"en",{sensitivity:"base"})||String(a.rollNumber||"").localeCompare(String(b.rollNumber||""),undefined,{numeric:true}));
+  if(!teacherRosterCache.length){$("teacherMarksRoster").innerHTML="इस कक्षा में सक्रिय विद्यार्थी नहीं मिले।";return;}
+  const components=teacherComponents(),board=exam==="BOARD PRACTICAL EXAM"||$("teacherMarksMode").value==="board_internal_external";
+  $("teacherMarksRoster").innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>क्र.</th><th>रोल नंबर</th><th>विद्यार्थी</th><th>पिता का नाम</th>'+components.map(c=>'<th>'+escapeHtml(c[1])+' / '+c[2]+'</th>').join("")+(board?'<th>कुल / 100</th><th>70%</th>':$("teacherMarksMode").value==="theory_practical"?'<th>Theory 30%</th><th>Practical 70%</th><th>कुल / 100</th>': '<th>कुल प्राप्त / 200</th>')+'</tr></thead><tbody>'+teacherRosterCache.map((st,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(st.rollNumber||"—")+'</td><td>'+escapeHtml(st.name||"—")+'</td><td>'+escapeHtml(st.fatherName||"—")+'</td>'+components.map(c=>'<td><input class="teacher-marks-entry" data-uid="'+escapeHtml(st.uid)+'" data-component="'+c[0]+'" data-max="'+c[2]+'" type="number" min="0" max="'+c[2]+'" step="0.5" style="width:88px;padding:7px" required></td>').join("")+(board?'<td class="teacher-marks-total" data-uid="'+escapeHtml(st.uid)+'">—</td><td class="teacher-marks-weighted" data-uid="'+escapeHtml(st.uid)+'">—</td>':$("teacherMarksMode").value==="theory_practical"?'<td class="teacher-theory-weight" data-uid="'+escapeHtml(st.uid)+'">—</td><td class="teacher-practical-weight" data-uid="'+escapeHtml(st.uid)+'">—</td><td class="teacher-marks-total" data-uid="'+escapeHtml(st.uid)+'">—</td>':'<td class="teacher-marks-total" data-uid="'+escapeHtml(st.uid)+'">—</td>')+'</tr>').join("")+'</tbody></table></div>';
+  for(const st of teacherRosterCache){
+   const id=teacherMarkDocId(exam,assignment.subject);
+   const saved=await getDoc(doc(db,"students",st.uid,"subjectMarks",id));
+   if(saved.exists()){
+    const data=saved.data();
+    if(data.teacherUid===auth.currentUser.uid&&data.assignment?.class===assignment.class&&data.assignment?.subject===assignment.subject){
+     (data.components||[]).forEach(v=>{const input=$("teacherMarksRoster").querySelector('.teacher-marks-entry[data-uid="'+st.uid+'"][data-component="'+v.component+'"]');if(input)input.value=v.obtained;});
+    }
+   }
+  }
+  $("teacherMarksRoster").querySelectorAll(".teacher-marks-entry").forEach(input=>input.addEventListener("input",()=>updateTeacherMarksRow(input.dataset.uid)));
+  teacherRosterCache.forEach(st=>updateTeacherMarksRow(st.uid));
+  $("teacherMarksHint").textContent="केवल "+assignment.subject+" विषय · कक्षा "+cls+"वीं · आपके द्वारा दर्ज अंक आपके शिक्षक खाते से जुड़े रहेंगे।";
+ }catch(err){$("teacherMarksRoster").textContent="सूची लोड नहीं हुई: "+(err.message||"त्रुटि");}
+}
+function teacherMarkDocId(exam,subject){
+ const clean=x=>String(x).normalize("NFKD").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase();
+ return clean(exam)+"__"+clean(subject);
+}
+function updateTeacherMarksRow(uid){
+ const inputs=Array.from($("teacherMarksRoster").querySelectorAll('.teacher-marks-entry[data-uid="'+uid+'"]'));
+ const values=inputs.map(x=>x.value===""?null:Number(x.value));
+ const totalCell=$("teacherMarksRoster").querySelector('.teacher-marks-total[data-uid="'+uid+'"]');
+ if(values.some(x=>x===null)){if(totalCell)totalCell.textContent="—";return;}
+ const mode=$("teacherMarksMode").value,exam=$("teacherMarksExam").value,total=values.reduce((a,b)=>a+b,0);
+ if(exam==="BOARD PRACTICAL EXAM"||mode==="board_internal_external"){
+  if(totalCell)totalCell.textContent=total+" / 100";
+  const w=$("teacherMarksRoster").querySelector('.teacher-marks-weighted[data-uid="'+uid+'"]');if(w)w.textContent=(total*.7).toFixed(2);
+ }else if(mode==="theory_practical"){
+  const t=$("teacherMarksRoster").querySelector('.teacher-theory-weight[data-uid="'+uid+'"]'),p=$("teacherMarksRoster").querySelector('.teacher-practical-weight[data-uid="'+uid+'"]');
+  if(t)t.textContent=(values[0]*.3).toFixed(2);if(p)p.textContent=(values[1]*.7).toFixed(2);
+  if(totalCell)totalCell.textContent=(values[0]*.3+values[1]*.7).toFixed(2)+" / 100";
+ }else if(totalCell)totalCell.textContent=total+" / 200";
+}
+$("teacherMarksForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ try{
+  if(!auth.currentUser||!activeTeacherProfile||activeTeacherProfile.role!=="teacher")throw new Error("Teacher session उपलब्ध नहीं है। दोबारा Login करें।");
+  const cls=$("teacherMarksClass").value,subjectIndex=$("teacherMarksSubject").value,exam=$("teacherMarksExam").value;
+  const assignment=(activeTeacherProfile.subjects||[]).filter(x=>String(x.class)===cls)[Number(subjectIndex)];
+  if(!cls||!assignment||!exam)throw new Error("कक्षा, विषय और परीक्षा चुनें।");
+  const components=teacherComponents(),inputs=Array.from($("teacherMarksRoster").querySelectorAll(".teacher-marks-entry"));
+  const entries=teacherRosterCache.map(st=>{
+   const values=inputs.filter(x=>x.dataset.uid===st.uid).map(x=>{
+    const obtained=Number(x.value),maxMarks=Number(x.dataset.max);
+    if(x.value.trim()===""||!Number.isFinite(obtained)||obtained<0||obtained>maxMarks)throw new Error((st.name||"विद्यार्थी")+" के "+x.dataset.component+" अंक 0 से "+maxMarks+" के बीच भरें।");
+    return {component:x.dataset.component,obtained,maxMarks};
+   });
+   if(values.length!==components.length)throw new Error("सभी विद्यार्थियों के सभी अंक भरें।");
+   return {student:st,values};
+  });
+  const mode=exam==="BOARD PRACTICAL EXAM"?"board_internal_external":$("teacherMarksMode").value;
+  for(const entry of entries){
+   const id=teacherMarkDocId(exam,assignment.subject),ref=doc(db,"students",entry.student.uid,"subjectMarks",id);
+   const existing=await getDoc(ref);
+   if(existing.exists()&&existing.data().teacherUid!==auth.currentUser.uid)throw new Error("इस विद्यार्थी के विषय के अंक दूसरे शिक्षक के स्वामित्व में हैं। Admin से संपर्क करें।");
+   await setDoc(ref,{studentUid:entry.student.uid,class:cls,exam,subject:assignment.subject,assignment,assessmentMode:mode,components:entry.values,teacherUid:auth.currentUser.uid,updatedAt:new Date().toISOString()},{merge:false});
+  }
+  teacherResult("कक्षा "+cls+" के "+entries.length+" विद्यार्थियों के "+assignment.subject+" विषय के अंक सुरक्षित हो गए।");
+ }catch(err){teacherResult(err.message||"अंक सुरक्षित नहीं हुए।",true);}
+});
+
  const rows=Array.isArray(subjects)?subjects:[];
  $("teacherSubjectSummary").innerHTML=rows.length?'<table><thead><tr><th>कक्षा</th><th>विषय</th><th>समूह</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+escapeHtml(x.class)+'वीं</td><td>'+escapeHtml(x.subject)+'</td><td>'+escapeHtml(x.group||"—")+'</td></tr>').join("")+'</tbody></table>':"आपको अभी कोई विषय आवंटित नहीं है। Admin से संपर्क करें।";
 }
