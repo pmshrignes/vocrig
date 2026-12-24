@@ -297,7 +297,7 @@ $("attendanceForm").addEventListener("submit",async e=>{
  try {
   await verifyAdminSession();
   const cls=$("attendanceClass").value,date=$("attendanceDate").value;
-  if(new Date(date+"T12:00:00").getDay()===0)throw new Error("रविवार को उपस्थिति दर्ज नहीं होगी। यह साप्ताहिक अवकाश है।");
+  if(new Date(date+"T00:00:00Z").getUTCDay()===0)throw new Error("रविवार को उपस्थिति दर्ज नहीं होगी। यह साप्ताहिक अवकाश है।");
   const checks=Array.from($("attendanceRoster").querySelectorAll(".attendance-check"));
   if(!cls||!date||!checks.length)throw new Error("कक्षा चुनें और विद्यार्थियों की सूची लोड करें।");
   const present=checks.filter(b=>b.checked).length,total=checks.length;
@@ -319,7 +319,7 @@ $("holidayForm").addEventListener("submit",async e=>{
   await verifyAdminSession();
   const date=$("holidayDate").value,name=$("holidayName").value.trim();
   if(!date||!name)throw new Error("अवकाश की तारीख और नाम दर्ज करें।");
-  if(new Date(date+"T12:00:00").getDay()===0)throw new Error("यह रविवार है। रविवार अपने आप साप्ताहिक अवकाश दिखेगा।");
+  if(new Date(date+"T00:00:00Z").getUTCDay()===0)throw new Error("यह रविवार है। रविवार अपने आप साप्ताहिक अवकाश दिखेगा।");
   const snap=await getDocs(collection(db,"students"));
   const jobs=[];snap.forEach(studentDoc=>{
    const data=studentDoc.data(),records={...(data.attendanceRecords||{})};
