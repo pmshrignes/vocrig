@@ -82,8 +82,7 @@ service cloud.firestore {
 
       match /vocationalAssessments/{assessmentId} {
         allow read: if isAdmin() ||
-                    (isSignedIn() && studentId == request.auth.uid &&
-                     resource.data.studentUid == request.auth.uid) ||
+                    (isSignedIn() && studentId == request.auth.uid) ||
                     (isSignedIn() && isTeacher() &&
                      resource.data.teacherUid == request.auth.uid &&
                      teacherHasAssignment(resource.data.assignment)) ||
@@ -117,8 +116,7 @@ service cloud.firestore {
 
       match /internshipLogs/{logId} {
         allow read: if isAdmin() ||
-                    (isSignedIn() && studentId == request.auth.uid &&
-                     resource.data.studentUid == request.auth.uid) ||
+                    (isSignedIn() && studentId == request.auth.uid) ||
                     teacherCanReadStudent(studentId);
 
         allow create: if isSignedIn() &&
@@ -139,8 +137,7 @@ service cloud.firestore {
 
       match /subjectMarks/{markId} {
         allow read: if isAdmin() ||
-                    (isSignedIn() && studentId == request.auth.uid &&
-                     resource.data.studentUid == request.auth.uid) ||
+                    (isSignedIn() && studentId == request.auth.uid) ||
                     (isSignedIn() && resource.data.teacherUid == request.auth.uid &&
                      teacherHasAssignment(resource.data.assignment)) ||
                     teacherCanReadStudent(studentId);
