@@ -75,6 +75,8 @@ service cloud.firestore {
 
       match /subjectMarks/{markId} {
         allow read: if isAdmin() ||
+                    (isSignedIn() && studentId == request.auth.uid &&
+                     resource.data.studentUid == request.auth.uid) ||
                     (isSignedIn() && resource.data.teacherUid == request.auth.uid &&
                      teacherHasAssignment(resource.data.assignment));
 
