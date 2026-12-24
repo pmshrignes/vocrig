@@ -648,11 +648,10 @@ $("editProfilePhoto").addEventListener("change",async e=>{const file=e.target.fi
 $("saveStudentProfile").addEventListener("click",async()=>{const out=$("profileUpdateResult");try{await verifyAdminSession();const uid=$("profileStudentSelect").value;if(!uid)throw new Error("पहले विद्यार्थी चुनें।");const name=$("editProfileName").value.trim(),fatherName=$("editProfileFather").value.trim(),rollNumber=$("editProfileRoll").value.trim(),cls=$("editProfileClass").value,trade=$("editProfileTrade").value;if(!name||!fatherName||!rollNumber)throw new Error("नाम, पिता का नाम और रोल नंबर भरें।");const s=recordStudentsCache.find(x=>x.uid===uid);const changes={name,fatherName,motherName:$("editProfileMother").value.trim(),rollNumber,dob:$("editProfileDob").value,gender:$("editProfileGender").value,class:cls,trade,admissionSession:$("editProfileSession").value.trim(),address:$("editProfileAddress").value.trim(),profileUpdatedAt:serverTimestamp()};const photoFile=$("editProfilePhoto").files?.[0];if(photoFile)changes.photoData=await compressProfilePhoto(photoFile);await Promise.all([setDoc(doc(db,"users",uid),changes,{merge:true}),setDoc(doc(db,"students",uid),changes,{merge:true})]);Object.assign(s||{},{name,father:fatherName,...changes,roll:rollNumber,cls,trade});renderAdminProfileOptions();$("profileStudentSelect").value=uid;fillAdminProfile(uid);out.textContent="विद्यार्थी की पूरी प्रोफाइल अपडेट हो गई।";out.className="admin-result";out.style.display="block";await loadStudentList();}catch(e){out.textContent=e.message||"अपडेट नहीं हुआ।";out.className="admin-result error";out.style.display="block";}});
 $("archiveStudentProfile").addEventListener("click",async()=>{const out=$("profileUpdateResult");try{await verifyAdminSession();const uid=$("profileStudentSelect").value;if(!uid)throw new Error("पहले विद्यार्थी चुनें।");const s=recordStudentsCache.find(x=>x.uid===uid);if(!s)throw new Error("विद्यार्थी रिकॉर्ड नहीं मिला।");if(!confirm("क्या "+s.name+" (कक्षा "+s.cls+", रोल "+s.roll+") का रिकॉर्ड Archive करना है? पुराने अंक और उपस्थिति सुरक्षित रहेंगे, लेकिन विद्यार्थी Login नहीं कर पाएगा।"))return;const changes={active:false,archivedAt:serverTimestamp(),archivedBy:auth.currentUser.uid};await Promise.all([setDoc(doc(db,"users",uid),changes,{merge:true}),setDoc(doc(db,"students",uid),changes,{merge:true})]);recordStudentsCache=recordStudentsCache.filter(x=>x.uid!==uid);renderAdminProfileOptions();fillAdminProfile("");out.textContent="विद्यार्थी रिकॉर्ड Archive हो गया। पुराने अंक और उपस्थिति सुरक्षित हैं।";out.className="admin-result";out.style.display="block";await loadStudentList();await loadRecordStudentOptions();}catch(e){out.textContent=e.message||"रिकॉर्ड Archive नहीं हुआ।";out.className="admin-result error";out.style.display="block";}});
 let resultAnalysisRows=[];
-let resultAnalysisClassStudents=[];
 $("resultAnalysisClass").addEventListener("change",()=>{
  const cls=$("resultAnalysisClass").value;
- resultAnalysisClassStudents=recordStudentsCache.filter(st=>String(st.cls)===String(cls));
- const exams=[...new Set(resultAnalysisClassStudents.flatMap(st=>(st.marks||[]).map(m=>String(m.exam||"").trim()).filter(Boolean)))].sort();
+ const classStudents=recordStudentsCache.filter(st=>String(st.cls)===String(cls));
+ const exams=[...new Set(classStudents.flatMap(st=>(st.marks||[]).map(m=>String(m.exam||"").trim()).filter(Boolean)))].sort();
  $("resultAnalysisExam").innerHTML='<option value="">परीक्षा चुनें</option>'+exams.map(ex=>'<option value="'+escapeHtml(ex)+'">'+escapeHtml(ex)+'</option>').join("");
  $("resultAnalysisExam").disabled=!exams.length;
  $("resultAnalysisSummary").textContent=exams.length?"इस कक्षा में उपलब्ध परीक्षाएँ चुनें।":"इस कक्षा में अभी किसी परीक्षा के अंक दर्ज नहीं हैं।";
@@ -665,14 +664,16 @@ function calculateAnalysisStudent(student,exam){
  selected.forEach((m,i)=>{
   const subject=String(m.subject||"विषय");
   if(!groups[subject])groups[subject]={mode:m.assessmentMode||"legacy",parts:{}};
-  const key=m.component||("legacy_"+i);
-  const previous=groups[subject].parts[key];
+  const key=m.component||("legacy_"+i),previous=groups[subject].parts[key];
   const stamp=x=>{const v=x?.updatedAt;return v?.toDate?v.toDate().getTime():Date.parse(v||"")||0;};
   if(!previous||stamp(m)>=stamp(previous))groups[subject].parts[key]=m;
  });
  let obtained=0,maximum=0,complete=true,subjectCount=0;
- Object.values(groups).forEach(g=>{
-  const parts=Object.values(g.parts),sum=k=>parts.filter(p=>p.component===k).reduce((a,p)=>a+Number(p.obtained||0),0),max=k=>parts.filter(p=>p.component===k).reduce((a,p)=>a+Number(p.maxMarks||0),0);
+ const subjectResults=[];
+ Object.entries(groups).forEach(([subject,g])=>{
+  const parts=Object.values(g.parts);
+  const sum=k=>parts.filter(p=>p.component===k).reduce((a,p)=>a+Number(p.obtained||0),0);
+  const max=k=>parts.filter(p=>p.component===k).reduce((a,p)=>a+Number(p.maxMarks||0),0);
   let got=0,full=0;
   if(g.mode==="theory_practical"){
    if(!max("theory")||!max("practical")){complete=false;return;}
@@ -687,11 +688,12 @@ function calculateAnalysisStudent(student,exam){
   }else{
    got=parts.reduce((a,p)=>a+Number(p.obtained||0),0);full=parts.reduce((a,p)=>a+Number(p.maxMarks||0),0);
   }
-  if(full>0){obtained+=got;maximum+=full;subjectCount++;}
+  if(full>0){obtained+=got;maximum+=full;subjectCount++;subjectResults.push({subject,obtained:got,maximum:full,percentage:got/full*100});}
  });
- if(!maximum)return {uid:student.uid,name:student.name,father:student.father,roll:student.roll,obtained:0,maximum:0,percentage:null,status:"अपूर्ण",subjects:subjectCount};
+ const base={uid:student.uid,name:student.name,father:student.father,roll:student.roll,obtained,maximum,subjects:subjectCount,subjectResults};
+ if(!maximum)return {...base,percentage:null,status:"अपूर्ण"};
  const percentage=obtained/maximum*100;
- return {uid:student.uid,name:student.name,father:student.father,roll:student.roll,obtained,maximum,percentage,status:complete?(percentage>=33?"उत्तीर्ण":"अनुत्तीर्ण"):"अपूर्ण",subjects:subjectCount};
+ return {...base,percentage,status:complete?(percentage>=33?"उत्तीर्ण":"अनुत्तीर्ण"):"अपूर्ण"};
 }
 $("runResultAnalysis").addEventListener("click",async()=>{
  const summary=$("resultAnalysisSummary"),table=$("resultAnalysisTable");
@@ -702,13 +704,29 @@ $("runResultAnalysis").addEventListener("click",async()=>{
   const students=recordStudentsCache.filter(st=>String(st.cls)===String(cls));
   resultAnalysisRows=students.map(st=>calculateAnalysisStudent(st,exam)).filter(Boolean);
   const ranked=resultAnalysisRows.filter(r=>r.maximum>0&&r.status!=="अपूर्ण").sort((a,b)=>b.percentage-a.percentage||a.name.localeCompare(b.name,"hi"));
-  const pass=ranked.filter(r=>r.status==="उत्तीर्ण").length,fail=ranked.filter(r=>r.status==="अनुत्तीर्ण").length,incomplete=students.length-resultAnalysisRows.length+resultAnalysisRows.filter(r=>r.status==="अपूर्ण").length;
-  const average=ranked.length?ranked.reduce((a,r)=>a+r.percentage,0)/ranked.length:0;
-  const passRate=ranked.length?pass/ranked.length*100:0;
+  const pass=ranked.filter(r=>r.status==="उत्तीर्ण").length,fail=ranked.filter(r=>r.status==="अनुत्तीर्ण").length;
+  const incomplete=students.length-resultAnalysisRows.length+resultAnalysisRows.filter(r=>r.status==="अपूर्ण").length;
+  const average=ranked.length?ranked.reduce((a,r)=>a+r.percentage,0)/ranked.length:0,passRate=ranked.length?pass/ranked.length*100:0;
+  const subjectMap={};
+  resultAnalysisRows.forEach(r=>(r.subjectResults||[]).forEach(m=>{
+   if(!subjectMap[m.subject])subjectMap[m.subject]={subject:m.subject,total:0,count:0};
+   subjectMap[m.subject].total+=m.percentage;subjectMap[m.subject].count++;
+  }));
+  const subjectStats=Object.values(subjectMap).map(x=>({...x,average:x.total/x.count})).sort((a,b)=>a.average-b.average);
   const fmt=n=>Number(n.toFixed(2)).toString();
-  summary.innerHTML='<b>कक्षा '+escapeHtml(cls)+' · '+escapeHtml(exam)+'</b><br>कुल विद्यार्थी: '+students.length+' | अंक उपलब्ध: '+resultAnalysisRows.length+' | उत्तीर्ण: '+pass+' | अनुत्तीर्ण: '+fail+' | अपूर्ण / अंक नहीं: '+incomplete+'<br>पास प्रतिशत: '+fmt(passRate)+'% | औसत प्रतिशत: '+fmt(average)+'%'+(ranked.length?'<br>टॉपर: '+escapeHtml(ranked[0].name)+' ('+fmt(ranked[0].percentage)+'%)':'');
-  const ordered=const sorted=[...resultAnalysisRows].sort((a,b)=>(b.percentage??-1)-(a.percentage??-1)),rankedRows=sorted.filter(r=>r.maximum>0&&r.status!=="अपूर्ण");
- sorted.forEach(r=>rows.push([r.status==="अपूर्ण"?"":(rankedRows.findIndex(x=>x.uid===r.uid)+1),r.roll,r.name,r.father,r.maximum?Number(r.obtained.toFixed(2)):"",r.maximum?Number(r.maximum.toFixed(2)):"",r.percentage===null?"":Number(r.percentage.toFixed(2)),r.status]));
+  summary.innerHTML='<b>कक्षा '+escapeHtml(cls)+' · '+escapeHtml(exam)+'</b><br>कुल विद्यार्थी: '+students.length+' | अंक उपलब्ध: '+resultAnalysisRows.length+' | उत्तीर्ण: '+pass+' | अनुत्तीर्ण: '+fail+' | अपूर्ण / अंक नहीं: '+incomplete+'<br>पास प्रतिशत: '+fmt(passRate)+'% | औसत प्रतिशत: '+fmt(average)+'%'+(ranked.length?'<br>टॉपर: '+escapeHtml(ranked[0].name)+' ('+fmt(ranked[0].percentage)+'%)':'')+(subjectStats.length?'<br>कमजोर विषय (औसत के आधार पर): '+escapeHtml(subjectStats[0].subject)+' — '+fmt(subjectStats[0].average)+'%':'');
+  const ordered=[...resultAnalysisRows].sort((a,b)=>(b.percentage??-1)-(a.percentage??-1)||a.name.localeCompare(b.name,"hi")),rankMap=new Map(ranked.map((r,i)=>[r.uid,i+1]));
+  table.innerHTML=ordered.length?'<table><thead><tr><th>रैंक</th><th>रोल</th><th>विद्यार्थी</th><th>पिता का नाम</th><th>प्राप्तांक</th><th>पूर्णांक</th><th>प्रतिशत</th><th>परिणाम</th></tr></thead><tbody>'+ordered.map(r=>'<tr><td>'+(rankMap.get(r.uid)||"—")+'</td><td>'+escapeHtml(r.roll||"-")+'</td><td>'+escapeHtml(r.name)+'</td><td>'+escapeHtml(r.father||"-")+'</td><td>'+(r.maximum?fmt(r.obtained):"—")+'</td><td>'+(r.maximum?fmt(r.maximum):"—")+'</td><td>'+(r.percentage===null?"—":fmt(r.percentage)+"%")+'</td><td>'+escapeHtml(r.status)+'</td></tr>').join("")+'</tbody></table>':'<p>इस परीक्षा के अंक अभी उपलब्ध नहीं हैं।</p>';
+  if(subjectStats.length)table.innerHTML+='<h4 style="margin-top:18px">विषयवार औसत परिणाम</h4><table><thead><tr><th>विषय</th><th>अंक दर्ज विद्यार्थी</th><th>औसत प्रतिशत</th></tr></thead><tbody>'+subjectStats.map(x=>'<tr><td>'+escapeHtml(x.subject)+'</td><td>'+x.count+'</td><td>'+fmt(x.average)+'%</td></tr>').join("")+'</tbody></table>';
+  $("downloadResultAnalysis").disabled=!resultAnalysisRows.length;
+ }catch(e){summary.textContent=e.message||"Result Analysis नहीं बन सका।";table.innerHTML="";$("downloadResultAnalysis").disabled=true;}
+});
+$("downloadResultAnalysis").addEventListener("click",()=>{
+ if(!resultAnalysisRows.length)return;
+ const cls=$("resultAnalysisClass").value,exam=$("resultAnalysisExam").value;
+ const rows=[["रैंक","रोल नंबर","विद्यार्थी का नाम","पिता का नाम","प्राप्तांक","पूर्णांक","प्रतिशत","परिणाम"]];
+ const sorted=[...resultAnalysisRows].sort((a,b)=>(b.percentage??-1)-(a.percentage??-1)),rankedRows=sorted.filter(r=>r.maximum>0&&r.status!=="अपूर्ण");
+ sorted.forEach(r=>rows.push([r.status==="अपूर्ण"?"":rankedRows.findIndex(x=>x.uid===r.uid)+1,r.roll,r.name,r.father,r.maximum?Number(r.obtained.toFixed(2)):"",r.maximum?Number(r.maximum.toFixed(2)):"",r.percentage===null?"":Number(r.percentage.toFixed(2)),r.status]));
  const csv=String.fromCharCode(0xFEFF)+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join(String.fromCharCode(13,10));
  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="VOCRIG_Result_Class_"+cls+"_"+exam.replace(/[^a-z0-9]/gi,"_")+".csv";a.click();URL.revokeObjectURL(url);
