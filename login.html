@@ -119,7 +119,8 @@ async function openDashboard(user, expectedRole){
   if(data.trade) details.push("ट्रेड: "+data.trade);
   $("profile").textContent=details.join(" · ")||"आपका प्रोफाइल रिकॉर्ड उपलब्ध है।";
   $("studentAcademic").classList.toggle("hidden",expectedRole!=="student");
-  if(expectedRole==="student") await loadStudentAcademic(user.uid);\n  $("adminNotice").classList.toggle("hidden",expectedRole!=="admin");
+  if(expectedRole==="student") await loadStudentAcademic(user.uid);
+  $("adminNotice").classList.toggle("hidden",expectedRole!=="admin");
   $("adminTools").classList.toggle("hidden",expectedRole!=="admin");
   if(expectedRole==="admin") { await loadPendingStudents(); await loadStudentList(); }
 }
