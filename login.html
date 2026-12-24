@@ -363,6 +363,7 @@ async function renderTeacherMarksRoster(){
   if(!teacherRosterCache.length){$("teacherMarksRoster").innerHTML="इस कक्षा में सक्रिय विद्यार्थी नहीं मिले।";return;}
   const components=teacherComponents(),board=exam==="BOARD PRACTICAL EXAM"||$("teacherMarksMode").value==="board_internal_external";
   $("teacherMarksRoster").innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>क्र.</th><th>रोल नंबर</th><th>विद्यार्थी</th><th>पिता का नाम</th>'+components.map(c=>'<th>'+escapeHtml(c[1])+' / '+c[2]+'</th>').join("")+(board?'<th>कुल / 100</th><th>70%</th>':$("teacherMarksMode").value==="theory_practical"?'<th>Theory 30%</th><th>Practical 70%</th><th>कुल / 100</th>':$("teacherMarksMode").value==="only_theory"?'<th>कुल प्राप्त / '+components[0][2]+'</th>': '<th>कुल प्राप्त / 200</th>')+'</tr></thead><tbody>'+teacherRosterCache.map((st,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(st.rollNumber||"—")+'</td><td>'+escapeHtml(st.name||"—")+'</td><td>'+escapeHtml(st.fatherName||"—")+'</td>'+components.map(c=>'<td><input class="teacher-marks-entry" data-uid="'+escapeHtml(st.uid)+'" data-component="'+c[0]+'" data-max="'+c[2]+'" type="number" min="0" max="'+c[2]+'" step="0.5" style="width:88px;padding:7px" required></td>').join("")+(board?'<td class="teacher-marks-total" data-uid="'+escapeHtml(st.uid)+'">—</td><td class="teacher-marks-weighted" data-uid="'+escapeHtml(st.uid)+'">—</td>':$("teacherMarksMode").value==="theory_practical"?'<td class="teacher-theory-weight" data-uid="'+escapeHtml(st.uid)+'">—</td><td class="teacher-practical-weight" data-uid="'+escapeHtml(st.uid)+'">—</td><td class="teacher-marks-total" data-uid="'+escapeHtml(st.uid)+'">—</td>':'<td class="teacher-marks-total" data-uid="'+escapeHtml(st.uid)+'">—</td>')+'</tr>').join("")+'</tbody></table></div>';
+  let loadedTeacherMarks=0;
   for(const st of teacherRosterCache){
    const id=teacherMarkDocId(exam,assignment.subject);
    const saved=await getDoc(doc(db,"students",st.uid,"subjectMarks",id));
@@ -370,12 +371,13 @@ async function renderTeacherMarksRoster(){
     const data=saved.data();
     if(data.teacherUid===auth.currentUser.uid&&data.assignment?.class===assignment.class&&data.assignment?.subject===assignment.subject){
      (data.components||[]).forEach(v=>{const input=$("teacherMarksRoster").querySelector('.teacher-marks-entry[data-uid="'+st.uid+'"][data-component="'+v.component+'"]');if(input)input.value=v.obtained;});
+     loadedTeacherMarks++;
     }
    }
   }
   $("teacherMarksRoster").querySelectorAll(".teacher-marks-entry").forEach(input=>input.addEventListener("input",()=>updateTeacherMarksRow(input.dataset.uid)));
   teacherRosterCache.forEach(st=>updateTeacherMarksRow(st.uid));
-  $("teacherMarksHint").textContent="केवल "+assignment.subject+" विषय · कक्षा "+cls+"वीं · आपके द्वारा दर्ज अंक आपके शिक्षक खाते से जुड़े रहेंगे।";
+  $("teacherMarksHint").textContent="केवल "+assignment.subject+" विषय · कक्षा "+cls+"वीं · "+(loadedTeacherMarks>0?loadedTeacherMarks+" विद्यार्थियों के पहले से दर्ज अंक लोड हो गए हैं। बॉक्स में सुधार करके अपडेट करें।":"अभी इस परीक्षा के अंक दर्ज नहीं हैं। पहली बार अंक भरें और सुरक्षित करें।");
  }catch(err){$("teacherMarksRoster").textContent="सूची लोड नहीं हुई: "+(err.message||"त्रुटि");}
 }
 function teacherMarkDocId(exam,subject){
