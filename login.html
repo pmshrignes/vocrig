@@ -133,7 +133,7 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="admin-action" id="runResultAnalysis" type="button">Result Analysis देखें</button><button class="logout" id="downloadResultAnalysis" type="button" disabled>⬇ Excel / CSV डाउनलोड</button></div>
 <div class="admin-result" id="resultAnalysisSummary" role="status"></div>
 <div class="admin-list" id="resultAnalysisTable" style="max-height:620px;overflow:auto"></div>
-</div></div><div class="admin-list" id="studentList"></div></section><div class="notice" id="adminNotice">Admin dashboard का अगला चरण: विद्यार्थी रिकॉर्ड जोड़ना, PIN जारी/रीसेट करना, अंक और गतिविधियाँ अपडेट करना। यह भाग Firebase Admin permissions सेट होने के बाद सक्रिय होगा।</div></div>
+<div class="admin-tools" style="margin-top:20px"><h3>🎓 Student Promotion & Result Status</h3><p class="hint">केवल अंतिम परीक्षा में उत्तीर्ण और पूरे अंक दर्ज होने पर ही विद्यार्थी को अगली कक्षा में Promote किया जा सकेगा। पुराने अंक और उपस्थिति सुरक्षित रहेंगे।</p><div class="admin-grid"><div><label for="promotionStudent">विद्यार्थी चुनें</label><select id="promotionStudent"><option value="">विद्यार्थी चुनें</option></select></div><div><label>अगली कक्षा / स्थिति</label><div id="promotionNextClass" class="profile-field">पहले विद्यार्थी चुनें।</div></div></div><div id="promotionStatus" class="admin-result" role="status"></div><button class="admin-action" id="promoteStudent" type="button" disabled>अगली कक्षा में Promote करें</button><div id="promotionHistoryView" class="admin-list"></div></div></div></div><div class="admin-list" id="studentList"></div></section><div class="notice" id="adminNotice">Admin dashboard का अगला चरण: विद्यार्थी रिकॉर्ड जोड़ना, PIN जारी/रीसेट करना, अंक और गतिविधियाँ अपडेट करना। यह भाग Firebase Admin permissions सेट होने के बाद सक्रिय होगा।</div></div>
 </section>
 <div class="notice"><b>सुरक्षा:</b> विद्यार्थी केवल अपना रिकॉर्ड देख पाएँगे। Admin सुविधाएँ केवल सर्वर द्वारा अधिकृत Admin खाते को मिलेंगी। PIN को सार्वजनिक रूप से साझा न करें।</div>
 </main>
@@ -735,7 +735,7 @@ async function loadRecordStudentOptions(){
  try {
   await verifyAdminSession();
   const snap=await getDocs(collection(db,"students"));
-  recordStudentsCache=[];snap.forEach(d=>{const s=d.data();if(s.active===false)return;recordStudentsCache.push({uid:d.id,name:s.name||"नाम नहीं",father:s.fatherName||"",motherName:s.motherName||"",mobile:s.mobile||"",dob:s.dob||"",gender:s.gender||"",address:s.address||"",admissionSession:s.admissionSession||"",photoData:typeof s.photoData==="string"&&s.photoData.startsWith("data:image/")?s.photoData:"",cls:String(s.class||""),roll:s.rollNumber||"",trade:s.trade||"",attendanceRecords:s.attendanceRecords&&typeof s.attendanceRecords==="object"?s.attendanceRecords:{},marks:Array.isArray(s.marks)?s.marks:[]});});
+  recordStudentsCache=[];snap.forEach(d=>{const s=d.data();if(s.active===false)return;recordStudentsCache.push({uid:d.id,name:s.name||"नाम नहीं",father:s.fatherName||"",motherName:s.motherName||"",mobile:s.mobile||"",dob:s.dob||"",gender:s.gender||"",address:s.address||"",admissionSession:s.admissionSession||"",photoData:typeof s.photoData==="string"&&s.photoData.startsWith("data:image/")?s.photoData:"",cls:String(s.class||""),roll:s.rollNumber||"",trade:s.trade||"",attendanceRecords:s.attendanceRecords&&typeof s.attendanceRecords==="object"?s.attendanceRecords:{},marks:Array.isArray(s.marks)?s.marks:[],stream:s.stream||"",promotionHistory:Array.isArray(s.promotionHistory)?s.promotionHistory:[]});});
   await Promise.all(recordStudentsCache.map(async student=>{
    const teacherMarksSnap=await getDocs(collection(db,"students",student.uid,"subjectMarks"));
    teacherMarksSnap.forEach(markDoc=>{
@@ -958,6 +958,42 @@ $("showMonthlyReport").addEventListener("click",async()=>{
  catch(e){$("monthlyReportTable").innerHTML="";$("monthlyReportSummary").textContent=e.message||"रिपोर्ट नहीं बन सकी।";$("monthlyReportSummary").style.display="block";$("downloadMonthlyReport").disabled=true;}
 });
 $("downloadMonthlyReport").addEventListener("click",downloadMonthlyCsv);
+let selectedPromotionStudent=null;
+function refreshPromotionOptions(){const select=$("promotionStudent");if(!select)return;const current=select.value;select.innerHTML='<option value="">विद्यार्थी चुनें</option>'+recordStudentsCache.filter(s=>Number(s.cls)>=9&&Number(s.cls)<=12).map(s=>'<option value="'+escapeHtml(s.uid)+'">'+escapeHtml(s.name)+' — कक्षा '+escapeHtml(s.cls)+' / रोल '+escapeHtml(s.roll)+'</option>').join("");if(recordStudentsCache.some(s=>s.uid===current))select.value=current;}
+function showPromotionStudent(){
+ const uid=$("promotionStudent").value,student=recordStudentsCache.find(s=>s.uid===uid);selectedPromotionStudent=student||null;$("promoteStudent").disabled=true;$("promotionStatus").style.display="none";$("promotionHistoryView").innerHTML="";
+ if(!student){$("promotionNextClass").textContent="पहले विद्यार्थी चुनें।";return;}
+ const cls=Number(student.cls),exam=cls===10||cls===12?"SSC EXAM":"ANNUAL EXAM",result=calculateAnalysisStudent(student,exam),next=cls<12?String(cls+1):"";
+ $("promotionNextClass").innerHTML=next?'<b>कक्षा '+next+'वीं</b>':'<b>कक्षा 12वीं पूर्ण होने पर विद्यालय से उत्तीर्ण</b>';
+ const history=student.promotionHistory||[];
+ $("promotionHistoryView").innerHTML=history.length?'<h4>Promotion History</h4><table><thead><tr><th>पुरानी कक्षा</th><th>नई कक्षा</th><th>सत्र</th><th>तारीख</th><th>परीक्षा</th><th>प्रतिशत</th></tr></thead><tbody>'+history.slice().reverse().map(h=>'<tr><td>'+escapeHtml(h.fromClass||"—")+'</td><td>'+escapeHtml(h.toClass||"—")+'</td><td>'+escapeHtml(h.academicSession||"—")+'</td><td>'+escapeHtml(h.date||"—")+'</td><td>'+escapeHtml(h.exam||"—")+'</td><td>'+(h.percentage==null?"—":Number(h.percentage).toFixed(2)+"%")+'</td></tr>').join("")+'</tbody></table>':'<p class="record-muted">अभी कोई Promotion History नहीं है।</p>';
+ const pass=!!result&&result.status==="उत्तीर्ण"&&result.percentage!==null;
+ $("promotionStatus").textContent=result?("अंतिम परीक्षा: "+exam+" · परिणाम: "+result.status+(result.percentage===null?"":" · "+result.percentage.toFixed(2)+"%")):"अंतिम परीक्षा के अंक उपलब्ध नहीं हैं।";
+ $("promotionStatus").className="admin-result"+(pass?"":" error");$("promotionStatus").style.display="block";
+ if(cls<12&&pass)$("promoteStudent").disabled=false;
+ else if(cls===12)$("promotionStatus").textContent+=" · 12वीं के बाद अगली कक्षा नहीं है।";
+ else $("promotionStatus").textContent+=" · पूर्ण अंक दर्ज और उत्तीर्ण होना आवश्यक है।";
+}
+$("promotionStudent").addEventListener("change",showPromotionStudent);
+$("promoteStudent").addEventListener("click",async()=>{
+ const out=$("promotionStatus");
+ try{
+  await verifyAdminSession();const student=selectedPromotionStudent;if(!student)throw new Error("पहले विद्यार्थी चुनें।");
+  const fromClass=String(student.cls),toClass=String(Number(fromClass)+1);if(!["9","10","11"].includes(fromClass))throw new Error("इस कक्षा के लिए अगली कक्षा उपलब्ध नहीं है।");
+  const exam=fromClass==="10"?"SSC EXAM":"ANNUAL EXAM",result=calculateAnalysisStudent(student,exam);
+  if(!result||result.status!=="उत्तीर्ण"||result.percentage===null)throw new Error("अंतिम परीक्षा के पूरे अंक दर्ज हों और विद्यार्थी उत्तीर्ण हो।");
+  if(!confirm(student.name+" को कक्षा "+fromClass+"वीं से "+toClass+"वीं में Promote करें? पुराने अंक और उपस्थिति सुरक्षित रहेंगे।"))return;
+  const snap=await getDoc(doc(db,"students",student.uid));if(!snap.exists())throw new Error("विद्यार्थी रिकॉर्ड नहीं मिला。");
+  const fresh=snap.data();if(String(fresh.class)!==fromClass)throw new Error("विद्यार्थी की कक्षा बदल चुकी है। सूची Refresh करें।");
+  const now=new Date(),date=now.toISOString().slice(0,10),academicSession=String(now.getFullYear())+"-"+String(now.getFullYear()+1).slice(-2),history=Array.isArray(fresh.promotionHistory)?fresh.promotionHistory:[];
+  history.push({fromClass,toClass,academicSession,date,exam,percentage:Number(result.percentage.toFixed(2)),promotedAt:now.toISOString(),promotedBy:auth.currentUser.uid});
+  const changes={class:toClass,promotionHistory:history,lastPromotion:{fromClass,toClass,academicSession,date,exam,percentage:Number(result.percentage.toFixed(2))},updatedAt:serverTimestamp()};
+  await Promise.all([setDoc(doc(db,"students",student.uid),changes,{merge:true}),setDoc(doc(db,"users",student.uid),{class:toClass,updatedAt:serverTimestamp()},{merge:true})]);
+  student.cls=toClass;student.promotionHistory=history;renderAdminProfileOptions();refreshPromotionOptions();$("promotionStudent").value=student.uid;showPromotionStudent();
+  out.textContent="कक्षा "+fromClass+"वीं से "+toClass+"वीं में सफलतापूर्वक Promote हुआ। पुराने अंक और उपस्थिति सुरक्षित हैं।";out.className="admin-result";out.style.display="block";
+  await loadStudentList();await loadRecordStudentOptions();
+ }catch(err){out.textContent=err.message||"Promotion नहीं हो सका।";out.className="admin-result error";out.style.display="block";}
+});
 async function loadStudentList(){try{await verifyAdminSession();const snap=await getDocs(collection(db,"students"));const rows=[];snap.forEach(d=>{const s=d.data();if(s.active===false)return;rows.push({name:s.name||"",father:s.fatherName||"",roll:s.rollNumber||"",cls:s.class||"",trade:s.trade||""});});rows.sort((a,b)=>String(a.cls).localeCompare(String(b.cls),undefined,{numeric:true})||String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));$("studentList").innerHTML=rows.length?'<table><thead><tr><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>कक्षा</th><th>रोल नंबर</th><th>ट्रेड</th></tr></thead><tbody>'+rows.map(s=>'<tr><td>'+escapeHtml(s.name)+'</td><td>'+escapeHtml(s.father)+'</td><td>'+escapeHtml(s.cls)+'</td><td>'+escapeHtml(s.roll)+'</td><td>'+escapeHtml(s.trade)+'</td></tr>').join("")+'</tbody></table>':"<p>अभी कोई विद्यार्थी रिकॉर्ड नहीं है।</p>";}catch(e){$("studentList").textContent="सूची लोड नहीं हुई: "+(e.message||"त्रुटि");}}
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 $("regClass").addEventListener("change",()=>{const isSenior=["11","12"].includes($("regClass").value);$("regStreamWrap").classList.toggle("hidden",!isSenior);$("regStream").required=isSenior;if(!isSenior)$("regStream").value="";});
