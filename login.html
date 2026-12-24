@@ -301,12 +301,12 @@ $("attendanceForm").addEventListener("submit",async e=>{
   const cls=$("attendanceClass").value,date=$("attendanceDate").value;
   if(new Date(date+"T00:00:00Z").getUTCDay()===0)throw new Error("रविवार को उपस्थिति दर्ज नहीं होगी। यह साप्ताहिक अवकाश है।");
   const checks=Array.from($("attendanceRoster").querySelectorAll(".attendance-check"));
-  const selectedStudents=recordStudentsCache.filter(s=>s.cls===cls);
-  if(selectedStudents.some(s=>typeof s.attendanceRecords[date]==="string"&&s.attendanceRecords[date].startsWith("Holiday:")))throw new Error("इस तारीख को अवकाश दर्ज है। Present/Absent सेव नहीं किया जा सकता।");
   if(!cls||!date||!checks.length)throw new Error("कक्षा चुनें और विद्यार्थियों की सूची लोड करें।");
+  const studentSnapshots=await Promise.all(checks.map(box=>getDoc(doc(db,"students",box.dataset.uid))));
+  if(studentSnapshots.some(snap=>{const records=snap.exists()?snap.data().attendanceRecords||{}:{};return typeof records[date]==="string"&&records[date].startsWith("Holiday:");}))throw new Error("इस तारीख को अवकाश दर्ज है। Present/Absent सेव नहीं किया जा सकता।");
   const present=checks.filter(b=>b.checked).length,total=checks.length;
-  const jobs=checks.map(async box=>{
-   const ref=doc(db,"students",box.dataset.uid),snap=await getDoc(ref),data=snap.exists()?snap.data():{};
+  const jobs=checks.map(async (box,index)=>{
+   const ref=doc(db,"students",box.dataset.uid),data=studentSnapshots[index].exists()?studentSnapshots[index].data():{};
    const records={...(data.attendanceRecords||{}),[date]:box.checked?"Present":"Absent"};
    const values=Object.values(records);
    const presentDays=values.filter(v=>v==="Present").length;
@@ -334,6 +334,8 @@ $("holidayForm").addEventListener("submit",async e=>{
    jobs.push(setDoc(doc(db,"students",studentDoc.id),{attendanceRecords:records,attendancePresent:presentDays,attendanceTotal:workingDays,attendanceUpdatedAt:serverTimestamp()},{merge:true}));
   });
   await Promise.all(jobs);
+  recordStudentsCache.forEach(student=>{student.attendanceRecords=student.attendanceRecords||{};student.attendanceRecords[date]="Holiday: "+name;});
+  if($("attendanceDate").value===date)renderAttendanceRoster();
   showAdminResult("अवकाश "+date+" ("+name+") सभी "+jobs.length+" विद्यार्थियों के रिकॉर्ड में सेव हो गया। इसे Present/Absent की गणना में नहीं जोड़ा जाएगा।");
   $("holidayForm").reset();
  }catch(err){showAdminResult(err.message||"अवकाश सेव नहीं हुआ।",true);}
