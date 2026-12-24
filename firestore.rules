@@ -46,9 +46,15 @@ service cloud.firestore {
     }
 
     // Aadhaar and bank details are stored separately.
-    // Only an authenticated Admin can read or write this collection.
+    // Restrict this collection to the owner's specific Admin UID.
+    function isPrimaryAdmin() {
+      return isSignedIn() &&
+             request.auth.uid == 'lZHjz1s5FQX452q7jQZb2xVyWvp2' &&
+             request.auth.token.admin == true;
+    }
+
     match /privateStudentData/{studentId} {
-      allow read, create, update, delete: if isAdmin();
+      allow read, create, update, delete: if isPrimaryAdmin();
     }
 
     match /{document=**} {
