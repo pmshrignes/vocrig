@@ -342,7 +342,7 @@ function setupTeacherMarks(profile){
  $("teacherMarksSubject").onchange=renderTeacherMarksRoster;
  $("teacherMarksExam").onchange=renderTeacherMarksRoster;
  $("teacherMarksMode").onchange=()=>{$("teacherTheoryMaximumWrap").classList.toggle("hidden",$("teacherMarksMode").value!=="only_theory");renderTeacherMarksRoster();};
- $("teacherTheoryMaximum").oninput=()=>{if($("teacherMarksMode").value==="only_theory")renderTeacherMarksRoster();};
+ $("teacherTheoryMaximum").onchange=()=>{if($("teacherMarksMode").value==="only_theory")renderTeacherMarksRoster();};
 }
 function teacherComponents(){
  const exam=$("teacherMarksExam").value,mode=$("teacherMarksMode").value;
