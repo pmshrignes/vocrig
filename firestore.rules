@@ -12,6 +12,17 @@ service cloud.firestore {
              request.auth.token.admin == true;
     }
 
+    function isTeacher() {
+      return isSignedIn() &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "teacher" &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true;
+    }
+
+    function teacherHasAssignment(assignment) {
+      return isTeacher() &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.subjects.hasAny([assignment]);
+    }
+
     match /users/{userId} {
       allow read: if isSignedIn() &&
                   (request.auth.uid == userId || isAdmin());
@@ -56,9 +67,42 @@ service cloud.firestore {
                    (resource.data.keys().hasAny(['uid']) &&
                     resource.data.uid == request.auth.uid) ||
                    (resource.data.keys().hasAny(['ownerUid']) &&
-                    resource.data.ownerUid == request.auth.uid));
+                    resource.data.ownerUid == request.auth.uid) ||
+                   (isTeacher() &&
+                    get(/databases/$(database)/documents/users/$(request.auth.uid)).data.classes.hasAny([resource.data.class])));
 
       allow create, update, delete: if isAdmin();
+
+      match /subjectMarks/{markId} {
+        allow read: if isAdmin() ||
+                    (isSignedIn() && resource.data.teacherUid == request.auth.uid &&
+                     teacherHasAssignment(resource.data.assignment));
+
+        allow create: if isAdmin() ||
+                      (isSignedIn() && isTeacher() &&
+                       request.resource.data.teacherUid == request.auth.uid &&
+                       request.resource.data.studentUid == studentId &&
+                       request.resource.data.class == get(/databases/$(database)/documents/students/$(studentId)).data.class &&
+                       request.resource.data.assignment is map &&
+                       request.resource.data.assignment.class == request.resource.data.class &&
+                       request.resource.data.assignment.subject == request.resource.data.subject &&
+                       teacherHasAssignment(request.resource.data.assignment));
+
+        allow update: if isAdmin() ||
+                      (isSignedIn() && isTeacher() &&
+                       resource.data.teacherUid == request.auth.uid &&
+                       request.resource.data.teacherUid == request.auth.uid &&
+                       request.resource.data.studentUid == studentId &&
+                       request.resource.data.class == resource.data.class &&
+                       request.resource.data.subject == resource.data.subject &&
+                       request.resource.data.assignment == resource.data.assignment &&
+                       teacherHasAssignment(resource.data.assignment));
+
+        allow delete: if isAdmin() ||
+                      (isSignedIn() && isTeacher() &&
+                       resource.data.teacherUid == request.auth.uid &&
+                       teacherHasAssignment(resource.data.assignment));
+      }
 
       match /{document=**} {
         allow read, write: if isAdmin();
