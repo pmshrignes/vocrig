@@ -81,7 +81,7 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <div class="admin-result" id="monthlyReportSummary" role="status"></div>
 <div class="admin-list" id="monthlyReportTable" style="max-height:560px;overflow:auto"></div>
 <h4 style="margin-top:24px">📝 विद्यार्थी के अंक अपडेट करें</h4>
-<form id="marksForm"><div class="admin-grid">
+<form id="marksForm"><p class="hint">एक ही परीक्षा और विषय के लिए Theory तथा Practical/Project के अंक अलग-अलग सेव करें। Theory + Practical में 70:30 लागू होगा; Theory + Project में दोनों के पूरे अंक जुड़ेंगे।</p><div class="admin-grid">
 <div><label for="marksStudent">विद्यार्थी चुनें</label><select id="marksStudent" required><option value="">विद्यार्थी चुनें</option></select></div>
 <div><label for="marksExam">परीक्षा</label><input id="marksExam" required maxlength="60" placeholder="जैसे अर्धवार्षिक परीक्षा"></div>
 <div><label for="marksMode">अंक गणना का प्रकार</label><select id="marksMode" required><option value="theory_practical">Theory + Practical (70:30)</option><option value="theory_project">Theory + Project (सीधे जोड़ें)</option></select></div>
