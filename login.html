@@ -964,16 +964,16 @@ function refreshPromotionOptions(){const select=$("promotionStudent");if(!select
 function showPromotionStudent(){
  const uid=$("promotionStudent").value,student=recordStudentsCache.find(s=>s.uid===uid);selectedPromotionStudent=student||null;$("promoteStudent").disabled=true;$("promotionStatus").style.display="none";$("promotionHistoryView").innerHTML="";
  if(!student){$("promotionNextClass").textContent="पहले विद्यार्थी चुनें।";return;}
- const cls=Number(student.cls),exam=cls===10||cls===12?"SSC EXAM":"ANNUAL EXAM",result=calculateAnalysisStudent(student,exam),next=cls<12?String(cls+1):"";
+ const cls=Number(student.cls),exam=cls===10||cls===12?"SSC EXAM":"ANNUAL EXAM",result=calculateAnalysisStudent(student,exam),requiredSubjects=teacherReportSubjects({...student,class:student.cls}),completeSubjects=!!result&&requiredSubjects.every(name=>(result.subjectResults||[]).some(x=>x.subject===name)),next=cls<12?String(cls+1):"";
  $("promotionNextClass").innerHTML=next?'<b>कक्षा '+next+'वीं</b>':'<b>कक्षा 12वीं पूर्ण होने पर विद्यालय से उत्तीर्ण</b>';
  const history=student.promotionHistory||[];
  $("promotionHistoryView").innerHTML=history.length?'<h4>Promotion History</h4><table><thead><tr><th>पुरानी कक्षा</th><th>नई कक्षा</th><th>सत्र</th><th>तारीख</th><th>परीक्षा</th><th>प्रतिशत</th></tr></thead><tbody>'+history.slice().reverse().map(h=>'<tr><td>'+escapeHtml(h.fromClass||"—")+'</td><td>'+escapeHtml(h.toClass||"—")+'</td><td>'+escapeHtml(h.academicSession||"—")+'</td><td>'+escapeHtml(h.date||"—")+'</td><td>'+escapeHtml(h.exam||"—")+'</td><td>'+(h.percentage==null?"—":Number(h.percentage).toFixed(2)+"%")+'</td></tr>').join("")+'</tbody></table>':'<p class="record-muted">अभी कोई Promotion History नहीं है।</p>';
- const pass=!!result&&result.status==="उत्तीर्ण"&&result.percentage!==null;
+ const pass=!!result&&result.status==="उत्तीर्ण"&&result.percentage!==null&&completeSubjects;
  $("promotionStatus").textContent=result?("अंतिम परीक्षा: "+exam+" · परिणाम: "+result.status+(result.percentage===null?"":" · "+result.percentage.toFixed(2)+"%")):"अंतिम परीक्षा के अंक उपलब्ध नहीं हैं।";
  $("promotionStatus").className="admin-result"+(pass?"":" error");$("promotionStatus").style.display="block";
  if(cls<12&&pass)$("promoteStudent").disabled=false;
  else if(cls===12)$("promotionStatus").textContent+=" · 12वीं के बाद अगली कक्षा नहीं है।";
- else $("promotionStatus").textContent+=" · पूर्ण अंक दर्ज और उत्तीर्ण होना आवश्यक है।";
+ else $("promotionStatus").textContent+=" · सभी निर्धारित विषयों के अंक दर्ज और विद्यार्थी उत्तीर्ण होना आवश्यक है।";
 }
 $("promotionStudent").addEventListener("change",showPromotionStudent);
 $("promoteStudent").addEventListener("click",async()=>{
@@ -981,8 +981,8 @@ $("promoteStudent").addEventListener("click",async()=>{
  try{
   await verifyAdminSession();const student=selectedPromotionStudent;if(!student)throw new Error("पहले विद्यार्थी चुनें।");
   const fromClass=String(student.cls),toClass=String(Number(fromClass)+1);if(!["9","10","11"].includes(fromClass))throw new Error("इस कक्षा के लिए अगली कक्षा उपलब्ध नहीं है।");
-  const exam=fromClass==="10"?"SSC EXAM":"ANNUAL EXAM",result=calculateAnalysisStudent(student,exam);
-  if(!result||result.status!=="उत्तीर्ण"||result.percentage===null)throw new Error("अंतिम परीक्षा के पूरे अंक दर्ज हों और विद्यार्थी उत्तीर्ण हो।");
+  const exam=fromClass==="10"?"SSC EXAM":"ANNUAL EXAM",result=calculateAnalysisStudent(student,exam),requiredSubjects=teacherReportSubjects({...student,class:student.cls}),completeSubjects=!!result&&requiredSubjects.every(name=>(result.subjectResults||[]).some(x=>x.subject===name));
+  if(!result||result.status!=="उत्तीर्ण"||result.percentage===null||!completeSubjects)throw new Error("अंतिम परीक्षा के सभी निर्धारित विषयों के अंक दर्ज हों और विद्यार्थी उत्तीर्ण हो।");
   if(!confirm(student.name+" को कक्षा "+fromClass+"वीं से "+toClass+"वीं में Promote करें? पुराने अंक और उपस्थिति सुरक्षित रहेंगे।"))return;
   const snap=await getDoc(doc(db,"students",student.uid));if(!snap.exists())throw new Error("विद्यार्थी रिकॉर्ड नहीं मिला。");
   const fresh=snap.data();if(String(fresh.class)!==fromClass)throw new Error("विद्यार्थी की कक्षा बदल चुकी है। सूची Refresh करें।");
