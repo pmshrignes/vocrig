@@ -35,18 +35,18 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <p class="hint" style="margin-top:18px">नया विद्यार्थी हैं? <button type="button" id="showRegistration" class="logout">नया पंजीकरण करें</button></p>
 </form>
 <form class="form hidden" id="teacherForm">
-<h2>शिक्षक लॉगिन</h2><p class="hint">स्वीकृत शिक्षक अपने ईमेल और पासवर्ड से Login करें।</p>
-<label for="teacherLoginEmail">ईमेल</label><input id="teacherLoginEmail" type="email" autocomplete="username" required placeholder="शिक्षक का ईमेल">
-<label for="teacherLoginPassword">पासवर्ड</label><input id="teacherLoginPassword" type="password" autocomplete="current-password" required placeholder="पासवर्ड">
+<h2>शिक्षक लॉगिन</h2><p class="hint">स्वीकृत शिक्षक अपने मोबाइल नंबर और PIN से Login करें।</p>
+<label for="teacherLoginMobile">मोबाइल नंबर</label><input id="teacherLoginMobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" required placeholder="10 अंकों का मोबाइल नंबर">
+<label for="teacherLoginPassword">PIN</label><input id="teacherLoginPassword" type="password" inputmode="numeric" minlength="6" maxlength="12" autocomplete="current-password" required placeholder="6 से 12 अंकों का PIN">
 <button class="submit" type="submit">Teacher Login</button><div class="status" id="teacherLoginStatus" role="status"></div>
 <p class="hint" style="margin-top:18px">पहली बार हैं? <button type="button" id="showTeacherRegistration" class="logout">Teacher Registration करें</button></p>
 </form>
 <form class="form hidden" id="teacherRegistrationForm">
 <h2>शिक्षक पंजीकरण</h2><p class="hint">अपनी कक्षाएँ और पढ़ाए जाने वाले विषय चुनें। Admin की मंजूरी के बाद Login सक्रिय होगा।</p>
 <label for="teacherRegName">शिक्षक का पूरा नाम</label><input id="teacherRegName" maxlength="80" required placeholder="पूरा नाम">
-<label for="teacherRegEmail">ईमेल</label><input id="teacherRegEmail" type="email" required placeholder="आपका ईमेल">
-<label for="teacherRegPassword">पासवर्ड बनाएँ</label><input id="teacherRegPassword" type="password" minlength="8" required placeholder="कम से कम 8 अक्षर">
-<label for="teacherRegPassword2">पासवर्ड दोबारा दर्ज करें</label><input id="teacherRegPassword2" type="password" minlength="8" required placeholder="पासवर्ड की पुष्टि">
+<label for="teacherRegMobile">मोबाइल नंबर</label><input id="teacherRegMobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" required placeholder="10 अंकों का मोबाइल नंबर">
+<label for="teacherRegPassword">अपना PIN बनाएँ</label><input id="teacherRegPassword" type="password" inputmode="numeric" minlength="6" maxlength="12" required placeholder="6 से 12 अंकों का PIN">
+<label for="teacherRegPassword2">PIN दोबारा दर्ज करें</label><input id="teacherRegPassword2" type="password" inputmode="numeric" minlength="6" maxlength="12" required placeholder="PIN की पुष्टि">
 <label>आप किन कक्षाओं को पढ़ाते हैं?</label>
 <div id="teacherClassChoices" style="display:flex;gap:12px;flex-wrap:wrap"><label><input type="checkbox" class="teacher-class-choice" value="9" style="width:auto"> 9वीं</label><label><input type="checkbox" class="teacher-class-choice" value="10" style="width:auto"> 10वीं</label><label><input type="checkbox" class="teacher-class-choice" value="11" style="width:auto"> 11वीं</label><label><input type="checkbox" class="teacher-class-choice" value="12" style="width:auto"> 12वीं</label></div>
 <div id="teacherSubjectChoices" class="admin-list" style="margin-top:12px">पहले कक्षा चुनें, फिर विषय दिखाई देंगे।</div>
@@ -175,6 +175,7 @@ function ready(){if(!configured){showStatus("studentStatus","Login अभी च
 function rollEmail(roll){return roll.trim().toLowerCase().replace(/[^a-z0-9]/g,"")+"@students.vocrig.in";}
 function normalizeMobile(phone){let digits=String(phone||"").replace(/\D/g,"");if(digits.length===12&&digits.startsWith("91"))digits=digits.slice(2);if(digits.length===11&&digits.startsWith("0"))digits=digits.slice(1);return digits;}
 function phoneEmail(phone){return normalizeMobile(phone)+"@students.vocrig.in";}
+function teacherPhoneEmail(phone){return normalizeMobile(phone)+"@teachers.vocrig.in";}
 function validMobile(phone){const digits=normalizeMobile(phone);return digits.length===10&&/^[6-9][0-9]{9}$/.test(digits);}
 $("showRegistration").addEventListener("click",()=>{$("studentForm").classList.add("hidden");$("registrationForm").classList.remove("hidden");});
 $("backToLogin").addEventListener("click",()=>{$("registrationForm").classList.add("hidden");$("studentForm").classList.remove("hidden");});
@@ -221,7 +222,7 @@ $("studentForm").addEventListener("submit",async e=>{
 });
 $("teacherForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!ready())return;
-  try{const cred=await signInWithEmailAndPassword(auth,$("teacherLoginEmail").value.trim().toLowerCase(),$("teacherLoginPassword").value);await openDashboard(cred.user,"teacher");}
+  try{const mobile=normalizeMobile($("teacherLoginMobile").value);if(!validMobile(mobile))throw new Error("सही 10 अंकों का मोबाइल नंबर दर्ज करें।");const cred=await signInWithEmailAndPassword(auth,teacherPhoneEmail(mobile),$("teacherLoginPassword").value);await openDashboard(cred.user,"teacher");}
   catch(err){showStatus("teacherLoginStatus",err.code==="auth/invalid-credential"?"ईमेल या पासवर्ड गलत है, या Admin की मंजूरी बाकी है।":(err.message||"Teacher Login नहीं हो सका।"));}
 });
 $("adminForm").addEventListener("submit",async e=>{
@@ -319,19 +320,19 @@ $("teacherRegistrationForm").addEventListener("submit",async e=>{
  e.preventDefault();let created=null;
  try{
   if(!configured)throw new Error("Firebase config उपलब्ध नहीं है।");
-  const name=$("teacherRegName").value.trim(),email=$("teacherRegEmail").value.trim().toLowerCase(),password=$("teacherRegPassword").value,password2=$("teacherRegPassword2").value;
+  const name=$("teacherRegName").value.trim(),mobile=normalizeMobile($("teacherRegMobile").value),email=teacherPhoneEmail(mobile),password=$("teacherRegPassword").value,password2=$("teacherRegPassword2").value;
   const classes=Array.from(document.querySelectorAll(".teacher-class-choice:checked")).map(x=>x.value);
   const subjects=Array.from(document.querySelectorAll(".teacher-subject-choice:checked")).map(x=>({class:x.dataset.class,subject:x.dataset.subject,group:x.dataset.group}));
-  if(!name||!email||password.length<8||password!==password2)throw new Error("नाम, सही ईमेल और समान पासवर्ड (कम से कम 8 अक्षर) दर्ज करें।");
+  if(!name||!validMobile(mobile)||!/^[0-9]{6,12}$/.test(password)||password!==password2)throw new Error("नाम, सही 10 अंकों का मोबाइल नंबर और समान 6 से 12 अंकों का PIN दर्ज करें।");
   if(!classes.length||!subjects.length)throw new Error("कम से कम एक कक्षा और एक विषय चुनें।");
   const credential=await createUserWithEmailAndPassword(studentAuth,email,password);created=credential.user;
-  await setDoc(doc(studentDb,"teacherApplications",created.uid),{uid:created.uid,name,email,classes,subjects,status:"pending",createdAt:serverTimestamp()});
+  await setDoc(doc(studentDb,"teacherApplications",created.uid),{uid:created.uid,name,mobile,classes,subjects,status:"pending",createdAt:serverTimestamp()});
   await signOut(studentAuth);created=null;
   $("teacherRegistrationForm").reset();$("teacherSubjectChoices").textContent="पहले कक्षा चुनें, फिर विषय दिखाई देंगे。";
   showStatus("teacherRegistrationStatus","शिक्षक आवेदन सफलतापूर्वक भेज दिया गया है। Admin की मंजूरी के बाद आप ईमेल और पासवर्ड से Login कर सकेंगे।","info");
  }catch(err){
   if(created){try{await deleteUser(created);}catch(cleanupError){console.error(cleanupError);}}
-  showStatus("teacherRegistrationStatus",err.code==="auth/email-already-in-use"?"यह ईमेल पहले से पंजीकृत है।":(err.message||"शिक्षक पंजीकरण नहीं हो सका।"));
+  showStatus("teacherRegistrationStatus",err.code==="auth/email-already-in-use"?"यह मोबाइल नंबर पहले से पंजीकृत है।":(err.message||"शिक्षक पंजीकरण नहीं हो सका।"));
  }
 });
 async function loadPendingTeacherApplications(){
@@ -340,7 +341,7 @@ async function loadPendingTeacherApplications(){
   const snap=await getDocs(collection(db,"teacherApplications")),rows=[];
   snap.forEach(d=>{const x=d.data();if(x.status==="pending")rows.push({id:d.id,...x});});
   rows.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
-  $("pendingTeacherList").innerHTML=rows.length?'<table><thead><tr><th>शिक्षक</th><th>ईमेल</th><th>कक्षाएँ</th><th>चुने विषय</th><th>कार्यवाही</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+escapeHtml(x.name)+'</td><td>'+escapeHtml(x.email)+'</td><td>'+escapeHtml((x.classes||[]).join(", "))+'</td><td>'+escapeHtml((x.subjects||[]).map(y=>y.class+"वीं - "+y.subject).join(", "))+'</td><td><button class="admin-action" data-teacher-approve="'+escapeHtml(x.id)+'" type="button">Approve</button> <button class="logout" data-teacher-reject="'+escapeHtml(x.id)+'" type="button">Reject</button></td></tr>').join("")+'</tbody></table>':"<p>कोई Pending शिक्षक आवेदन नहीं है।</p>";
+  $("pendingTeacherList").innerHTML=rows.length?'<table><thead><tr><th>शिक्षक</th><th>मोबाइल नंबर</th><th>कक्षाएँ</th><th>चुने विषय</th><th>कार्यवाही</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+escapeHtml(x.name)+'</td><td>'+escapeHtml(x.mobile||"—")+'</td><td>'+escapeHtml((x.classes||[]).join(", "))+'</td><td>'+escapeHtml((x.subjects||[]).map(y=>y.class+"वीं - "+y.subject).join(", "))+'</td><td><button class="admin-action" data-teacher-approve="'+escapeHtml(x.id)+'" type="button">Approve</button> <button class="logout" data-teacher-reject="'+escapeHtml(x.id)+'" type="button">Reject</button></td></tr>').join("")+'</tbody></table>':"<p>कोई Pending शिक्षक आवेदन नहीं है।</p>";
   $("pendingTeacherList").querySelectorAll("[data-teacher-approve]").forEach(b=>b.addEventListener("click",()=>approveTeacherApplication(b.dataset.teacherApprove)));
   $("pendingTeacherList").querySelectorAll("[data-teacher-reject]").forEach(b=>b.addEventListener("click",()=>rejectTeacherApplication(b.dataset.teacherReject)));
  }catch(e){$("pendingTeacherList").textContent="शिक्षक आवेदन नहीं खुले: "+(e.message||"त्रुटि");}
@@ -355,7 +356,7 @@ async function approveTeacherApplication(uid){
   all.forEach(d=>{const x=d.data();if(x.role==="teacher"&&x.active!==false)(x.subjects||[]).forEach(y=>occupied.push(y.class+"|"+y.subject));});
   const conflicts=(app.subjects||[]).filter(x=>occupied.includes(x.class+"|"+x.subject));
   if(conflicts.length)throw new Error("इन विषयों पर पहले से शिक्षक नियुक्त हैं: "+conflicts.map(x=>"कक्षा "+x.class+" "+x.subject).join(", "));
-  await setDoc(doc(db,"users",uid),{uid,role:"teacher",name:app.name,email:app.email,classes:app.classes||[],subjects:app.subjects||[],active:true,approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
+  await setDoc(doc(db,"users",uid),{uid,role:"teacher",name:app.name,mobile:app.mobile,classes:app.classes||[],subjects:app.subjects||[],active:true,approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
   await updateDoc(ref,{status:"approved",approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
   await loadPendingTeacherApplications();showAdminResult("शिक्षक "+app.name+" का पंजीकरण स्वीकृत हो गया।");
  }catch(e){showAdminResult(e.message||"शिक्षक आवेदन स्वीकृत नहीं हुआ।",true);}
