@@ -71,6 +71,15 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:22px}
 <div><label for="holidayDate">अवकाश की तारीख</label><input id="holidayDate" type="date" required></div>
 <div><label for="holidayName">अवकाश का नाम</label><input id="holidayName" maxlength="80" required placeholder="जैसे दीपावली अवकाश"></div>
 </div><button class="admin-action" type="submit">सभी विद्यार्थियों के लिए अवकाश सेव करें</button></form>
+<h4 style="margin-top:24px">📊 मासिक कक्षा उपस्थिति रिपोर्ट</h4>
+<p class="hint">कक्षा और महीना चुनकर पूरी कक्षा की उपस्थिति देखें। रिपोर्ट Excel में खुलने वाली CSV फाइल में डाउनलोड होगी।</p>
+<div class="admin-grid">
+<div><label for="reportClass">कक्षा चुनें</label><select id="reportClass"><option value="">कक्षा चुनें</option><option value="9">कक्षा 9वीं</option><option value="10">कक्षा 10वीं</option><option value="11">कक्षा 11वीं</option><option value="12">कक्षा 12वीं</option></select></div>
+<div><label for="reportMonth">महीना चुनें</label><input id="reportMonth" type="month"></div>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="admin-action" id="showMonthlyReport" type="button">रिपोर्ट देखें / Refresh करें</button><button class="logout" id="downloadMonthlyReport" type="button" disabled>⬇ Excel / CSV डाउनलोड</button></div>
+<div class="admin-result" id="monthlyReportSummary" role="status"></div>
+<div class="admin-list" id="monthlyReportTable" style="max-height:560px;overflow:auto"></div>
 <h4 style="margin-top:24px">📝 विद्यार्थी के अंक अपडेट करें</h4>
 <form id="marksForm"><div class="admin-grid">
 <div><label for="marksStudent">विद्यार्थी चुनें</label><select id="marksStudent" required><option value="">विद्यार्थी चुनें</option></select></div>
@@ -300,6 +309,54 @@ $("attendanceClass").addEventListener("change",renderAttendanceRoster);
 $("attendanceDate").addEventListener("change",renderAttendanceRoster);
 $("markAllPresent").addEventListener("click",()=>{$("attendanceRoster").querySelectorAll(".attendance-check").forEach(b=>{b.checked=true;b.dispatchEvent(new Event("change"));});});
 $("markAllAbsent").addEventListener("click",()=>{$("attendanceRoster").querySelectorAll(".attendance-check").forEach(b=>{b.checked=false;b.dispatchEvent(new Event("change"));});});
+function monthDays(month){const [y,m]=month.split("-").map(Number);return new Date(y,m,0).getDate();}
+function csvCell(value){const s=String(value??"");return '"'+s.replace(/"/g,'""')+'"';}
+function monthlyReportRows(){
+ const cls=$("reportClass").value,month=$("reportMonth").value;
+ if(!cls||!month)throw new Error("कृपया कक्षा और महीना चुनें।");
+ const days=monthDays(month),students=recordStudentsCache.filter(s=>s.cls===cls).sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"})||String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));
+ if(!students.length)throw new Error("इस कक्षा में कोई विद्यार्थी रिकॉर्ड नहीं मिला।");
+ const rows=students.map(s=>{
+  let p=0,a=0,h=0,sun=0;
+  const cells=Array.from({length:days},(_,i)=>{
+   const day=i+1,date=month+"-"+String(day).padStart(2,"0"),v=s.attendanceRecords?.[date];
+   if(new Date(date+"T00:00:00Z").getUTCDay()===0){sun++;return "रविवार";}
+   if(typeof v==="string"&&v.startsWith("Holiday:")){h++;return v.slice(8)||"अवकाश";}
+   if(v==="Present"){p++;return "P";}
+   if(v==="Absent"){a++;return "A";}
+   return "—";
+  });
+  const working=p+a,pct=working?Math.round(p/working*100):0;
+  return {s,cells,p,a,h,sun,working,pct};
+ });
+ return {cls,month,days,rows};
+}
+function renderMonthlyReport(data){
+ const labels=["नाम","पिता का नाम","रोल नंबर",...Array.from({length:data.days},(_,i)=>String(i+1).padStart(2,"0")),"Present","Absent","Holiday","Sunday","उपस्थिति %"];
+ const body=data.rows.map(r=>"<tr><td>"+escapeHtml(r.s.name)+"</td><td>"+escapeHtml(r.s.roll)+"</td>"+r.cells.map(v=>"<td style='text-align:center;min-width:34px;font-weight:700;color:"+(v==="P"?"#12805c":v==="A"?"#b42318":v==="रविवार"?"#24558a":v!=="—"?"#805b12":"#7b8790")+"'>"+escapeHtml(v==="रविवार"?"र":v.startsWith("अवकाश")? "H":v)+"</td>").join("")+"<td>"+r.p+"</td><td>"+r.a+"</td><td>"+r.h+"</td><td>"+r.sun+"</td><td>"+r.pct+"%</td></tr>").join("");
+ $("monthlyReportTable").innerHTML="<table><thead><tr>"+labels.map((v,i)=>"<th style='"+(i>=3&&i<3+data.days?"text-align:center;min-width:34px":"")+"'>"+escapeHtml(v)+"</th>").join("")+"</tr></thead><tbody>"+body+"</tbody></table>";
+ const totals=data.rows.reduce((t,r)=>({p:t.p+r.p,a:t.a+r.a,h:t.h+r.h,sun:t.sun+r.sun}),{p:0,a:0,h:0,sun:0});
+ $("monthlyReportSummary").textContent="कक्षा "+data.cls+" · "+data.month+" · विद्यार्थी: "+data.rows.length+" · Present: "+totals.p+" · Absent: "+totals.a+" · Holiday: "+totals.h+" · Sunday (विद्यार्थी-दिन): "+totals.sun+" | P/A ही प्रतिशत में गिने गए हैं।";
+ $("monthlyReportSummary").style.display="block";
+ $("downloadMonthlyReport").disabled=false;
+}
+function downloadMonthlyCsv(){
+ try{
+  const data=monthlyReportRows();
+  const header=["विद्यार्थी का नाम","रोल नंबर",...Array.from({length:data.days},(_,i)=>String(i+1).padStart(2,"0")),"Present","Absent","Holiday","Sunday","उपस्थिति प्रतिशत"];
+  const lines=[header,...data.rows.map(r=>[r.s.name,r.s.roll,...r.cells.map(v=>v==="P"?"Present":v==="A"?"Absent":v==="—"?"":v),r.p,r.a,r.h,r.sun,r.pct+"%"])];
+  const csv="\\uFEFF"+lines.map(row=>row.map(csvCell).join(",")).join("\\r\\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="VOCRIG_Attendance_Class_"+data.cls+"_"+data.month+".csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ }catch(e){showAdminResult(e.message||"CSV डाउनलोड नहीं हो सकी।",true);}
+}
+$("reportMonth").value=localDateString().slice(0,7);
+$("showMonthlyReport").addEventListener("click",async()=>{
+ try{await loadRecordStudentOptions();const data=monthlyReportRows();renderMonthlyReport(data);}
+ catch(e){$("monthlyReportTable").innerHTML="";$("monthlyReportSummary").textContent=e.message||"रिपोर्ट नहीं बन सकी।";$("monthlyReportSummary").style.display="block";$("downloadMonthlyReport").disabled=true;}
+});
+$("downloadMonthlyReport").addEventListener("click",downloadMonthlyCsv);
 async function loadStudentList(){try{await verifyAdminSession();const snap=await getDocs(collection(db,"students"));const rows=[];snap.forEach(d=>{const s=d.data();rows.push({name:s.name||"",father:s.fatherName||"",roll:s.rollNumber||"",cls:s.class||"",trade:s.trade||""});});rows.sort((a,b)=>String(a.cls).localeCompare(String(b.cls),undefined,{numeric:true})||String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));$("studentList").innerHTML=rows.length?'<table><thead><tr><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>कक्षा</th><th>रोल नंबर</th><th>ट्रेड</th></tr></thead><tbody>'+rows.map(s=>'<tr><td>'+escapeHtml(s.name)+'</td><td>'+escapeHtml(s.father)+'</td><td>'+escapeHtml(s.cls)+'</td><td>'+escapeHtml(s.roll)+'</td><td>'+escapeHtml(s.trade)+'</td></tr>').join("")+'</tbody></table>':"<p>अभी कोई विद्यार्थी रिकॉर्ड नहीं है।</p>";}catch(e){$("studentList").textContent="सूची लोड नहीं हुई: "+(e.message||"त्रुटि");}}
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 $("registrationForm").addEventListener("submit",async e=>{
