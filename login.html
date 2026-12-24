@@ -416,6 +416,19 @@ function updateTeacherMarksRow(uid){
   if(totalCell)totalCell.textContent=(values[0]*.3+values[1]*.7).toFixed(2)+" / 100";
  }else if(totalCell)totalCell.textContent=total+" / 200";
 }
+function teacherReportSubjects(student){
+ const cls=String(student.class||""),trade=String(student.trade||"").toLowerCase(),stream=String(student.stream||"").toLowerCase();
+ const vocational=trade.includes("health")?"Healthcare":trade.includes("it")?"IT/ITeS":(student.trade||"");
+ if(cls==="9"||cls==="10")return ["हिंदी","अंग्रेज़ी","संस्कृत","गणित","विज्ञान","सामाजिक विज्ञान",vocational].filter(Boolean);
+ const common=["हिंदी","अंग्रेज़ी"];
+ let main=[];
+ if(stream.includes("pcm")||stream.includes("गणित"))main=["भौतिकी","रसायन शास्त्र","गणित"];
+ else if(stream.includes("pcb")||stream.includes("जीव"))main=["भौतिकी","रसायन शास्त्र","जीव विज्ञान"];
+ else if(stream.includes("वाणिज्य")||stream.includes("commerce"))main=["लेखाशास्त्र","व्यावसाय अध्ययन","अर्थशास्त्र"];
+ else if(stream.includes("कला")||stream.includes("arts"))main=["इतिहास","भूगोल","राजनीति विज्ञान","समाजशास्त्र","मनोविज्ञान","अर्थशास्त्र"];
+ else main=["विषय सूची (संकाय उपलब्ध नहीं)"];
+ return [...common,...main,vocational].filter(Boolean);
+}
 $("teacherGenerateReport").addEventListener("click",async()=>{
  try{
   const uid=$("teacherReportStudent").value,exam=$("teacherReportExam").value,cls=$("teacherReportClass").value;
@@ -431,7 +444,6 @@ $("teacherGenerateReport").addEventListener("click",async()=>{
    const item=d.data();
    if(String(item.exam||"").trim()===exam)(item.components||[]).forEach(part=>marks.push({exam:item.exam,subject:item.subject,assessmentMode:item.assessmentMode,component:part.component,obtained:part.obtained,maxMarks:part.maxMarks}));
   });
-  if(!marks.length)throw new Error("इस परीक्षा के अंक अभी उपलब्ध नहीं हैं।");
   const grouped={};
   marks.forEach((m,i)=>{
    const key=String(m.subject||"विषय");
@@ -439,8 +451,12 @@ $("teacherGenerateReport").addEventListener("click",async()=>{
    const part=m.component||("legacy_"+i);
    grouped[key].parts[part]=m;
   });
+  const subjectNames=teacherReportSubjects(student);
+  Object.keys(grouped).forEach(name=>{if(!subjectNames.includes(name))subjectNames.push(name);});
   const fmt=n=>Number(Number(n||0).toFixed(2)).toString();
-  const rows=Object.entries(grouped).map(([subject,g],i)=>{
+  const rows=subjectNames.map(subject=>{
+   const g=grouped[subject];
+   if(!g)return {subject,obtained:null,maximum:null,detail:"अंक दर्ज नहीं"};
    const parts=Object.values(g.parts),sum=key=>parts.filter(p=>p.component===key).reduce((a,p)=>a+Number(p.obtained||0),0);
    const max=key=>parts.filter(p=>p.component===key).reduce((a,p)=>a+Number(p.maxMarks||0),0);
    let obtained=0,maximum=0,detail="";
@@ -456,9 +472,10 @@ $("teacherGenerateReport").addEventListener("click",async()=>{
    }
    return {subject,obtained,maximum,detail};
   });
-  const total=rows.reduce((a,r)=>a+r.obtained,0),maxTotal=rows.reduce((a,r)=>a+r.maximum,0),pct=maxTotal?total/maxTotal*100:0;
-  const grade=pct>=90?"A+":pct>=80?"A":pct>=70?"B+":pct>=60?"B":pct>=50?"C":pct>=33?"D":"E";
-  $("teacherReportOutput").innerHTML='<div id="teacherPrintableReport" style="border:2px solid #183247;padding:20px;max-width:1000px;margin:12px auto;background:#fff"><div style="text-align:center;border-bottom:2px solid #183247;padding-bottom:10px"><h2 style="margin:0">PM SHRI Government Natwar English School</h2><h3>Raigarh, Chhattisgarh</h3><h3>MARKSHEET / REPORT CARD</h3><p>परीक्षा: <b>'+escapeHtml(exam)+'</b></p></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0"><div><b>विद्यार्थी:</b> '+escapeHtml(student.name||"-")+'</div><div><b>पिता का नाम:</b> '+escapeHtml(student.fatherName||"-")+'</div><div><b>कक्षा:</b> '+escapeHtml(student.class||"-")+'</div><div><b>रोल नंबर:</b> '+escapeHtml(student.rollNumber||"-")+'</div></div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="border:1px solid #333;padding:8px">क्र.</th><th style="border:1px solid #333;padding:8px">विषय</th><th style="border:1px solid #333;padding:8px">अंक विवरण</th><th style="border:1px solid #333;padding:8px">पूर्णांक</th><th style="border:1px solid #333;padding:8px">प्राप्तांक</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td style="border:1px solid #333;padding:8px">'+(i+1)+'</td><td style="border:1px solid #333;padding:8px">'+escapeHtml(r.subject)+'</td><td style="border:1px solid #333;padding:8px">'+escapeHtml(r.detail)+'</td><td style="border:1px solid #333;padding:8px;text-align:center">'+fmt(r.maximum)+'</td><td style="border:1px solid #333;padding:8px;text-align:center">'+fmt(r.obtained)+'</td></tr>').join("")+'</tbody><tfoot><tr><th colspan="3" style="border:1px solid #333;padding:8px;text-align:right">कुल</th><th style="border:1px solid #333;padding:8px">'+fmt(maxTotal)+'</th><th style="border:1px solid #333;padding:8px">'+fmt(total)+'</th></tr></tfoot></table></div><p style="display:flex;gap:24px;flex-wrap:wrap;font-weight:bold;margin-top:18px"><span>प्रतिशत: '+pct.toFixed(2)+'%</span><span>ग्रेड: '+grade+'</span><span>परिणाम: '+(pct>=33?"उत्तीर्ण":"अनुत्तीर्ण")+'</span></p><div style="display:flex;justify-content:space-between;margin-top:55px"><span>कक्षा शिक्षक के हस्ताक्षर</span><span>प्राचार्य के हस्ताक्षर</span></div></div>';
+  const enteredRows=rows.filter(r=>r.maximum>0),allComplete=rows.length>0&&enteredRows.length===rows.length;
+  const total=enteredRows.reduce((a,r)=>a+r.obtained,0),maxTotal=enteredRows.reduce((a,r)=>a+r.maximum,0),pct=allComplete&&maxTotal?total/maxTotal*100:null;
+  const grade=pct===null?"—":pct>=90?"A+":pct>=80?"A":pct>=70?"B+":pct>=60?"B":pct>=50?"C":pct>=33?"D":"E";
+  $("teacherReportOutput").innerHTML='<div id="teacherPrintableReport" style="border:2px solid #183247;padding:20px;max-width:1000px;margin:12px auto;background:#fff"><div style="text-align:center;border-bottom:2px solid #183247;padding-bottom:10px"><h2 style="margin:0">PM SHRI Government Natwar English School</h2><h3>Raigarh, Chhattisgarh</h3><h3>MARKSHEET / REPORT CARD</h3><p>परीक्षा: <b>'+escapeHtml(exam)+'</b></p></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0"><div><b>विद्यार्थी:</b> '+escapeHtml(student.name||"-")+'</div><div><b>पिता का नाम:</b> '+escapeHtml(student.fatherName||"-")+'</div><div><b>कक्षा:</b> '+escapeHtml(student.class||"-")+'</div><div><b>रोल नंबर:</b> '+escapeHtml(student.rollNumber||"-")+'</div></div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="border:1px solid #333;padding:8px">क्र.</th><th style="border:1px solid #333;padding:8px">विषय</th><th style="border:1px solid #333;padding:8px">अंक विवरण</th><th style="border:1px solid #333;padding:8px">पूर्णांक</th><th style="border:1px solid #333;padding:8px">प्राप्तांक</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td style="border:1px solid #333;padding:8px">'+(i+1)+'</td><td style="border:1px solid #333;padding:8px">'+escapeHtml(r.subject)+'</td><td style="border:1px solid #333;padding:8px">'+escapeHtml(r.detail)+'</td><td style="border:1px solid #333;padding:8px;text-align:center">'+(r.maximum===null?"—":fmt(r.maximum))+'</td><td style="border:1px solid #333;padding:8px;text-align:center">'+(r.obtained===null?"—":fmt(r.obtained))+'</td></tr>').join("")+'</tbody><tfoot><tr><th colspan="3" style="border:1px solid #333;padding:8px;text-align:right">'+(allComplete?"कुल":"अब तक दर्ज विषयों का कुल")+'</th><th style="border:1px solid #333;padding:8px">'+fmt(maxTotal)+'</th><th style="border:1px solid #333;padding:8px">'+fmt(total)+'</th></tr></tfoot></table></div><p style="margin-top:12px;color:#9a5b00;font-weight:bold">'+(allComplete?"सभी विषयों के अंक दर्ज हैं।":"कुछ विषयों के अंक अभी दर्ज नहीं हैं; उनके सामने — दिखाया गया है। प्रतिशत और ग्रेड सभी विषयों के अंक दर्ज होने पर बनेगा।")+'</p><p style="display:flex;gap:24px;flex-wrap:wrap;font-weight:bold;margin-top:18px"><span>प्रतिशत: '+(pct===null?"—":pct.toFixed(2)+"%")+'</span><span>ग्रेड: '+grade+'</span><span>परिणाम: '+(pct===null?"अपूर्ण":pct>=33?"उत्तीर्ण":"अनुत्तीर्ण")+'</span></p><div style="display:flex;justify-content:space-between;margin-top:55px"><span>कक्षा शिक्षक के हस्ताक्षर</span><span>प्राचार्य के हस्ताक्षर</span></div></div>';
   $("teacherPrintReport").disabled=false;
  }catch(err){$("teacherReportOutput").textContent=err.message||"Marksheet नहीं बन सकी।";$("teacherPrintReport").disabled=true;}
 });
