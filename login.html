@@ -287,7 +287,12 @@ async function loadStudentRecords(uid){
   $("attendanceDisplay").innerHTML=(total>0?'<div class="record-value">'+pct+'%</div><p class="record-muted">कुल कार्यदिवस के आधार पर उपस्थिति प्रतिशत</p><div class="attendance-progress"><span style="width:'+pct+'%"></span></div><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b style="color:#12805c">Present: '+present+'</b></span><span><b style="color:#b42318">Absent: '+absent+'</b></span><span><b>कार्यदिवस: '+total+'</b></span></div>':'अभी उपस्थिति रिकॉर्ड अपडेट नहीं किया गया है।')+'<h4 style="margin:18px 0 6px">📅 मासिक उपस्थिति कैलेंडर</h4><label for="attendanceMonth" class="record-muted">महीना चुनें</label><input id="attendanceMonth" class="calendar-month" type="month" value="'+currentMonth+'"><div class="calendar-legend"><span><i class="calendar-dot" style="background:#d9f5e8"></i>Present</span><span><i class="calendar-dot" style="background:#ffe1df"></i>Absent</span><span><i class="calendar-dot" style="background:#fff0c7"></i>Holiday</span><span><i class="calendar-dot" style="background:#e2edff"></i>Sunday</span></div><div id="attendanceCalendarGrid"></div><h4 style="margin:18px 0 6px">तारीख के अनुसार उपस्थिति</h4><div style="overflow-x:auto"><table class="attendance-history"><thead><tr><th>तारीख</th><th>स्थिति</th></tr></thead><tbody>'+history+'</tbody></table></div>';
   renderMonthlyAttendanceCalendar(records,currentMonth);
   $("attendanceMonth").addEventListener("change",e=>{if(e.target.value)renderMonthlyAttendanceCalendar(records,e.target.value);});
-  const marks=Array.isArray(data.marks)?data.marks:[];
+  const marks=Array.isArray(data.marks)?data.marks.slice():[];
+  const subjectMarksSnap=await getDocs(collection(db,"students",uid,"subjectMarks"));
+  subjectMarksSnap.forEach(markDoc=>{
+   const item=markDoc.data();
+   (item.components||[]).forEach(part=>marks.push({exam:item.exam,subject:item.subject,assessmentMode:item.assessmentMode,component:part.component,obtained:part.obtained,maxMarks:part.maxMarks,updatedAt:item.updatedAt}));
+  });
   $("marksDisplay").innerHTML=marks.length?'<table class="marks-table"><thead><tr><th>परीक्षा</th><th>विषय</th><th>अंक</th></tr></thead><tbody>'+marks.map(m=>'<tr><td>'+escapeHtml(m.exam||"-")+'</td><td>'+escapeHtml(m.subject||"-")+'</td><td>'+escapeHtml(m.obtained??"-")+' / '+escapeHtml(m.maxMarks??"-")+'</td></tr>').join("")+'</tbody></table>':"अभी अंक रिकॉर्ड अपडेट नहीं किया गया है।";
  } catch(e) {
   $("attendanceDisplay").textContent="उपस्थिति लोड नहीं हुई: "+(e.message||"त्रुटि");
@@ -373,7 +378,7 @@ async function renderTeacherMarksRoster(){
 }
 function teacherMarkDocId(exam,subject){
  const clean=x=>String(x).normalize("NFKD").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase();
- return clean(exam)+"__"+clean(subject);
+ return encodeURIComponent(String(exam))+"__"+encodeURIComponent(String(subject));
 }
 function updateTeacherMarksRow(uid){
  const inputs=Array.from($("teacherMarksRoster").querySelectorAll('.teacher-marks-entry[data-uid="'+uid+'"]'));
@@ -434,7 +439,7 @@ $("teacherRegistrationForm").addEventListener("submit",async e=>{
   await setDoc(doc(studentDb,"teacherApplications",created.uid),{uid:created.uid,name,mobile,classes,subjects,status:"pending",createdAt:serverTimestamp()});
   await signOut(studentAuth);created=null;
   $("teacherRegistrationForm").reset();$("teacherSubjectChoices").textContent="पहले कक्षा चुनें, फिर विषय दिखाई देंगे。";
-  showStatus("teacherRegistrationStatus","शिक्षक आवेदन सफलतापूर्वक भेज दिया गया है। Admin की मंजूरी के बाद आप ईमेल और पासवर्ड से Login कर सकेंगे।","info");
+  showStatus("teacherRegistrationStatus","शिक्षक आवेदन सफलतापूर्वक भेज दिया गया है। Admin की मंजूरी के बाद आप अपने मोबाइल नंबर और PIN से Login कर सकेंगे।","info");
  }catch(err){
   if(created){try{await deleteUser(created);}catch(cleanupError){console.error(cleanupError);}}
   showStatus("teacherRegistrationStatus",err.code==="auth/email-already-in-use"?"यह मोबाइल नंबर पहले से पंजीकृत है।":(err.message||"शिक्षक पंजीकरण नहीं हो सका।"));
@@ -556,6 +561,13 @@ async function loadRecordStudentOptions(){
   await verifyAdminSession();
   const snap=await getDocs(collection(db,"students"));
   recordStudentsCache=[];snap.forEach(d=>{const s=d.data();if(s.active===false)return;recordStudentsCache.push({uid:d.id,name:s.name||"नाम नहीं",father:s.fatherName||"",motherName:s.motherName||"",mobile:s.mobile||"",dob:s.dob||"",gender:s.gender||"",address:s.address||"",admissionSession:s.admissionSession||"",photoData:typeof s.photoData==="string"&&s.photoData.startsWith("data:image/")?s.photoData:"",cls:String(s.class||""),roll:s.rollNumber||"",trade:s.trade||"",attendanceRecords:s.attendanceRecords&&typeof s.attendanceRecords==="object"?s.attendanceRecords:{},marks:Array.isArray(s.marks)?s.marks:[]});});
+  await Promise.all(recordStudentsCache.map(async student=>{
+   const teacherMarksSnap=await getDocs(collection(db,"students",student.uid,"subjectMarks"));
+   teacherMarksSnap.forEach(markDoc=>{
+    const item=markDoc.data();
+    (item.components||[]).forEach(part=>student.marks.push({exam:item.exam,subject:item.subject,assessmentMode:item.assessmentMode,component:part.component,obtained:part.obtained,maxMarks:part.maxMarks,updatedAt:item.updatedAt}));
+   });
+  }));
   recordStudentsCache.sort((a,b)=>String(a.name).localeCompare(String(b.name),"en",{sensitivity:"base"}));
   const options='<option value="">विद्यार्थी चुनें</option>'+recordStudentsCache.map(s=>'<option value="'+escapeHtml(s.uid)+'">'+escapeHtml(s.name)+' — कक्षा '+escapeHtml(s.cls)+' / रोल '+escapeHtml(s.roll)+'</option>').join("");
   $("marksheetStudent").innerHTML=options;
