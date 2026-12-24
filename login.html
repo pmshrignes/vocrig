@@ -43,6 +43,7 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <label for="regMobile">मोबाइल नंबर</label><input id="regMobile" inputmode="numeric" maxlength="10" required placeholder="10 अंकों का मोबाइल नंबर">
 <label for="regRoll">रोल नंबर (वैकल्पिक)</label><input id="regRoll" maxlength="20" placeholder="यदि उपलब्ध हो तो दर्ज करें">
 <div class="admin-grid"><div><label for="regClass">कक्षा</label><select id="regClass" required><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="regTrade">ट्रेड</label><select id="regTrade" required><option value="">ट्रेड चुनें</option><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div>
+<div id="regStreamWrap" class="hidden"><label for="regStream">संकाय (केवल 11वीं / 12वीं)</label><select id="regStream"><option value="">संकाय चुनें</option><option value="विज्ञान (Science)">विज्ञान (Science)</option><option value="वाणिज्य (Commerce)">वाणिज्य (Commerce)</option><option value="कला (Arts)">कला (Arts)</option></select></div>
 <label for="regSession">प्रवेश सत्र (वैकल्पिक)</label><input id="regSession" maxlength="20" placeholder="यदि पता हो तो जैसे 2026-27">
 <label for="regAddress">पूरा पता</label><textarea id="regAddress" rows="2" maxlength="300" required placeholder="ग्राम/वार्ड, पोस्ट, तहसील, जिला"></textarea>
 <label for="regPhoto">विद्यार्थी का फोटो (JPG / PNG / WEBP)</label><input id="regPhoto" type="file" accept="image/jpeg,image/png,image/webp"><small class="hint">फोटो वैकल्पिक है। अधिकतम 5 MB। इसे छोटा करके सेव किया जाएगा।</small><div id="regPhotoPreview" style="margin:8px 0"></div>
@@ -222,7 +223,7 @@ function renderMonthlyAttendanceCalendar(records,month){
  $("attendanceCalendarGrid").innerHTML=html;
 }
 function renderStudentProfile(data){
- const fields=[["विद्यार्थी का नाम",data.name],["पिता का नाम",data.fatherName],["माता का नाम",data.motherName],["मोबाइल नंबर",data.mobile],["रोल नंबर",data.rollNumber],["जन्मतिथि",data.dob],["लिंग",data.gender],["कक्षा",data.class?data.class+"वीं":""],["ट्रेड",data.trade],["प्रवेश सत्र",data.admissionSession],["पूरा पता",data.address]];
+ const fields=[["विद्यार्थी का नाम",data.name],["पिता का नाम",data.fatherName],["माता का नाम",data.motherName],["मोबाइल नंबर",data.mobile],["रोल नंबर",data.rollNumber],["जन्मतिथि",data.dob],["लिंग",data.gender],["कक्षा",data.class?data.class+"वीं":""],["संकाय",data.stream],["ट्रेड",data.trade],["प्रवेश सत्र",data.admissionSession],["पूरा पता",data.address]];
  const photo=typeof data.photoData==="string"&&data.photoData.startsWith("data:image/")?'<img src="'+escapeHtml(data.photoData)+'" alt="विद्यार्थी का फोटो" style="width:112px;height:112px;object-fit:cover;border-radius:12px;border:2px solid #dce8ee">':'<div style="width:112px;height:112px;border-radius:12px;background:#eaf1f5;display:grid;place-items:center;color:#617586">फोटो नहीं</div>';
  $("studentProfileDetails").innerHTML='<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:12px 0">'+photo+'<div class="record-muted">विद्यार्थी की व्यक्तिगत एवं शैक्षणिक जानकारी</div></div><div class="profile-grid">'+fields.map(([label,value])=>'<div class="profile-field"><small>'+label+'</small><b>'+escapeHtml(value||"—")+'</b></div>').join("")+'</div>';
 }
@@ -282,7 +283,7 @@ async function approveStudent(uid){
   const ref=doc(db,"registrations",uid), snap=await getDoc(ref);
   if(!snap.exists())throw new Error("पंजीकरण रिकॉर्ड नहीं मिला।");
   const x=snap.data(); if(x.status!=="pending")throw new Error("यह पंजीकरण पहले ही प्रोसेस हो चुका है।");
-  const profile={uid,role:"student",name:x.name,fatherName:x.fatherName,motherName:x.motherName||"",dob:x.dob||"",gender:x.gender||"",mobile:x.mobile,class:x.class,rollNumber:x.rollNumber,trade:x.trade,admissionSession:x.admissionSession||"",address:x.address||"",photoData:x.photoData||"",approvedAt:serverTimestamp()};
+  const profile={uid,role:"student",name:x.name,fatherName:x.fatherName,motherName:x.motherName||"",dob:x.dob||"",gender:x.gender||"",mobile:x.mobile,class:x.class,rollNumber:x.rollNumber,trade:x.trade,stream:x.stream||"",admissionSession:x.admissionSession||"",address:x.address||"",photoData:x.photoData||"",approvedAt:serverTimestamp()};
   profile.active=true;
   await setDoc(doc(db,"users",uid),profile);
   await setDoc(doc(db,"students",uid),{...profile,ownerUid:uid,active:true});
@@ -564,17 +565,20 @@ $("showMonthlyReport").addEventListener("click",async()=>{
 $("downloadMonthlyReport").addEventListener("click",downloadMonthlyCsv);
 async function loadStudentList(){try{await verifyAdminSession();const snap=await getDocs(collection(db,"students"));const rows=[];snap.forEach(d=>{const s=d.data();if(s.active===false)return;rows.push({name:s.name||"",father:s.fatherName||"",roll:s.rollNumber||"",cls:s.class||"",trade:s.trade||""});});rows.sort((a,b)=>String(a.cls).localeCompare(String(b.cls),undefined,{numeric:true})||String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));$("studentList").innerHTML=rows.length?'<table><thead><tr><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>कक्षा</th><th>रोल नंबर</th><th>ट्रेड</th></tr></thead><tbody>'+rows.map(s=>'<tr><td>'+escapeHtml(s.name)+'</td><td>'+escapeHtml(s.father)+'</td><td>'+escapeHtml(s.cls)+'</td><td>'+escapeHtml(s.roll)+'</td><td>'+escapeHtml(s.trade)+'</td></tr>').join("")+'</tbody></table>':"<p>अभी कोई विद्यार्थी रिकॉर्ड नहीं है।</p>";}catch(e){$("studentList").textContent="सूची लोड नहीं हुई: "+(e.message||"त्रुटि");}}
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+$("regClass").addEventListener("change",()=>{const isSenior=["11","12"].includes($("regClass").value);$("regStreamWrap").classList.toggle("hidden",!isSenior);$("regStream").required=isSenior;if(!isSenior)$("regStream").value="";});
 $("registrationForm").addEventListener("submit",async e=>{
  e.preventDefault();
  try {
   if(!configured)throw new Error("Firebase config उपलब्ध नहीं है।");
-  const name=$("regName").value.trim(),fatherName=$("regFather").value.trim(),motherName=$("regMother").value.trim(),dob=$("regDob").value,gender=$("regGender").value,mobile=normalizeMobile($("regMobile").value),rollNumber=$("regRoll").value.trim(),cls=$("regClass").value,trade=$("regTrade").value,admissionSession=$("regSession").value.trim(),address=$("regAddress").value.trim(),pin=$("regPin").value,pin2=$("regPinConfirm").value;
+  const name=$("regName").value.trim(),fatherName=$("regFather").value.trim(),motherName=$("regMother").value.trim(),dob=$("regDob").value,gender=$("regGender").value,mobile=normalizeMobile($("regMobile").value),rollNumber=$("regRoll").value.trim(),cls=$("regClass").value,trade=$("regTrade").value,stream=$("regStream").value,admissionSession=$("regSession").value.trim(),address=$("regAddress").value.trim(),pin=$("regPin").value,pin2=$("regPinConfirm").value;
   if(!validMobile(mobile))throw new Error("सही 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।");
+  if((cls==="11"||cls==="12")&&!stream)throw new Error("11वीं और 12वीं के विद्यार्थी अपना संकाय चुनें।");
+  if(cls==="9"||cls==="10")$("regStream").value="";
   if(pin.length<6 || pin!==pin2)throw new Error("PIN कम से कम 6 अंक का हो और दोनों PIN एक जैसे हों।");
   const photoFile=$("regPhoto").files?.[0],photoData=photoFile?await compressProfilePhoto(photoFile):"";
   const credential=await createUserWithEmailAndPassword(studentAuth,phoneEmail(mobile),pin);
   const uid=credential.user.uid;
-  await setDoc(doc(studentDb,"registrations",uid),{uid,name,fatherName,motherName,dob,gender,mobile,rollNumber,class:cls,trade,admissionSession,address,photoData,status:"pending",createdAt:serverTimestamp()});
+  await setDoc(doc(studentDb,"registrations",uid),{uid,name,fatherName,motherName,dob,gender,mobile,rollNumber,class:cls,trade,stream:stream||"",admissionSession,address,photoData,status:"pending",createdAt:serverTimestamp()});
   await signOut(studentAuth);
   $("registrationForm").reset();
   showStatus("registrationStatus","पंजीकरण सफलतापूर्वक भेज दिया गया है। Admin की मंजूरी के बाद आप मोबाइल नंबर और PIN से Login कर सकेंगे।","info");
