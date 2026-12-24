@@ -57,12 +57,15 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:22px}
 <div class="dashboard"><button class="logout" id="logout" type="button">Logout</button><h2 id="welcome">Welcome</h2><p id="roleText"></p><div class="profile" id="profile"></div>
 <section class="student-records hidden" id="studentRecords"><div class="record-card"><h3>📅 मेरी उपस्थिति</h3><div id="attendanceDisplay" class="record-muted">रिकॉर्ड लोड हो रहा है...</div></div><div class="record-card"><h3>📝 मेरे अंक</h3><div id="marksDisplay" class="record-muted">रिकॉर्ड लोड हो रहा है...</div></div></section><section class="admin-tools hidden" id="adminTools"><h3>विद्यार्थी प्रबंधन</h3><h4>नए पंजीकरण — मंजूरी के लिए</h4><div class="admin-list" id="pendingStudentList">Pending पंजीकरण लोड हो रहे हैं...</div><h4 style="margin-top:22px">Admin द्वारा विद्यार्थी जोड़ें</h4><p class="hint">विद्यार्थी का विवरण भरें। PIN एक बार स्क्रीन पर दिखेगा—इसे सुरक्षित तरीके से विद्यार्थी को दें।</p><form id="addStudentForm"><div class="admin-grid"><div><label for="newStudentName">विद्यार्थी का नाम</label><input id="newStudentName" required maxlength="80" placeholder="पूरा नाम"></div><div><label for="newStudentFather">पिता का नाम</label><input id="newStudentFather" required maxlength="80" placeholder="पिता का पूरा नाम"></div><div><label for="newStudentRoll">रोल नंबर</label><input id="newStudentRoll" required maxlength="20" placeholder="जैसे 101"></div><div><label for="newStudentClass">कक्षा</label><select id="newStudentClass" required><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="newStudentTrade">ट्रेड</label><select id="newStudentTrade" required><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div><button class="admin-action" type="submit">विद्यार्थी जोड़ें और PIN बनाएँ</button></form><div class="admin-result" id="studentCreateResult" role="status"></div><button class="admin-action" id="refreshStudents" type="button">विद्यार्थी सूची Refresh करें</button>
 <h4 style="margin-top:24px">📅 विद्यार्थी की उपस्थिति अपडेट करें</h4>
-<form id="attendanceForm"><div class="admin-grid">
-<div><label for="attendanceClass">पहले कक्षा चुनें</label><select id="attendanceClass" required><option value="">कक्षा चुनें</option><option value="9">कक्षा 9वीं</option><option value="10">कक्षा 10वीं</option><option value="11">कक्षा 11वीं</option><option value="12">कक्षा 12वीं</option></select></div>
-<div><label for="attendanceStudent">विद्यार्थी चुनें (A–Z क्रम)</label><select id="attendanceStudent" required disabled><option value="">पहले कक्षा चुनें</option></select></div>
-<div><label for="attendancePresent">उपस्थित दिन</label><input id="attendancePresent" type="number" min="0" step="1" required placeholder="जैसे 85"></div>
-<div><label for="attendanceTotal">कुल कार्यदिवस</label><input id="attendanceTotal" type="number" min="1" step="1" required placeholder="जैसे 100"></div>
-</div><button class="admin-action" type="submit">उपस्थिति सेव करें</button></form>
+<form id="attendanceForm">
+<div class="admin-grid">
+<div><label for="attendanceClass">कक्षा चुनें</label><select id="attendanceClass" required><option value="">कक्षा चुनें</option><option value="9">कक्षा 9वीं</option><option value="10">कक्षा 10वीं</option><option value="11">कक्षा 11वीं</option><option value="12">कक्षा 12वीं</option></select></div>
+<div><label for="attendanceDate">उपस्थिति की तारीख</label><input id="attendanceDate" type="date" required></div>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0"><button class="logout" id="markAllPresent" type="button">सभी को Present करें</button><button class="logout" id="markAllAbsent" type="button">सभी को Absent करें</button><span class="record-muted" id="attendanceCount">कक्षा चुनने पर विद्यार्थी दिखाई देंगे।</span></div>
+<div class="admin-list" id="attendanceRoster"></div>
+<button class="admin-action" id="saveClassAttendance" type="submit">पूरी कक्षा की उपस्थिति सेव करें</button>
+</form>
 <h4 style="margin-top:24px">📝 विद्यार्थी के अंक अपडेट करें</h4>
 <form id="marksForm"><div class="admin-grid">
 <div><label for="marksStudent">विद्यार्थी चुनें</label><select id="marksStudent" required><option value="">विद्यार्थी चुनें</option></select></div>
@@ -169,9 +172,12 @@ async function loadStudentRecords(uid){
   const snap=await getDoc(doc(db,"students",uid));
   if(!snap.exists()) throw new Error("विद्यार्थी रिकॉर्ड उपलब्ध नहीं है।");
   const data=snap.data();
-  const present=Number(data.attendancePresent||0), total=Number(data.attendanceTotal||0);
+  const records=data.attendanceRecords&&typeof data.attendanceRecords==="object"?data.attendanceRecords:{};
+  const dates=Object.keys(records).sort();
+  const present=dates.filter(d=>records[d]==="Present").length,total=dates.length;
   const pct=total>0?Math.round((present/total)*100):null;
-  $("attendanceDisplay").innerHTML=total>0?'<div class="record-value">'+present+' / '+total+'</div><p class="record-muted">उपस्थित दिन · कुल कार्यदिवस</p><p><b>उपस्थिति:</b> '+pct+'%</p>':"अभी उपस्थिति रिकॉर्ड अपडेट नहीं किया गया है।";
+  const recent=dates.slice(-5).reverse().map(d=>'<p class="record-muted">'+escapeHtml(d)+' : <b style="color:'+(records[d]==="Present"?"#12805c":"#b42318")+'">'+escapeHtml(records[d]==="Present"?"Present":"Absent")+'</b></p>').join("");
+  $("attendanceDisplay").innerHTML=total>0?'<div class="record-value">'+present+' / '+total+'</div><p class="record-muted">उपस्थित दिन · दर्ज कुल दिन</p><p><b>उपस्थिति:</b> '+pct+'%</p>'+recent:(Number(data.attendanceTotal||0)>0?'<div class="record-value">'+Number(data.attendancePresent||0)+' / '+Number(data.attendanceTotal)+'</div><p class="record-muted">उपस्थित दिन · कुल कार्यदिवस</p>':"अभी उपस्थिति रिकॉर्ड अपडेट नहीं किया गया है।");
   const marks=Array.isArray(data.marks)?data.marks:[];
   $("marksDisplay").innerHTML=marks.length?'<table class="marks-table"><thead><tr><th>परीक्षा</th><th>विषय</th><th>अंक</th></tr></thead><tbody>'+marks.map(m=>'<tr><td>'+escapeHtml(m.exam||"-")+'</td><td>'+escapeHtml(m.subject||"-")+'</td><td>'+escapeHtml(m.obtained??"-")+' / '+escapeHtml(m.maxMarks??"-")+'</td></tr>').join("")+'</tbody></table>':"अभी अंक रिकॉर्ड अपडेट नहीं किया गया है।";
  } catch(e) {
@@ -224,18 +230,29 @@ async function loadRecordStudentOptions(){
   const snap=await getDocs(collection(db,"students"));
   recordStudentsCache=[];snap.forEach(d=>{const s=d.data();recordStudentsCache.push({uid:d.id,name:s.name||"नाम नहीं",cls:String(s.class||""),roll:s.rollNumber||"",trade:s.trade||""});});
   recordStudentsCache.sort((a,b)=>String(a.name).localeCompare(String(b.name),"en",{sensitivity:"base"}));
-  $("attendanceStudent").innerHTML='<option value="">पहले कक्षा चुनें</option>';
-  $("attendanceStudent").disabled=true;
   const options='<option value="">विद्यार्थी चुनें</option>'+recordStudentsCache.map(s=>'<option value="'+escapeHtml(s.uid)+'">'+escapeHtml(s.name)+' — कक्षा '+escapeHtml(s.cls)+' / रोल '+escapeHtml(s.roll)+'</option>').join("");
   $("marksStudent").innerHTML=options;
  } catch(e) { showAdminResult("विद्यार्थी सूची नहीं मिली: "+(e.message||"त्रुटि"),true); }
 }
-$("attendanceClass").addEventListener("change",()=>{
- const cls=$("attendanceClass").value;
- const students=recordStudentsCache.filter(s=>s.cls===cls).sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"}));
- $("attendanceStudent").innerHTML=students.length?'<option value="">विद्यार्थी चुनें</option>'+students.map(s=>'<option value="'+escapeHtml(s.uid)+'">'+escapeHtml(s.name)+' — रोल '+escapeHtml(s.roll)+'</option>').join(""):'<option value="">इस कक्षा में विद्यार्थी उपलब्ध नहीं हैं</option>';
- $("attendanceStudent").disabled=!students.length;
-});
+function localDateString(){
+ const d=new Date(),offset=d.getTimezoneOffset();return new Date(d.getTime()-offset*60000).toISOString().slice(0,10);
+}
+$("attendanceDate").value=localDateString();
+function renderAttendanceRoster(){
+ const cls=$("attendanceClass").value,date=$("attendanceDate").value;
+ const students=recordStudentsCache.filter(s=>s.cls===cls).sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"})||String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));
+ if(!cls){$("attendanceRoster").innerHTML="<p>पहले कक्षा चुनें।</p>";$("attendanceCount").textContent="कक्षा चुनने पर विद्यार्थी दिखाई देंगे।";return;}
+ if(!students.length){$("attendanceRoster").innerHTML="<p>इस कक्षा में कोई विद्यार्थी रिकॉर्ड नहीं मिला।</p>";$("attendanceCount").textContent="0 विद्यार्थी";return;}
+ $("attendanceRoster").innerHTML='<table><thead><tr><th>क्रम</th><th>विद्यार्थी का नाम</th><th>रोल नंबर</th><th>उपस्थिति</th></tr></thead><tbody>'+students.map((s,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(s.name)+'</td><td>'+escapeHtml(s.roll)+'</td><td><label style="display:flex;align-items:center;gap:8px;margin:0"><input class="attendance-check" type="checkbox" data-uid="'+escapeHtml(s.uid)+'" style="width:20px;height:20px" checked><span class="attendance-state" style="font-weight:700;color:#12805c">Present</span></label></td></tr>').join("")+'</tbody></table>';
+ $("attendanceCount").textContent=students.length+" विद्यार्थी · टिक = Present, बिना टिक = Absent";
+ $("attendanceRoster").querySelectorAll(".attendance-check").forEach(box=>box.addEventListener("change",()=>{
+  const state=box.parentElement.querySelector(".attendance-state");state.textContent=box.checked?"Present":"Absent";state.style.color=box.checked?"#12805c":"#b42318";
+ }));
+}
+$("attendanceClass").addEventListener("change",renderAttendanceRoster);
+$("attendanceDate").addEventListener("change",renderAttendanceRoster);
+$("markAllPresent").addEventListener("click",()=>{$("attendanceRoster").querySelectorAll(".attendance-check").forEach(b=>{b.checked=true;b.dispatchEvent(new Event("change"));});});
+$("markAllAbsent").addEventListener("click",()=>{$("attendanceRoster").querySelectorAll(".attendance-check").forEach(b=>{b.checked=false;b.dispatchEvent(new Event("change"));});});
 async function loadStudentList(){try{await verifyAdminSession();const snap=await getDocs(collection(db,"students"));const rows=[];snap.forEach(d=>{const s=d.data();rows.push({name:s.name||"",father:s.fatherName||"",roll:s.rollNumber||"",cls:s.class||"",trade:s.trade||""});});rows.sort((a,b)=>String(a.cls).localeCompare(String(b.cls),undefined,{numeric:true})||String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));$("studentList").innerHTML=rows.length?'<table><thead><tr><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>कक्षा</th><th>रोल नंबर</th><th>ट्रेड</th></tr></thead><tbody>'+rows.map(s=>'<tr><td>'+escapeHtml(s.name)+'</td><td>'+escapeHtml(s.father)+'</td><td>'+escapeHtml(s.cls)+'</td><td>'+escapeHtml(s.roll)+'</td><td>'+escapeHtml(s.trade)+'</td></tr>').join("")+'</tbody></table>':"<p>अभी कोई विद्यार्थी रिकॉर्ड नहीं है।</p>";}catch(e){$("studentList").textContent="सूची लोड नहीं हुई: "+(e.message||"त्रुटि");}}
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 $("registrationForm").addEventListener("submit",async e=>{
@@ -259,12 +276,19 @@ $("attendanceForm").addEventListener("submit",async e=>{
  e.preventDefault();
  try {
   await verifyAdminSession();
-  const uid=$("attendanceStudent").value,present=Number($("attendancePresent").value),total=Number($("attendanceTotal").value);
-  if(!uid)throw new Error("कृपया विद्यार्थी चुनें।");
-  if(!Number.isInteger(present)||!Number.isInteger(total)||total<1||present<0||present>total)throw new Error("उपस्थित दिन 0 से कुल कार्यदिवस तक सही भरें।");
-  await setDoc(doc(db,"students",uid),{attendancePresent:present,attendanceTotal:total,attendanceUpdatedAt:serverTimestamp()},{merge:true});
-  showAdminResult("उपस्थिति सफलतापूर्वक सेव हो गई।");
-  $("attendanceForm").reset();
+  const cls=$("attendanceClass").value,date=$("attendanceDate").value;
+  const checks=Array.from($("attendanceRoster").querySelectorAll(".attendance-check"));
+  if(!cls||!date||!checks.length)throw new Error("कक्षा चुनें और विद्यार्थियों की सूची लोड करें।");
+  const present=checks.filter(b=>b.checked).length,total=checks.length;
+  const jobs=checks.map(async box=>{
+   const ref=doc(db,"students",box.dataset.uid),snap=await getDoc(ref),data=snap.exists()?snap.data():{};
+   const records={...(data.attendanceRecords||{}),[date]:box.checked?"Present":"Absent"};
+   const dates=Object.values(records);
+   const presentDays=dates.filter(v=>v==="Present").length;
+   await setDoc(ref,{attendanceRecords:records,attendancePresent:presentDays,attendanceTotal:dates.length,attendanceUpdatedAt:serverTimestamp()},{merge:true});
+  });
+  await Promise.all(jobs);
+  showAdminResult("कक्षा "+cls+" की उपस्थिति "+date+" के लिए सेव हो गई। Present: "+present+" · Absent: "+(total-present));
  } catch(err){showAdminResult(err.message||"उपस्थिति सेव नहीं हुई।",true);}
 });
 $("marksForm").addEventListener("submit",async e=>{
