@@ -559,7 +559,8 @@ function updateMarksClassCount(){
  $("marksSelectAll").checked=boxes.length>0&&selected===boxes.length;
  $("marksSelectAll").indeterminate=selected>0&&selected<boxes.length;
 }
-$("marksClass").addEventListener("change",renderMarksClassRoster);\n$("marksExam").addEventListener("change",renderMarksClassRoster);
+$("marksClass").addEventListener("change",renderMarksClassRoster);
+$("marksExam").addEventListener("change",renderMarksClassRoster);
 $("marksSelectAll").addEventListener("change",()=>{
  $("marksClassRoster").querySelectorAll(".marks-student-check").forEach(box=>{box.checked=$("marksSelectAll").checked;const input=$("marksClassRoster").querySelector('.marks-student-obtained[data-uid="'+box.dataset.uid+'"]');input.disabled=!box.checked;input.required=box.checked;});
  updateMarksClassCount();
