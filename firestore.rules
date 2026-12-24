@@ -78,7 +78,9 @@ service cloud.firestore {
                     (isSignedIn() && studentId == request.auth.uid &&
                      resource.data.studentUid == request.auth.uid) ||
                     (isSignedIn() && resource.data.teacherUid == request.auth.uid &&
-                     teacherHasAssignment(resource.data.assignment));
+                     teacherHasAssignment(resource.data.assignment)) ||
+                    (isTeacher() &&
+                     get(/databases/$(database)/documents/users/$(request.auth.uid)).data.classes.hasAny([resource.data.class]));
 
         allow create: if isAdmin() ||
                       (isSignedIn() && isTeacher() &&
