@@ -747,6 +747,7 @@ async function loadRecordStudentOptions(){
   const options='<option value="">विद्यार्थी चुनें</option>'+recordStudentsCache.map(s=>'<option value="'+escapeHtml(s.uid)+'">'+escapeHtml(s.name)+' — कक्षा '+escapeHtml(s.cls)+' / रोल '+escapeHtml(s.roll)+'</option>').join("");
   $("marksheetStudent").innerHTML=options;
   renderAdminProfileOptions();
+   refreshPromotionOptions();
   renderMarksClassRoster();
  } catch(e) { showAdminResult("विद्यार्थी सूची नहीं मिली: "+(e.message||"त्रुटि"),true); }
 }
