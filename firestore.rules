@@ -115,6 +115,28 @@ service cloud.firestore {
                        teacherHasAssignment(resource.data.assignment));
       }
 
+      match /internshipLogs/{logId} {
+        allow read: if isAdmin() ||
+                    (isSignedIn() && studentId == request.auth.uid &&
+                     resource.data.studentUid == request.auth.uid) ||
+                    teacherCanReadStudent(studentId);
+
+        allow create: if isSignedIn() &&
+                      studentId == request.auth.uid &&
+                      request.resource.data.studentUid == request.auth.uid &&
+                      request.resource.data.class == get(/databases/$(database)/documents/students/$(studentId)).data.class &&
+                      request.resource.data.trade == get(/databases/$(database)/documents/students/$(studentId)).data.trade &&
+                      request.resource.data.status == "submitted" &&
+                      request.resource.data.date is string &&
+                      request.resource.data.organization is string &&
+                      request.resource.data.tasks is string &&
+                      request.resource.data.hours is number &&
+                      request.resource.data.hours > 0 &&
+                      request.resource.data.hours <= 24;
+
+        allow update, delete: if isAdmin();
+      }
+
       match /subjectMarks/{markId} {
         allow read: if isAdmin() ||
                     (isSignedIn() && studentId == request.auth.uid &&
