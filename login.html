@@ -541,9 +541,11 @@ function renderMarksClassRoster(){
  else components=boardComponentOptions.map(([key,label])=>[key,label,boardComponentMax[key]]);
  const weighted=boardPractical||mode==="theory_practical";
  const projectMode=mode==="theory_project"&&!boardPractical;
+ const boardInternalExternal=mode==="board_internal_external"&&!boardPractical;
  const combinedMax=projectMode?components.reduce((sum,c)=>sum+Number(c[2]||0),0):0;
- const head=components.map(c=>'<th>'+c[1]+' प्राप्त अंक / '+c[2]+'</th>').join("")+(projectMode?'<th>कुल प्राप्त अंक / '+combinedMax+'</th>':"")+(weighted?'<th>Theory 30%</th><th>Practical 70%</th><th>कुल / 100</th>':"");
- $("marksClassRoster").innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>क्रम संख्या</th><th>रोल नंबर</th><th>विद्यार्थी का नाम</th><th>पिता का नाम</th>'+head+'</tr></thead><tbody>'+students.map((st,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(st.roll)+'</td><td>'+escapeHtml(st.name)+'</td><td>'+escapeHtml(st.father)+'</td>'+components.map(c=>'<td><input class="marks-entry" data-uid="'+escapeHtml(st.uid)+'" data-component="'+c[0]+'" data-max="'+c[2]+'" type="number" min="0" max="'+c[2]+'" step="0.5" placeholder="0–'+c[2]+'" style="width:100px;padding:8px" required></td>').join("")+(projectMode?'<td class="project-combined-total" data-uid="'+escapeHtml(st.uid)+'"><b>—</b></td>':"")+(weighted?'<td class="weighted-theory" data-uid="'+escapeHtml(st.uid)+'">—</td><td class="weighted-practical" data-uid="'+escapeHtml(st.uid)+'">—</td><td class="weighted-total" data-uid="'+escapeHtml(st.uid)+'"><b>—</b></td>':"")+'</tr>').join("")+'</tbody></table></div>';
+ const boardTotalMax=boardInternalExternal?components.reduce((sum,c)=>sum+Number(c[2]||0),0):0;
+ const head=components.map(c=>'<th>'+c[1]+' प्राप्त अंक / '+c[2]+'</th>').join("")+(projectMode?'<th>कुल प्राप्त अंक / '+combinedMax+'</th>':"")+(boardInternalExternal?'<th>कुल प्राप्त अंक / '+boardTotalMax+'</th><th>कुल का 70%</th>':"")+(weighted?'<th>Theory 30%</th><th>Practical 70%</th><th>कुल / 100</th>':"");
+ $("marksClassRoster").innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>क्रम संख्या</th><th>रोल नंबर</th><th>विद्यार्थी का नाम</th><th>पिता का नाम</th>'+head+'</tr></thead><tbody>'+students.map((st,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(st.roll)+'</td><td>'+escapeHtml(st.name)+'</td><td>'+escapeHtml(st.father)+'</td>'+components.map(c=>'<td><input class="marks-entry" data-uid="'+escapeHtml(st.uid)+'" data-component="'+c[0]+'" data-max="'+c[2]+'" type="number" min="0" max="'+c[2]+'" step="0.5" placeholder="0–'+c[2]+'" style="width:100px;padding:8px" required></td>').join("")+(projectMode?'<td class="project-combined-total" data-uid="'+escapeHtml(st.uid)+'"><b>—</b></td>':"")+(boardInternalExternal?'<td class="board-total" data-uid="'+escapeHtml(st.uid)+'"><b>— / '+boardTotalMax+'</b></td><td class="board-weighted" data-uid="'+escapeHtml(st.uid)+'"><b>—</b></td>':"")+(weighted?'<td class="weighted-theory" data-uid="'+escapeHtml(st.uid)+'">—</td><td class="weighted-practical" data-uid="'+escapeHtml(st.uid)+'">—</td><td class="weighted-total" data-uid="'+escapeHtml(st.uid)+'"><b>—</b></td>':"")+'</tr>').join("")+'</tbody></table></div>';
  if(projectMode){
   const updateProjectTotal=uid=>{
    const t=$("marksClassRoster").querySelector('.marks-entry[data-uid="'+uid+'"][data-component="theory"]');
@@ -553,6 +555,18 @@ function renderMarksClassRoster(){
    else cell.innerHTML="<b>"+(Number(t.value)+Number(p.value))+" / "+combinedMax+"</b>";
   };
   $("marksClassRoster").querySelectorAll(".marks-entry").forEach(input=>input.addEventListener("input",()=>updateProjectTotal(input.dataset.uid)));
+ }
+ if(boardInternalExternal){
+  const updateBoardTotal=uid=>{
+   const rowInputs=Array.from($("marksClassRoster").querySelectorAll('.marks-entry[data-uid="'+uid+'"]'));
+   const entered=rowInputs.every(input=>input.value.trim()!=="");
+   const total= rowInputs.reduce((sum,input)=>sum+(input.value.trim()===""?0:Number(input.value)),0);
+   const totalCell=$("marksClassRoster").querySelector('.board-total[data-uid="'+uid+'"]');
+   const weightedCell=$("marksClassRoster").querySelector('.board-weighted[data-uid="'+uid+'"]');
+   if(!entered){totalCell.innerHTML="<b>— / "+boardTotalMax+"</b>";weightedCell.innerHTML="<b>—</b>";}
+   else{totalCell.innerHTML="<b>"+total+" / "+boardTotalMax+"</b>";weightedCell.innerHTML="<b>"+(total*.70).toFixed(2)+"</b>";}
+  };
+  $("marksClassRoster").querySelectorAll(".marks-entry").forEach(input=>input.addEventListener("input",()=>updateBoardTotal(input.dataset.uid)));
  }
  if(weighted){
   const update=uid=>{
