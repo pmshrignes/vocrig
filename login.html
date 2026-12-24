@@ -38,9 +38,14 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <h2>विद्यार्थी पंजीकरण</h2><p class="hint">अपनी सही जानकारी भरें। आपका खाता Admin की मंजूरी के बाद सक्रिय होगा।</p>
 <label for="regName">विद्यार्थी का नाम</label><input id="regName" maxlength="80" required placeholder="पूरा नाम">
 <label for="regFather">पिता का नाम</label><input id="regFather" maxlength="80" required placeholder="पिता का पूरा नाम">
+<label for="regMother">माता का नाम</label><input id="regMother" maxlength="80" required placeholder="माता का पूरा नाम">
+<div class="admin-grid"><div><label for="regDob">जन्मतिथि</label><input id="regDob" type="date" required></div><div><label for="regGender">लिंग</label><select id="regGender" required><option value="">लिंग चुनें</option><option value="पुरुष">पुरुष</option><option value="महिला">महिला</option><option value="अन्य">अन्य</option></select></div></div>
 <label for="regMobile">मोबाइल नंबर</label><input id="regMobile" inputmode="numeric" maxlength="10" required placeholder="10 अंकों का मोबाइल नंबर">
 <label for="regRoll">रोल नंबर</label><input id="regRoll" maxlength="20" required placeholder="विद्यालय द्वारा दिया गया रोल नंबर">
 <div class="admin-grid"><div><label for="regClass">कक्षा</label><select id="regClass" required><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="regTrade">ट्रेड</label><select id="regTrade" required><option value="">ट्रेड चुनें</option><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div>
+<label for="regSession">प्रवेश सत्र</label><input id="regSession" maxlength="20" required placeholder="जैसे 2026-27">
+<label for="regAddress">पूरा पता</label><textarea id="regAddress" rows="2" maxlength="300" required placeholder="ग्राम/वार्ड, पोस्ट, तहसील, जिला"></textarea>
+<label for="regPhoto">विद्यार्थी का फोटो (JPG / PNG / WEBP)</label><input id="regPhoto" type="file" accept="image/jpeg,image/png,image/webp"><small class="hint">फोटो वैकल्पिक है। अधिकतम 5 MB। इसे छोटा करके सेव किया जाएगा।</small><div id="regPhotoPreview" style="margin:8px 0"></div>
 <label for="regPin">अपना PIN बनाएँ (कम से कम 6 अंक)</label><input id="regPin" type="password" inputmode="numeric" minlength="6" maxlength="12" required placeholder="6–12 अंकों का PIN">
 <label for="regPinConfirm">PIN दोबारा दर्ज करें</label><input id="regPinConfirm" type="password" inputmode="numeric" minlength="6" maxlength="12" required placeholder="PIN की पुष्टि करें">
 <button class="submit" type="submit">पंजीकरण भेजें</button><div class="status" id="registrationStatus" role="status"></div>
@@ -277,7 +282,7 @@ async function approveStudent(uid){
   const ref=doc(db,"registrations",uid), snap=await getDoc(ref);
   if(!snap.exists())throw new Error("पंजीकरण रिकॉर्ड नहीं मिला।");
   const x=snap.data(); if(x.status!=="pending")throw new Error("यह पंजीकरण पहले ही प्रोसेस हो चुका है।");
-  const profile={uid,role:"student",name:x.name,fatherName:x.fatherName,mobile:x.mobile,class:x.class,rollNumber:x.rollNumber,trade:x.trade,approvedAt:serverTimestamp()};
+  const profile={uid,role:"student",name:x.name,fatherName:x.fatherName,motherName:x.motherName||"",dob:x.dob||"",gender:x.gender||"",mobile:x.mobile,class:x.class,rollNumber:x.rollNumber,trade:x.trade,admissionSession:x.admissionSession||"",address:x.address||"",photoData:x.photoData||"",approvedAt:serverTimestamp()};
   profile.active=true;
   await setDoc(doc(db,"users",uid),profile);
   await setDoc(doc(db,"students",uid),{...profile,ownerUid:uid,active:true});
@@ -563,12 +568,13 @@ $("registrationForm").addEventListener("submit",async e=>{
  e.preventDefault();
  try {
   if(!configured)throw new Error("Firebase config उपलब्ध नहीं है।");
-  const name=$("regName").value.trim(),fatherName=$("regFather").value.trim(),mobile=normalizeMobile($("regMobile").value),rollNumber=$("regRoll").value.trim(),cls=$("regClass").value,trade=$("regTrade").value,pin=$("regPin").value,pin2=$("regPinConfirm").value;
+  const name=$("regName").value.trim(),fatherName=$("regFather").value.trim(),motherName=$("regMother").value.trim(),dob=$("regDob").value,gender=$("regGender").value,mobile=normalizeMobile($("regMobile").value),rollNumber=$("regRoll").value.trim(),cls=$("regClass").value,trade=$("regTrade").value,admissionSession=$("regSession").value.trim(),address=$("regAddress").value.trim(),pin=$("regPin").value,pin2=$("regPinConfirm").value;
   if(!validMobile(mobile))throw new Error("सही 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।");
   if(pin.length<6 || pin!==pin2)throw new Error("PIN कम से कम 6 अंक का हो और दोनों PIN एक जैसे हों।");
+  const photoFile=$("regPhoto").files?.[0],photoData=photoFile?await compressProfilePhoto(photoFile):"";
   const credential=await createUserWithEmailAndPassword(studentAuth,phoneEmail(mobile),pin);
   const uid=credential.user.uid;
-  await setDoc(doc(studentDb,"registrations",uid),{uid,name,fatherName,mobile,rollNumber,class:cls,trade,status:"pending",createdAt:serverTimestamp()});
+  await setDoc(doc(studentDb,"registrations",uid),{uid,name,fatherName,motherName,dob,gender,mobile,rollNumber,class:cls,trade,admissionSession,address,photoData,status:"pending",createdAt:serverTimestamp()});
   await signOut(studentAuth);
   $("registrationForm").reset();
   showStatus("registrationStatus","पंजीकरण सफलतापूर्वक भेज दिया गया है। Admin की मंजूरी के बाद आप मोबाइल नंबर और PIN से Login कर सकेंगे।","info");
