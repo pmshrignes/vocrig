@@ -97,7 +97,7 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <div><label for="marksheetStudent">विद्यार्थी चुनें</label><select id="marksheetStudent"><option value="">विद्यार्थी चुनें</option></select></div>
 <div><label for="marksheetExam">परीक्षा चुनें</label><select id="marksheetExam" disabled><option value="">पहले विद्यार्थी चुनें</option></select></div>
 </div>
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="admin-action" id="generateMarksheet" type="button">Marksheet देखें</button><button class="logout" id="printMarksheet" type="button" disabled>🖨️ Print / PDF</button></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="admin-action" id="generateMarksheet" type="button">Marksheet देखें</button><button class="admin-action" id="generateProgressReport" type="button">पूरी प्रोग्रेस रिपोर्ट</button><button class="logout" id="printMarksheet" type="button" disabled>🖨️ Print / PDF</button></div>
 <div id="marksheetOutput" class="admin-list"></div>
 </div></div><div class="admin-list" id="studentList"></div></section><div class="notice" id="adminNotice">Admin dashboard का अगला चरण: विद्यार्थी रिकॉर्ड जोड़ना, PIN जारी/रीसेट करना, अंक और गतिविधियाँ अपडेट करना। यह भाग Firebase Admin permissions सेट होने के बाद सक्रिय होगा।</div></div>
 </section>
@@ -394,6 +394,55 @@ $("generateMarksheet").addEventListener("click",async()=>{
   $("marksheetOutput").innerHTML='<div style="border:2px solid #183247;padding:22px;max-width:1100px;margin:12px auto;background:white;overflow-x:auto"><div style="text-align:center;border-bottom:2px solid #183247;padding-bottom:12px"><h2 style="margin:0;color:#102a43">PM SHRI Government Natwar English School</h2><h3 style="margin:6px 0;color:#1769aa">Raigarh, Chhattisgarh</h3><h3 style="margin:8px 0">MARKSHEET / REPORT CARD</h3><p style="margin:0">परीक्षा: <b>'+escapeHtml(exam)+'</b></p></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0"><div><b>विद्यार्थी का नाम:</b> '+escapeHtml(s.name||"-")+'</div><div><b>पिता का नाम:</b> '+escapeHtml(s.fatherName||"-")+'</div><div><b>कक्षा:</b> '+escapeHtml(s.class||"-")+'</div><div><b>रोल नंबर:</b> '+escapeHtml(s.rollNumber||"-")+'</div><div><b>ट्रेड:</b> '+escapeHtml(s.trade||"-")+'</div></div><table style="width:100%;border-collapse:collapse"><thead>'+tableHead+'</thead><tbody>'+rows+'</tbody><tfoot>'+tableFoot+'</tfoot></table><div style="display:flex;gap:24px;flex-wrap:wrap;margin:18px 0;font-weight:700"><span>प्रतिशत: '+pct.toFixed(2)+'%</span><span>ग्रेड: '+grade+'</span><span>परिणाम: '+(pct>=33?"उत्तीर्ण":"अनुत्तीर्ण")+'</span></div><div style="display:flex;justify-content:space-between;margin-top:55px"><span>कक्षा शिक्षक के हस्ताक्षर</span><span>प्राचार्य के हस्ताक्षर</span></div></div>';
   $("printMarksheet").disabled=false;
  }catch(e){$("marksheetOutput").innerHTML='<p style="color:#a52c25">'+escapeHtml(e.message||"Marksheet नहीं बनी।")+'</p>';$("printMarksheet").disabled=true;}
+});
+
+$("generateProgressReport").addEventListener("click",async()=>{
+ try{
+  await verifyAdminSession();
+  const uid=$("marksheetStudent").value;
+  if(!uid)throw new Error("पहले विद्यार्थी चुनें।");
+  const snap=await getDoc(doc(db,"students",uid));
+  if(!snap.exists())throw new Error("विद्यार्थी रिकॉर्ड नहीं मिला।");
+  const st=snap.data(),allMarks=Array.isArray(st.marks)?st.marks:[];
+  if(!allMarks.length)throw new Error("इस विद्यार्थी के अंक अभी दर्ज नहीं हैं।");
+  const records=st.attendanceRecords&&typeof st.attendanceRecords==="object"?st.attendanceRecords:{};
+  const vals=Object.values(records),present=vals.filter(v=>v==="Present").length,absent=vals.filter(v=>v==="Absent").length,working=present+absent;
+  const attendancePct=working?(present/working*100):null;
+  const latest=new Map();
+  allMarks.forEach((m,i)=>{
+   const key=[String(m.exam||""),String(m.subject||""),String(m.component||"legacy-"+i)].join("|");
+   const prev=latest.get(key),time=Date.parse(m.updatedAt||"")||i,prevTime=prev?(Date.parse(prev.updatedAt||"")||prev._index):-1;
+   if(!prev||time>=prevTime)latest.set(key,{...m,_index:i});
+  });
+  const exams={};
+  Array.from(latest.values()).forEach(m=>{
+   const exam=String(m.exam||"अन्य परीक्षा"),subject=String(m.subject||"विषय");
+   exams[exam]=exams[exam]||{};exams[exam][subject]=exams[exam][subject]||[];
+   exams[exam][subject].push(m);
+  });
+  const fmt=n=>Number(n.toFixed(2)).toString();
+  const rows=[];
+  Object.keys(exams).sort().forEach(exam=>{
+   Object.keys(exams[exam]).sort().forEach(subject=>{
+    const list=exams[exam][subject],mode=list[0]?.assessmentMode||"legacy";
+    const totalObt=list.reduce((n,m)=>n+Number(m.obtained||0),0),totalMax=list.reduce((n,m)=>n+Number(m.maxMarks||0),0);
+    let result=fmt(totalObt)+" / "+fmt(totalMax),rule="सीधे जोड़";
+    if(mode==="theory_practical"){
+     const t=list.filter(m=>m.component==="theory"),p=list.filter(m=>m.component==="practical");
+     const to=t.reduce((n,m)=>n+Number(m.obtained||0),0),tm=t.reduce((n,m)=>n+Number(m.maxMarks||0),0),po=p.reduce((n,m)=>n+Number(m.obtained||0),0),pm=p.reduce((n,m)=>n+Number(m.maxMarks||0),0);
+     if(tm&&pm){result=fmt(to/tm*30+po/pm*70)+" / 100";rule="Theory 30% + Practical 70%";}
+    }else if(mode==="theory_project"){
+     rule="Theory + Project";result=fmt(totalObt)+" / "+fmt(totalMax);
+    }else if(mode==="board_internal_external"){
+     rule="Internal + External";result=fmt(totalObt)+" / "+fmt(totalMax)+" · 70%: "+fmt(totalObt*.7);
+    }
+    rows.push('<tr><td>'+escapeHtml(exam)+'</td><td>'+escapeHtml(subject)+'</td><td>'+escapeHtml(list.map(m=>(m.component||"अंक")+": "+m.obtained+"/"+m.maxMarks).join(" · "))+'</td><td><b>'+result+'</b><br><small>'+escapeHtml(rule)+'</small></td></tr>');
+   });
+  });
+  const pct=attendancePct===null?"रिकॉर्ड नहीं":attendancePct.toFixed(2)+"%";
+  $("marksheetOutput").innerHTML='<div style="border:2px solid #183247;padding:22px;max-width:1100px;margin:12px auto;background:white;overflow-x:auto"><div style="text-align:center;border-bottom:2px solid #183247;padding-bottom:12px"><h2 style="margin:0;color:#102a43">PM SHRI Government Natwar English School</h2><h3 style="margin:6px 0;color:#1769aa">Raigarh, Chhattisgarh</h3><h3 style="margin:8px 0">विद्यार्थी की प्रोग्रेस रिपोर्ट</h3></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0"><div><b>विद्यार्थी:</b> '+escapeHtml(st.name||"-")+'</div><div><b>पिता:</b> '+escapeHtml(st.fatherName||"-")+'</div><div><b>कक्षा:</b> '+escapeHtml(st.class||"-")+'</div><div><b>रोल नंबर:</b> '+escapeHtml(st.rollNumber||"-")+'</div><div><b>ट्रेड:</b> '+escapeHtml(st.trade||"-")+'</div></div><h3>📅 उपस्थिति सारांश</h3><div style="display:flex;gap:22px;flex-wrap:wrap;margin:12px 0"><b>उपस्थिति: '+pct+'</b><b>Present: '+present+'</b><b>Absent: '+absent+'</b><b>कार्यदिवस: '+working+'</b></div><h3>📝 परीक्षा-वार अंक</h3><table style="width:100%;border-collapse:collapse"><thead><tr><th style="border:1px solid #333;padding:8px">परीक्षा</th><th style="border:1px solid #333;padding:8px">विषय</th><th style="border:1px solid #333;padding:8px">अंक विवरण</th><th style="border:1px solid #333;padding:8px">कुल / नियम</th></tr></thead><tbody>'+rows.join("")+'</tbody></table><p style="margin-top:16px;color:#617586">नोट: अवकाश और रविवार को उपस्थिति प्रतिशत की गणना में शामिल नहीं किया गया है।</p><div style="display:flex;justify-content:space-between;margin-top:55px"><span>कक्षा शिक्षक के हस्ताक्षर</span><span>प्राचार्य के हस्ताक्षर</span></div></div>';
+  $("printMarksheet").disabled=false;
+ }catch(e){$("marksheetOutput").innerHTML='<p style="color:#a52c25">'+escapeHtml(e.message||"प्रोग्रेस रिपोर्ट नहीं बनी।")+'</p>';$("printMarksheet").disabled=true;}
 });
 $("printMarksheet").addEventListener("click",()=>window.print());
 function localDateString(){
