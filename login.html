@@ -423,9 +423,6 @@ $("teacherMarksForm").addEventListener("submit",async e=>{
  }catch(err){teacherResult(err.message||"अंक सुरक्षित नहीं हुए।",true);}
 });
 
- const rows=Array.isArray(subjects)?subjects:[];
- $("teacherSubjectSummary").innerHTML=rows.length?'<table><thead><tr><th>कक्षा</th><th>विषय</th><th>समूह</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+escapeHtml(x.class)+'वीं</td><td>'+escapeHtml(x.subject)+'</td><td>'+escapeHtml(x.group||"—")+'</td></tr>').join("")+'</tbody></table>':"आपको अभी कोई विषय आवंटित नहीं है। Admin से संपर्क करें।";
-}
 $("teacherRegistrationForm").addEventListener("submit",async e=>{
  e.preventDefault();let created=null;
  try{
