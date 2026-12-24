@@ -1391,7 +1391,7 @@ async function loadVocationalSkillRoster(){
 }
 $("saveVocSkillAssessment").addEventListener("click",async()=>{
  try{
-  await verifyTeacherSession();
+  if(!auth.currentUser||!activeTeacherProfile||activeTeacherProfile.role!=="teacher")throw new Error("Teacher session उपलब्ध नहीं है। दोबारा Login करें।");
   const cls=$("vocSkillClass").value,assignment=vocationalAssignments[Number($("vocSkillTrade").value)],skill=$("vocSkillName").value,date=$("vocSkillDate").value;
   if(!cls||!assignment||!skill||!date||!vocationalRoster.length)throw new Error("कक्षा, ट्रेड, दिनांक और कौशल चुनें।");
   const label=(vocationalSkillCatalog[/healthcare/i.test(assignment.subject)?"Healthcare":"IT/ITeS"]||[]).find(x=>x[0]===skill)?.[1]||skill;
