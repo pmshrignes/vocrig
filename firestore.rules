@@ -24,11 +24,11 @@ service cloud.firestore {
                     request.resource.data.uid == request.auth.uid &&
                     request.resource.data.status == 'pending' &&
                     request.resource.data.keys().hasOnly([
-                      'uid', 'name', 'email', 'classes', 'subjects',
+                      'uid', 'name', 'mobile', 'classes', 'subjects',
                       'status', 'createdAt'
                     ]) &&
                     request.resource.data.name is string &&
-                    request.resource.data.email is string &&
+                    request.resource.data.mobile is string &&
                     request.resource.data.classes is list &&
                     request.resource.data.subjects is list;
 
