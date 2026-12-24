@@ -81,15 +81,16 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <div class="admin-result" id="monthlyReportSummary" role="status"></div>
 <div class="admin-list" id="monthlyReportTable" style="max-height:560px;overflow:auto"></div>
 <h4 style="margin-top:24px">📝 विद्यार्थी के अंक अपडेट करें</h4>
-<form id="marksForm"><p class="hint">Theory + Practical में 70:30 और Theory + Project में सीधे जोड़ लागू होगा। BOARD EXAM में Internal (Project 15, Portfolio 15, OJT 20) तथा External (Written 30, Direct Observation 10, Viva 10) के अंक अलग-अलग दर्ज करें।</p><div class="admin-grid">
-<div><label for="marksStudent">विद्यार्थी चुनें</label><select id="marksStudent" required><option value="">विद्यार्थी चुनें</option></select></div>
+<form id="marksForm"><p class="hint">पहले कक्षा चुनें। पूरी कक्षा के विद्यार्थी A–Z क्रम में दिखाई देंगे। जिन विद्यार्थियों के अंक भरने हैं, उनके checkbox टिक रखें और हर विद्यार्थी के सामने प्राप्त अंक दर्ज करें। Theory + Practical में 70:30, Theory + Project में सीधे जोड़ और BOARD EXAM में Internal 50 + External 50 लागू होगा।</p>
+<div class="admin-grid"><div><label for="marksClass">कक्षा चुनें</label><select id="marksClass" required><option value="">कक्षा चुनें</option><option value="9">कक्षा 9वीं</option><option value="10">कक्षा 10वीं</option><option value="11">कक्षा 11वीं</option><option value="12">कक्षा 12वीं</option></select></div>
 <div><label for="marksExam">परीक्षा चुनें</label><select id="marksExam" required><option value="">परीक्षा चुनें</option><option value="SA1">SA1</option><option value="SA2">SA2</option><option value="SA3">SA3</option><option value="FA1">FA1</option><option value="FA2">FA2</option><option value="FA3">FA3</option><option value="ANNUAL EXAM">ANNUAL EXAM</option><option value="SSC EXAM">SSC EXAM</option><option value="BOARD PRACTICAL EXAM">BOARD PRACTICAL EXAM</option></select></div>
 <div><label for="marksMode">अंक गणना का प्रकार</label><select id="marksMode" required><option value="theory_practical">Theory + Practical (70:30)</option><option value="theory_project">Theory + Project (सीधे जोड़ें)</option><option value="board_internal_external">BOARD EXAM (Internal 50 + External 50)</option></select></div>
 <div><label for="marksComponent">किसके अंक दर्ज कर रहे हैं?</label><select id="marksComponent" required><option value="theory">Theory</option><option value="practical">Practical</option><option value="project">Project</option></select></div>
 <div><label for="marksSubject">विषय</label><input id="marksSubject" required maxlength="60" placeholder="जैसे Healthcare"></div>
-<div><label for="marksObtained">प्राप्त अंक</label><input id="marksObtained" type="number" min="0" step="0.5" required placeholder="जैसे 75"></div>
-<div><label for="marksMaximum">पूर्णांक</label><input id="marksMaximum" type="number" min="1" step="0.5" required placeholder="जैसे 100"></div>
-</div><button class="admin-action" type="submit">अंक सेव करें</button></form>
+<div><label for="marksMaximum">पूर्णांक</label><input id="marksMaximum" type="number" min="1" step="0.5" required placeholder="जैसे 100"></div></div>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0"><label style="display:flex;align-items:center;gap:8px;margin:0"><input id="marksSelectAll" type="checkbox" style="width:20px;height:20px"> पूरी कक्षा चुनें / हटाएँ</label><span class="record-muted" id="marksClassCount">पहले कक्षा चुनें।</span></div>
+<div class="admin-list" id="marksClassRoster"></div>
+<button class="admin-action" type="submit">चुने हुए विद्यार्थियों के अंक सेव करें</button></form>
 <h4 style="margin-top:24px">🎓 विद्यार्थी की Marksheet / Report Card</h4>
 <p class="hint">विद्यार्थी और परीक्षा चुनें। विषयवार अंक, कुल अंक, प्रतिशत और ग्रेड देखें। Print से PDF भी सेव कर सकते हैं।</p>
 <div class="admin-grid">
@@ -294,7 +295,8 @@ async function loadRecordStudentOptions(){
   recordStudentsCache=[];snap.forEach(d=>{const s=d.data();recordStudentsCache.push({uid:d.id,name:s.name||"नाम नहीं",father:s.fatherName||"",cls:String(s.class||""),roll:s.rollNumber||"",trade:s.trade||"",attendanceRecords:s.attendanceRecords&&typeof s.attendanceRecords==="object"?s.attendanceRecords:{},marks:Array.isArray(s.marks)?s.marks:[]});});
   recordStudentsCache.sort((a,b)=>String(a.name).localeCompare(String(b.name),"en",{sensitivity:"base"}));
   const options='<option value="">विद्यार्थी चुनें</option>'+recordStudentsCache.map(s=>'<option value="'+escapeHtml(s.uid)+'">'+escapeHtml(s.name)+' — कक्षा '+escapeHtml(s.cls)+' / रोल '+escapeHtml(s.roll)+'</option>').join("");
-  $("marksStudent").innerHTML=options; $("marksheetStudent").innerHTML=options;
+  $("marksheetStudent").innerHTML=options;
+  renderMarksClassRoster();
  } catch(e) { showAdminResult("विद्यार्थी सूची नहीं मिली: "+(e.message||"त्रुटि"),true); }
 }
 $("marksheetStudent").addEventListener("change",()=>{
@@ -516,21 +518,45 @@ $("marksComponent").addEventListener("change",()=>{
  if($("marksMode").value==="board_internal_external")$("marksMaximum").value=boardComponentMax[$("marksComponent").value];
 });
 updateMarksComponentOptions();
+function renderMarksClassRoster(){
+ const cls=$("marksClass").value;
+ const students=recordStudentsCache.filter(s=>s.cls===cls).sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"})||String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));
+ if(!cls){$("marksClassRoster").innerHTML="<p>पहले कक्षा चुनें।</p>";$("marksClassCount").textContent="पहले कक्षा चुनें।";$("marksSelectAll").checked=false;return;}
+ if(!students.length){$("marksClassRoster").innerHTML="<p>इस कक्षा में कोई विद्यार्थी रिकॉर्ड नहीं मिला।</p>";$("marksClassCount").textContent="0 विद्यार्थी";$("marksSelectAll").checked=false;return;}
+ $("marksClassRoster").innerHTML='<table><thead><tr><th>क्रम</th><th>चुनें</th><th>विद्यार्थी का नाम</th><th>रोल नंबर</th><th>प्राप्त अंक</th></tr></thead><tbody>'+students.map((st,i)=>'<tr><td>'+(i+1)+'</td><td><input class="marks-student-check" type="checkbox" data-uid="'+escapeHtml(st.uid)+'" checked style="width:20px;height:20px"></td><td>'+escapeHtml(st.name)+'</td><td>'+escapeHtml(st.roll)+'</td><td><input class="marks-student-obtained" data-uid="'+escapeHtml(st.uid)+'" type="number" min="0" step="0.5" placeholder="प्राप्त अंक" style="width:110px;padding:8px" required></td></tr>').join("")+'</tbody></table>';
+ $("marksSelectAll").checked=true;
+ updateMarksClassCount();
+ $("marksClassRoster").querySelectorAll(".marks-student-check").forEach(box=>box.addEventListener("change",()=>{const input=$("marksClassRoster").querySelector('.marks-student-obtained[data-uid="'+box.dataset.uid+'"]');input.disabled=!box.checked;input.required=box.checked;updateMarksClassCount();}));
+}
+function updateMarksClassCount(){
+ const boxes=Array.from($("marksClassRoster").querySelectorAll(".marks-student-check")),selected=boxes.filter(b=>b.checked).length;
+ $("marksClassCount").textContent=selected+" / "+boxes.length+" विद्यार्थी चुने गए";
+ $("marksSelectAll").checked=boxes.length>0&&selected===boxes.length;
+ $("marksSelectAll").indeterminate=selected>0&&selected<boxes.length;
+}
+$("marksClass").addEventListener("change",renderMarksClassRoster);
+$("marksSelectAll").addEventListener("change",()=>{
+ $("marksClassRoster").querySelectorAll(".marks-student-check").forEach(box=>{box.checked=$("marksSelectAll").checked;const input=$("marksClassRoster").querySelector('.marks-student-obtained[data-uid="'+box.dataset.uid+'"]');input.disabled=!box.checked;input.required=box.checked;});
+ updateMarksClassCount();
+});
 $("marksForm").addEventListener("submit",async e=>{
  e.preventDefault();
  try {
   await verifyAdminSession();
-  const uid=$("marksStudent").value,exam=$("marksExam").value.trim(),subject=$("marksSubject").value.trim(),mode=$("marksMode").value,component=$("marksComponent").value,obtained=Number($("marksObtained").value),maxMarks=Number($("marksMaximum").value);
-  if(!uid)throw new Error("कृपया विद्यार्थी चुनें।");
+  const cls=$("marksClass").value,exam=$("marksExam").value.trim(),subject=$("marksSubject").value.trim(),mode=$("marksMode").value,component=$("marksComponent").value,maxMarks=Number($("marksMaximum").value);
+  const selected=Array.from($("marksClassRoster").querySelectorAll(".marks-student-check")).filter(box=>box.checked);
+  if(!cls)throw new Error("कृपया कक्षा चुनें।");
+  if(!selected.length)throw new Error("कम से कम एक विद्यार्थी का checkbox चुनें।");
   const boardMax={project:15,portfolio:15,ojt:20,written:30,direct_observation:10,viva:10};
   if((mode==="theory_practical"&&![ "theory","practical"].includes(component))||(mode==="theory_project"&&![ "theory","project"].includes(component))||(mode==="board_internal_external"&&!Object.prototype.hasOwnProperty.call(boardMax,component)))throw new Error("चुने गए गणना प्रकार के अनुसार सही component चुनें।");
   if(mode==="board_internal_external"&&maxMarks!==boardMax[component])throw new Error("इस component का पूर्णांक "+boardMax[component]+" ही होना चाहिए।");
-  if(!exam||!subject||!Number.isFinite(obtained)||!Number.isFinite(maxMarks)||maxMarks<=0||obtained<0||obtained>maxMarks)throw new Error("परीक्षा, विषय और सही अंक भरें। प्राप्त अंक पूर्णांक से अधिक नहीं हो सकते।");
-  const ref=doc(db,"students",uid),snap=await getDoc(ref),data=snap.exists()?snap.data():{},marks=Array.isArray(data.marks)?data.marks:[];
-  marks.push({exam,subject,assessmentMode:mode,component,obtained,maxMarks,updatedAt:new Date().toISOString()});
-  await setDoc(ref,{marks,marksUpdatedAt:serverTimestamp()},{merge:true});
-  showAdminResult("अंक सफलतापूर्वक सेव हो गए।");
-  $("marksForm").reset();
+  if(!exam||!subject||!Number.isFinite(maxMarks)||maxMarks<=0)throw new Error("परीक्षा, विषय और सही पूर्णांक भरें।");
+  const entries=selected.map(box=>{const input=$("marksClassRoster").querySelector('.marks-student-obtained[data-uid="'+box.dataset.uid+'"]'),obtained=Number(input.value);if(input.value.trim()===""||!Number.isFinite(obtained)||obtained<0||obtained>maxMarks)throw new Error("सभी चुने हुए विद्यार्थियों के प्राप्त अंक भरें। प्राप्त अंक पूर्णांक से अधिक नहीं हो सकते।");return {uid:box.dataset.uid,obtained};});
+  const jobs=entries.map(async entry=>{const ref=doc(db,"students",entry.uid),snap=await getDoc(ref),data=snap.exists()?snap.data():{},marks=Array.isArray(data.marks)?data.marks:[];marks.push({exam,subject,assessmentMode:mode,component,obtained:entry.obtained,maxMarks,updatedAt:new Date().toISOString()});await setDoc(ref,{marks,marksUpdatedAt:serverTimestamp()},{merge:true});});
+  await Promise.all(jobs);
+  showAdminResult("कक्षा "+cls+" के "+entries.length+" विद्यार्थियों के अंक सफलतापूर्वक सेव हो गए।");
+  $("marksClassRoster").querySelectorAll(".marks-student-check:checked").forEach(box=>{box.checked=false;const input=$("marksClassRoster").querySelector('.marks-student-obtained[data-uid="'+box.dataset.uid+'"]');input.value="";input.disabled=true;input.required=false;});
+  updateMarksClassCount();
  } catch(err){showAdminResult(err.message||"अंक सेव नहीं हुए।",true);}
 });
 $("logout").addEventListener("click",async()=>{if(auth)await signOut(auth);$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("studentForm").reset();$("adminForm").reset();setMode("student");});
