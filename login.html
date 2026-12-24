@@ -421,26 +421,32 @@ $("generateProgressReport").addEventListener("click",async()=>{
    exams[exam][subject].push(m);
   });
   const fmt=n=>Number(n.toFixed(2)).toString();
-  const rows=[];
-  Object.keys(exams).sort().forEach(exam=>{
+  const examOrder=["FA1","SA1","FA2","SA2","FA3","SA3","ANNUAL EXAM","SSC EXAM","BOARD PRACTICAL EXAM"];
+  const examNames=Object.keys(exams).sort((a,b)=>{const ai=examOrder.indexOf(a),bi=examOrder.indexOf(b);return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b);});
+  const comparisonHistory={},reportRows=[];
+  examNames.forEach(exam=>{
    Object.keys(exams[exam]).sort().forEach(subject=>{
     const list=exams[exam][subject],mode=list[0]?.assessmentMode||"legacy";
     const totalObt=list.reduce((n,m)=>n+Number(m.obtained||0),0),totalMax=list.reduce((n,m)=>n+Number(m.maxMarks||0),0);
-    let result=fmt(totalObt)+" / "+fmt(totalMax),rule="सीधे जोड़";
+    let result=fmt(totalObt)+" / "+fmt(totalMax),rule="सीधे जोड़",scorePct=totalMax?totalObt/totalMax*100:null;
     if(mode==="theory_practical"){
      const t=list.filter(m=>m.component==="theory"),p=list.filter(m=>m.component==="practical");
      const to=t.reduce((n,m)=>n+Number(m.obtained||0),0),tm=t.reduce((n,m)=>n+Number(m.maxMarks||0),0),po=p.reduce((n,m)=>n+Number(m.obtained||0),0),pm=p.reduce((n,m)=>n+Number(m.maxMarks||0),0);
-     if(tm&&pm){result=fmt(to/tm*30+po/pm*70)+" / 100";rule="Theory 30% + Practical 70%";}
+     if(tm&&pm){scorePct=to/tm*30+po/pm*70;result=fmt(scorePct)+" / 100";rule="Theory 30% + Practical 70%";}
     }else if(mode==="theory_project"){
      rule="Theory + Project";result=fmt(totalObt)+" / "+fmt(totalMax);
     }else if(mode==="board_internal_external"){
      rule="Internal + External";result=fmt(totalObt)+" / "+fmt(totalMax)+" · 70%: "+fmt(totalObt*.7);
     }
-    rows.push('<tr><td>'+escapeHtml(exam)+'</td><td>'+escapeHtml(subject)+'</td><td>'+escapeHtml(list.map(m=>(m.component||"अंक")+": "+m.obtained+"/"+m.maxMarks).join(" · "))+'</td><td><b>'+result+'</b><br><small>'+escapeHtml(rule)+'</small></td></tr>');
+    const previous=comparisonHistory[subject];let change="—";
+    if(previous!==undefined&&scorePct!==null){const diff=scorePct-previous;change=(diff>0?"+":"")+fmt(diff)+"% "+(diff>0?"↑":diff<0?"↓":"=");}
+    if(scorePct!==null)comparisonHistory[subject]=scorePct;
+    reportRows.push({exam,subject,detail:list.map(m=>(m.component||"अंक")+": "+m.obtained+"/"+m.maxMarks).join(" · "),result,rule,change});
    });
   });
+  const rows=reportRows.map(r=>'<tr><td>'+escapeHtml(r.exam)+'</td><td>'+escapeHtml(r.subject)+'</td><td>'+escapeHtml(r.detail)+'</td><td><b>'+escapeHtml(r.result)+'</b><br><small>'+escapeHtml(r.rule)+'</small></td><td><b>'+escapeHtml(r.change)+'</b></td></tr>').join("");
   const pct=attendancePct===null?"रिकॉर्ड नहीं":attendancePct.toFixed(2)+"%";
-  $("marksheetOutput").innerHTML='<div style="border:2px solid #183247;padding:22px;max-width:1100px;margin:12px auto;background:white;overflow-x:auto"><div style="text-align:center;border-bottom:2px solid #183247;padding-bottom:12px"><h2 style="margin:0;color:#102a43">PM SHRI Government Natwar English School</h2><h3 style="margin:6px 0;color:#1769aa">Raigarh, Chhattisgarh</h3><h3 style="margin:8px 0">विद्यार्थी की प्रोग्रेस रिपोर्ट</h3></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0"><div><b>विद्यार्थी:</b> '+escapeHtml(st.name||"-")+'</div><div><b>पिता:</b> '+escapeHtml(st.fatherName||"-")+'</div><div><b>कक्षा:</b> '+escapeHtml(st.class||"-")+'</div><div><b>रोल नंबर:</b> '+escapeHtml(st.rollNumber||"-")+'</div><div><b>ट्रेड:</b> '+escapeHtml(st.trade||"-")+'</div></div><h3>📅 उपस्थिति सारांश</h3><div style="display:flex;gap:22px;flex-wrap:wrap;margin:12px 0"><b>उपस्थिति: '+pct+'</b><b>Present: '+present+'</b><b>Absent: '+absent+'</b><b>कार्यदिवस: '+working+'</b></div><h3>📝 परीक्षा-वार अंक</h3><table style="width:100%;border-collapse:collapse"><thead><tr><th style="border:1px solid #333;padding:8px">परीक्षा</th><th style="border:1px solid #333;padding:8px">विषय</th><th style="border:1px solid #333;padding:8px">अंक विवरण</th><th style="border:1px solid #333;padding:8px">कुल / नियम</th></tr></thead><tbody>'+rows.join("")+'</tbody></table><p style="margin-top:16px;color:#617586">नोट: अवकाश और रविवार को उपस्थिति प्रतिशत की गणना में शामिल नहीं किया गया है।</p><div style="display:flex;justify-content:space-between;margin-top:55px"><span>कक्षा शिक्षक के हस्ताक्षर</span><span>प्राचार्य के हस्ताक्षर</span></div></div>';
+  $("marksheetOutput").innerHTML='<div style="border:2px solid #183247;padding:22px;max-width:1100px;margin:12px auto;background:white;overflow-x:auto"><div style="text-align:center;border-bottom:2px solid #183247;padding-bottom:12px"><h2 style="margin:0;color:#102a43">PM SHRI Government Natwar English School</h2><h3 style="margin:6px 0;color:#1769aa">Raigarh, Chhattisgarh</h3><h3 style="margin:8px 0">विद्यार्थी की प्रोग्रेस रिपोर्ट</h3></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0"><div><b>विद्यार्थी:</b> '+escapeHtml(st.name||"-")+'</div><div><b>पिता:</b> '+escapeHtml(st.fatherName||"-")+'</div><div><b>कक्षा:</b> '+escapeHtml(st.class||"-")+'</div><div><b>रोल नंबर:</b> '+escapeHtml(st.rollNumber||"-")+'</div><div><b>ट्रेड:</b> '+escapeHtml(st.trade||"-")+'</div></div><h3>📅 उपस्थिति सारांश</h3><div style="display:flex;gap:22px;flex-wrap:wrap;margin:12px 0"><b>उपस्थिति: '+pct+'</b><b>Present: '+present+'</b><b>Absent: '+absent+'</b><b>कार्यदिवस: '+working+'</b></div><h3>📝 परीक्षा-वार अंक</h3><table style="width:100%;border-collapse:collapse"><thead><tr><th style="border:1px solid #333;padding:8px">परीक्षा</th><th style="border:1px solid #333;padding:8px">विषय</th><th style="border:1px solid #333;padding:8px">अंक विवरण</th><th style="border:1px solid #333;padding:8px">कुल / नियम</th><th style="border:1px solid #333;padding:8px">पिछली परीक्षा से बदलाव</th></tr></thead><tbody>'+rows.join("")+'</tbody></table><p style="margin-top:16px;color:#617586">नोट: अवकाश और रविवार को उपस्थिति प्रतिशत की गणना में शामिल नहीं किया गया है।</p><div style="display:flex;justify-content:space-between;margin-top:55px"><span>कक्षा शिक्षक के हस्ताक्षर</span><span>प्राचार्य के हस्ताक्षर</span></div></div>';
   $("printMarksheet").disabled=false;
  }catch(e){$("marksheetOutput").innerHTML='<p style="color:#a52c25">'+escapeHtml(e.message||"प्रोग्रेस रिपोर्ट नहीं बनी।")+'</p>';$("printMarksheet").disabled=true;}
 });
