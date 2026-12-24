@@ -81,7 +81,7 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <div class="admin-result" id="monthlyReportSummary" role="status"></div>
 <div class="admin-list" id="monthlyReportTable" style="max-height:560px;overflow:auto"></div>
 </div><div id="marksManagementSection" class="hidden"><h4 style="margin-top:24px">📝 विद्यार्थी के अंक अपडेट करें</h4>
-<form id="marksForm"><p class="hint">पहले कक्षा और परीक्षा चुनें। BOARD PRACTICAL EXAM में पूरी कक्षा के Theory (100 में से 30%) और Practical (100 में से 70%) अंक एक साथ भरें। अन्य परीक्षाओं में चुने गए गणना प्रकार के अनुसार अंक दर्ज करें।</p>
+<form id="marksForm"><p class="hint">परीक्षा और अंक गणना का प्रकार चुनें। चुने गए प्रकार के सभी अंक हर विद्यार्थी के सामने एक साथ भरें।</p>
 <div class="admin-grid"><div><label for="marksClass">कक्षा चुनें</label><select id="marksClass" required><option value="">कक्षा चुनें</option><option value="9">कक्षा 9वीं</option><option value="10">कक्षा 10वीं</option><option value="11">कक्षा 11वीं</option><option value="12">कक्षा 12वीं</option></select></div>
 <div><label for="marksExam">परीक्षा चुनें</label><select id="marksExam" required><option value="">परीक्षा चुनें</option><option value="SA1">SA1</option><option value="SA2">SA2</option><option value="SA3">SA3</option><option value="FA1">FA1</option><option value="FA2">FA2</option><option value="FA3">FA3</option><option value="ANNUAL EXAM">ANNUAL EXAM</option><option value="SSC EXAM">SSC EXAM</option><option value="BOARD PRACTICAL EXAM">BOARD PRACTICAL EXAM</option></select></div>
 <div><label for="marksMode">अंक गणना का प्रकार</label><select id="marksMode" required><option value="theory_practical">Theory + Practical (70:30)</option><option value="theory_project">Theory + Project (सीधे जोड़ें)</option><option value="board_internal_external">BOARD EXAM (Internal 50 + External 50)</option></select></div>
@@ -504,19 +504,11 @@ $("holidayForm").addEventListener("submit",async e=>{
 const boardComponentOptions=[["project","Project (Internal · 15)"],["portfolio","Portfolio (Internal · 15)"],["ojt","OJT (Internal · 20)"],["written","Written Exam (External · 30)"],["direct_observation","Direct Observation (External · 10)"],["viva","Viva (External · 10)"]];
 const boardComponentMax={project:15,portfolio:15,ojt:20,written:30,direct_observation:10,viva:10};
 function updateMarksComponentOptions(){
- const mode=$("marksMode").value,select=$("marksComponent"),maxInput=$("marksMaximum");
- if(mode==="board_internal_external"){
-  select.innerHTML=boardComponentOptions.map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join("");
-  maxInput.readOnly=true;maxInput.value=boardComponentMax[select.value]||15;
- }else{
-  select.innerHTML=mode==="theory_project"?'<option value="theory">Theory</option><option value="project">Project</option>':'<option value="theory">Theory</option><option value="practical">Practical</option>';
-  maxInput.readOnly=false;
- }
+ const mode=$("marksMode").value;
+ $("marksMaximum").readOnly=mode==="board_internal_external"||$("marksExam").value==="BOARD PRACTICAL EXAM";
+ if(mode==="board_internal_external")$("marksMaximum").value=50;
 }
-$("marksMode").addEventListener("change",updateMarksComponentOptions);
-$("marksComponent").addEventListener("change",()=>{
- if($("marksMode").value==="board_internal_external")$("marksMaximum").value=boardComponentMax[$("marksComponent").value];
-});
+$("marksMode").addEventListener("change",()=>{updateMarksComponentOptions();renderMarksClassRoster();});
 updateMarksComponentOptions();
 function switchRecordSection(section){
  const attendance=section==="attendance";
@@ -529,29 +521,20 @@ $("showAttendanceSection").addEventListener("click",()=>switchRecordSection("att
 $("showMarksSection").addEventListener("click",()=>switchRecordSection("marks"));
 switchRecordSection("attendance");
 function renderMarksClassRoster(){
- const cls=$("marksClass").value,exam=$("marksExam").value;
+ const cls=$("marksClass").value,exam=$("marksExam").value,mode=$("marksMode").value;
  const students=recordStudentsCache.filter(s=>s.cls===cls).sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"})||String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));
  const boardPractical=exam==="BOARD PRACTICAL EXAM";
- $("marksSelectAll").parentElement.classList.toggle("hidden",boardPractical);
- if(!cls){$("marksClassRoster").innerHTML="<p>पहले कक्षा चुनें।</p>";$("marksClassCount").textContent="पहले कक्षा चुनें।";$("marksSelectAll").checked=false;return;}
- if(!students.length){$("marksClassRoster").innerHTML="<p>इस कक्षा में कोई विद्यार्थी रिकॉर्ड नहीं मिला।</p>";$("marksClassCount").textContent="0 विद्यार्थी";$("marksSelectAll").checked=false;return;}
- if(boardPractical){
-  $("marksClassRoster").innerHTML='<table><thead><tr><th>क्रम संख्या</th><th>रोल नंबर</th><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>Theory (100 में से)</th><th>Theory 30%</th><th>Practical (100 में से)</th><th>Practical 70%</th><th>कुल (100 में से)</th></tr></thead><tbody>'+students.map((st,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(st.roll)+'</td><td>'+escapeHtml(st.name)+'</td><td>'+escapeHtml(st.father)+'</td><td><input class="board-theory" data-uid="'+escapeHtml(st.uid)+'" type="number" min="0" max="100" step="0.5" placeholder="0–100" style="width:85px;padding:8px" required></td><td class="board-theory-weight" data-uid="'+escapeHtml(st.uid)+'">—</td><td><input class="board-practical" data-uid="'+escapeHtml(st.uid)+'" type="number" min="0" max="100" step="0.5" placeholder="0–100" style="width:85px;padding:8px" required></td><td class="board-practical-weight" data-uid="'+escapeHtml(st.uid)+'">—</td><td class="board-total" data-uid="'+escapeHtml(st.uid)+'"><b>—</b></td></tr>').join("")+'</tbody></table>';
-  $("marksClassCount").textContent=students.length+" विद्यार्थी · Theory 30% + Practical 70%";
-  const updatePreview=uid=>{
-   const t=$("marksClassRoster").querySelector('.board-theory[data-uid="'+uid+'"]'),p=$("marksClassRoster").querySelector('.board-practical[data-uid="'+uid+'"]');
-   const tv=t.value===""?null:Number(t.value),pv=p.value===""?null:Number(p.value);
-   $("marksClassRoster").querySelector('.board-theory-weight[data-uid="'+uid+'"]').textContent=tv===null?"—":(tv*.30).toFixed(2);
-   $("marksClassRoster").querySelector('.board-practical-weight[data-uid="'+uid+'"]').textContent=pv===null?"—":(pv*.70).toFixed(2);
-   $("marksClassRoster").querySelector('.board-total[data-uid="'+uid+'"]').innerHTML=tv===null||pv===null?"—":"<b>"+(tv*.30+pv*.70).toFixed(2)+"</b>";
-  };
-  $("marksClassRoster").querySelectorAll(".board-theory,.board-practical").forEach(input=>input.addEventListener("input",()=>updatePreview(input.dataset.uid)));
-  return;
- }
- $("marksClassRoster").innerHTML='<table><thead><tr><th>क्रम</th><th>चुनें</th><th>रोल नंबर</th><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>प्राप्त अंक</th></tr></thead><tbody>'+students.map((st,i)=>'<tr><td>'+(i+1)+'</td><td><input class="marks-student-check" type="checkbox" data-uid="'+escapeHtml(st.uid)+'" checked style="width:20px;height:20px"></td><td>'+escapeHtml(st.roll)+'</td><td>'+escapeHtml(st.name)+'</td><td>'+escapeHtml(st.father)+'</td><td><input class="marks-student-obtained" data-uid="'+escapeHtml(st.uid)+'" type="number" min="0" step="0.5" placeholder="प्राप्त अंक" style="width:110px;padding:8px" required></td></tr>').join("")+'</tbody></table>';
- $("marksSelectAll").checked=true;
- updateMarksClassCount();
- $("marksClassRoster").querySelectorAll(".marks-student-check").forEach(box=>box.addEventListener("change",()=>{const input=$("marksClassRoster").querySelector('.marks-student-obtained[data-uid="'+box.dataset.uid+'"]');input.disabled=!box.checked;input.required=box.checked;updateMarksClassCount();}));
+ $("marksSelectAll").parentElement.classList.add("hidden");
+ if(!cls){$("marksClassRoster").innerHTML="<p>पहले कक्षा चुनें।</p>";$("marksClassCount").textContent="पहले कक्षा चुनें।";return;}
+ if(!students.length){$("marksClassRoster").innerHTML="<p>इस कक्षा में कोई विद्यार्थी रिकॉर्ड नहीं मिला।</p>";$("marksClassCount").textContent="0 विद्यार्थी";return;}
+ let components;
+ if(boardPractical) components=[["theory","Theory",100],["practical","Practical",100]];
+ else if(mode==="theory_practical") components=[["theory","Theory",Number($("marksMaximum").value)||100],["practical","Practical",Number($("marksMaximum").value)||100]];
+ else if(mode==="theory_project") components=[["theory","Theory",Number($("marksMaximum").value)||100],["project","Project",Number($("marksMaximum").value)||100]];
+ else components=boardComponentOptions.map(([key,label])=>[key,label,boardComponentMax[key]]);
+ const head=components.map(c=>'<th>'+c[1]+' प्राप्त अंक / '+c[2]+'</th>').join("");
+ $("marksClassRoster").innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>क्रम संख्या</th><th>रोल नंबर</th><th>विद्यार्थी का नाम</th><th>पिता का नाम</th>'+head+'</tr></thead><tbody>'+students.map((st,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(st.roll)+'</td><td>'+escapeHtml(st.name)+'</td><td>'+escapeHtml(st.father)+'</td>'+components.map(c=>'<td><input class="marks-entry" data-uid="'+escapeHtml(st.uid)+'" data-component="'+c[0]+'" data-max="'+c[2]+'" type="number" min="0" max="'+c[2]+'" step="0.5" placeholder="0–'+c[2]+'" style="width:100px;padding:8px" required></td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+ $("marksClassCount").textContent=students.length+" विद्यार्थी · "+components.length+" प्रकार के अंक प्रति विद्यार्थी";
 }
 function updateMarksClassCount(){
  const boxes=Array.from($("marksClassRoster").querySelectorAll(".marks-student-check")),selected=boxes.filter(b=>b.checked).length;
@@ -567,43 +550,30 @@ $("marksSelectAll").addEventListener("change",()=>{
 });
 $("marksForm").addEventListener("submit",async e=>{
  e.preventDefault();
- try {
+ try{
   await verifyAdminSession();
-  const cls=$("marksClass").value,exam=$("marksExam").value.trim(),subject=$("marksSubject").value.trim(),mode=$("marksMode").value,component=$("marksComponent").value,maxMarks=Number($("marksMaximum").value);
-  if(exam==="BOARD PRACTICAL EXAM"){
-   if(!cls||!subject)throw new Error("कक्षा और विषय चुनें।");
-   const rows=recordStudentsCache.filter(st=>st.cls===cls).sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"})||String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));
-   if(!rows.length)throw new Error("इस कक्षा में विद्यार्थी नहीं मिले।");
-   const entries=rows.map(st=>{
-    const t=$("marksClassRoster").querySelector('.board-theory[data-uid="'+st.uid+'"]'),p=$("marksClassRoster").querySelector('.board-practical[data-uid="'+st.uid+'"]');
-    const theory=Number(t.value),practical=Number(p.value);
-    if(t.value.trim()===""||p.value.trim()===""||!Number.isFinite(theory)||!Number.isFinite(practical)||theory<0||theory>100||practical<0||practical>100)throw new Error(st.name+" के Theory और Practical अंक 0 से 100 के बीच भरें।");
-    return {uid:st.uid,theory,practical};
+  const cls=$("marksClass").value,exam=$("marksExam").value.trim(),subject=$("marksSubject").value.trim(),mode=$("marksMode").value;
+  if(!cls||!exam||!subject)throw new Error("कक्षा, परीक्षा और विषय चुनें।");
+  const students=recordStudentsCache.filter(st=>st.cls===cls).sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"})||String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));
+  if(!students.length)throw new Error("इस कक्षा में विद्यार्थी नहीं मिले।");
+  const inputs=Array.from($("marksClassRoster").querySelectorAll(".marks-entry"));
+  const entries=students.map(st=>{
+   const values=inputs.filter(input=>input.dataset.uid===st.uid).map(input=>{
+    const obtained=Number(input.value),maxMarks=Number(input.dataset.max),component=input.dataset.component;
+    if(input.value.trim()===""||!Number.isFinite(obtained)||obtained<0||obtained>maxMarks)throw new Error(st.name+" के "+component+" अंक 0 से "+maxMarks+" के बीच भरें।");
+    return {component,obtained,maxMarks};
    });
-   await Promise.all(entries.map(async entry=>{
-    const ref=doc(db,"students",entry.uid),snap=await getDoc(ref),data=snap.exists()?snap.data():{},marks=Array.isArray(data.marks)?data.marks:[];
-    marks.push({exam,subject,assessmentMode:"theory_practical",component:"theory",obtained:entry.theory,maxMarks:100,updatedAt:new Date().toISOString()});
-    marks.push({exam,subject,assessmentMode:"theory_practical",component:"practical",obtained:entry.practical,maxMarks:100,updatedAt:new Date().toISOString()});
-    await setDoc(ref,{marks,marksUpdatedAt:serverTimestamp()},{merge:true});
-   }));
-   showAdminResult("BOARD PRACTICAL EXAM के "+entries.length+" विद्यार्थियों के Theory (30%) और Practical (70%) अंक सेव हो गए।");
-   renderMarksClassRoster();
-   return;
-  }
-  const selected=Array.from($("marksClassRoster").querySelectorAll(".marks-student-check")).filter(box=>box.checked);
-  if(!cls)throw new Error("कृपया कक्षा चुनें।");
-  if(!selected.length)throw new Error("कम से कम एक विद्यार्थी का checkbox चुनें।");
-  const boardMax={project:15,portfolio:15,ojt:20,written:30,direct_observation:10,viva:10};
-  if((mode==="theory_practical"&&![ "theory","practical"].includes(component))||(mode==="theory_project"&&![ "theory","project"].includes(component))||(mode==="board_internal_external"&&!Object.prototype.hasOwnProperty.call(boardMax,component)))throw new Error("चुने गए गणना प्रकार के अनुसार सही component चुनें।");
-  if(mode==="board_internal_external"&&maxMarks!==boardMax[component])throw new Error("इस component का पूर्णांक "+boardMax[component]+" ही होना चाहिए।");
-  if(!exam||!subject||!Number.isFinite(maxMarks)||maxMarks<=0)throw new Error("परीक्षा, विषय और सही पूर्णांक भरें।");
-  const entries=selected.map(box=>{const input=$("marksClassRoster").querySelector('.marks-student-obtained[data-uid="'+box.dataset.uid+'"]'),obtained=Number(input.value);if(input.value.trim()===""||!Number.isFinite(obtained)||obtained<0||obtained>maxMarks)throw new Error("सभी चुने हुए विद्यार्थियों के प्राप्त अंक भरें। प्राप्त अंक पूर्णांक से अधिक नहीं हो सकते।");return {uid:box.dataset.uid,obtained};});
-  const jobs=entries.map(async entry=>{const ref=doc(db,"students",entry.uid),snap=await getDoc(ref),data=snap.exists()?snap.data():{},marks=Array.isArray(data.marks)?data.marks:[];marks.push({exam,subject,assessmentMode:mode,component,obtained:entry.obtained,maxMarks,updatedAt:new Date().toISOString()});await setDoc(ref,{marks,marksUpdatedAt:serverTimestamp()},{merge:true});});
-  await Promise.all(jobs);
-  showAdminResult("कक्षा "+cls+" के "+entries.length+" विद्यार्थियों के अंक सफलतापूर्वक सेव हो गए।");
-  $("marksClassRoster").querySelectorAll(".marks-student-check:checked").forEach(box=>{box.checked=false;const input=$("marksClassRoster").querySelector('.marks-student-obtained[data-uid="'+box.dataset.uid+'"]');input.value="";input.disabled=true;input.required=false;});
-  updateMarksClassCount();
- } catch(err){showAdminResult(err.message||"अंक सेव नहीं हुए।",true);}
+   if(!values.length)throw new Error(st.name+" के अंक वाले बॉक्स नहीं मिले।");
+   return {uid:st.uid,values};
+  });
+  await Promise.all(entries.map(async entry=>{
+   const ref=doc(db,"students",entry.uid),snap=await getDoc(ref),data=snap.exists()?snap.data():{},marks=Array.isArray(data.marks)?data.marks:[];
+   entry.values.forEach(value=>marks.push({exam,subject,assessmentMode:exam==="BOARD PRACTICAL EXAM"?"theory_practical":mode,component:value.component,obtained:value.obtained,maxMarks:value.maxMarks,updatedAt:new Date().toISOString()}));
+   await setDoc(ref,{marks,marksUpdatedAt:serverTimestamp()},{merge:true});
+  }));
+  showAdminResult("कक्षा "+cls+" के "+entries.length+" विद्यार्थियों के सभी अंक सफलतापूर्वक सेव हो गए।");
+  renderMarksClassRoster();
+ }catch(err){showAdminResult(err.message||"अंक सेव नहीं हुए।",true);}
 });
 $("logout").addEventListener("click",async()=>{if(auth)await signOut(auth);$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("studentForm").reset();$("adminForm").reset();setMode("student");});
 </script>
