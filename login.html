@@ -98,8 +98,8 @@ $("studentTab").addEventListener("click",()=>setMode("student"));
 $("adminTab").addEventListener("click",()=>setMode("admin"));
 function ready(){if(!configured){showStatus("studentStatus","Login अभी चालू नहीं है। Firebase project config जोड़ना बाकी है।","error");return false;}return true;}
 function rollEmail(roll){return roll.trim().toLowerCase().replace(/[^a-z0-9]/g,"")+"@students.vocrig.in";}
-function phoneEmail(phone){return phone.replace(/\\D/g,"")+"@students.vocrig.in";}
-function validMobile(phone){return /^[6-9]\\d{9}$/.test(phone);}
+function phoneEmail(phone){return phone.replace(/\D/g,"")+"@students.vocrig.in";}
+function validMobile(phone){return /^[6-9]\d{9}$/.test(phone);}
 $("showRegistration").addEventListener("click",()=>{$("studentForm").classList.add("hidden");$("registrationForm").classList.remove("hidden");});
 $("backToLogin").addEventListener("click",()=>{$("registrationForm").classList.add("hidden");$("studentForm").classList.remove("hidden");});
 async function openDashboard(user, expectedRole){
