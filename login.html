@@ -55,7 +55,22 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:22px}
 </section>
 <section class="panel hidden" id="dashboard">
 <div class="dashboard"><button class="logout" id="logout" type="button">Logout</button><h2 id="welcome">Welcome</h2><p id="roleText"></p><div class="profile" id="profile"></div>
-<section class="student-records hidden" id="studentRecords"><div class="record-card"><h3>📅 मेरी उपस्थिति</h3><div id="attendanceDisplay" class="record-muted">रिकॉर्ड लोड हो रहा है...</div></div><div class="record-card"><h3>📝 मेरे अंक</h3><div id="marksDisplay" class="record-muted">रिकॉर्ड लोड हो रहा है...</div></div></section><section class="admin-tools hidden" id="adminTools"><h3>विद्यार्थी प्रबंधन</h3><h4>नए पंजीकरण — मंजूरी के लिए</h4><div class="admin-list" id="pendingStudentList">Pending पंजीकरण लोड हो रहे हैं...</div><h4 style="margin-top:22px">Admin द्वारा विद्यार्थी जोड़ें</h4><p class="hint">विद्यार्थी का विवरण भरें। PIN एक बार स्क्रीन पर दिखेगा—इसे सुरक्षित तरीके से विद्यार्थी को दें।</p><form id="addStudentForm"><div class="admin-grid"><div><label for="newStudentName">विद्यार्थी का नाम</label><input id="newStudentName" required maxlength="80" placeholder="पूरा नाम"></div><div><label for="newStudentFather">पिता का नाम</label><input id="newStudentFather" required maxlength="80" placeholder="पिता का पूरा नाम"></div><div><label for="newStudentRoll">रोल नंबर</label><input id="newStudentRoll" required maxlength="20" placeholder="जैसे 101"></div><div><label for="newStudentClass">कक्षा</label><select id="newStudentClass" required><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="newStudentTrade">ट्रेड</label><select id="newStudentTrade" required><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div><button class="admin-action" type="submit">विद्यार्थी जोड़ें और PIN बनाएँ</button></form><div class="admin-result" id="studentCreateResult" role="status"></div><button class="admin-action" id="refreshStudents" type="button">विद्यार्थी सूची Refresh करें</button><div class="admin-list" id="studentList"></div></section><div class="notice" id="adminNotice">Admin dashboard का अगला चरण: विद्यार्थी रिकॉर्ड जोड़ना, PIN जारी/रीसेट करना, अंक और गतिविधियाँ अपडेट करना। यह भाग Firebase Admin permissions सेट होने के बाद सक्रिय होगा।</div></div>
+<section class="student-records hidden" id="studentRecords"><div class="record-card"><h3>📅 मेरी उपस्थिति</h3><div id="attendanceDisplay" class="record-muted">रिकॉर्ड लोड हो रहा है...</div></div><div class="record-card"><h3>📝 मेरे अंक</h3><div id="marksDisplay" class="record-muted">रिकॉर्ड लोड हो रहा है...</div></div></section><section class="admin-tools hidden" id="adminTools"><h3>विद्यार्थी प्रबंधन</h3><h4>नए पंजीकरण — मंजूरी के लिए</h4><div class="admin-list" id="pendingStudentList">Pending पंजीकरण लोड हो रहे हैं...</div><h4 style="margin-top:22px">Admin द्वारा विद्यार्थी जोड़ें</h4><p class="hint">विद्यार्थी का विवरण भरें। PIN एक बार स्क्रीन पर दिखेगा—इसे सुरक्षित तरीके से विद्यार्थी को दें।</p><form id="addStudentForm"><div class="admin-grid"><div><label for="newStudentName">विद्यार्थी का नाम</label><input id="newStudentName" required maxlength="80" placeholder="पूरा नाम"></div><div><label for="newStudentFather">पिता का नाम</label><input id="newStudentFather" required maxlength="80" placeholder="पिता का पूरा नाम"></div><div><label for="newStudentRoll">रोल नंबर</label><input id="newStudentRoll" required maxlength="20" placeholder="जैसे 101"></div><div><label for="newStudentClass">कक्षा</label><select id="newStudentClass" required><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="newStudentTrade">ट्रेड</label><select id="newStudentTrade" required><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div><button class="admin-action" type="submit">विद्यार्थी जोड़ें और PIN बनाएँ</button></form><div class="admin-result" id="studentCreateResult" role="status"></div><button class="admin-action" id="refreshStudents" type="button">विद्यार्थी सूची Refresh करें</button>
+<h4 style="margin-top:24px">📅 विद्यार्थी की उपस्थिति अपडेट करें</h4>
+<form id="attendanceForm"><div class="admin-grid">
+<div><label for="attendanceStudent">विद्यार्थी चुनें</label><select id="attendanceStudent" required><option value="">विद्यार्थी चुनें</option></select></div>
+<div><label for="attendancePresent">उपस्थित दिन</label><input id="attendancePresent" type="number" min="0" step="1" required placeholder="जैसे 85"></div>
+<div><label for="attendanceTotal">कुल कार्यदिवस</label><input id="attendanceTotal" type="number" min="1" step="1" required placeholder="जैसे 100"></div>
+</div><button class="admin-action" type="submit">उपस्थिति सेव करें</button></form>
+<h4 style="margin-top:24px">📝 विद्यार्थी के अंक अपडेट करें</h4>
+<form id="marksForm"><div class="admin-grid">
+<div><label for="marksStudent">विद्यार्थी चुनें</label><select id="marksStudent" required><option value="">विद्यार्थी चुनें</option></select></div>
+<div><label for="marksExam">परीक्षा</label><input id="marksExam" required maxlength="60" placeholder="जैसे अर्धवार्षिक परीक्षा"></div>
+<div><label for="marksSubject">विषय</label><input id="marksSubject" required maxlength="60" placeholder="जैसे Healthcare"></div>
+<div><label for="marksObtained">प्राप्त अंक</label><input id="marksObtained" type="number" min="0" step="0.5" required placeholder="जैसे 75"></div>
+<div><label for="marksMaximum">पूर्णांक</label><input id="marksMaximum" type="number" min="1" step="0.5" required placeholder="जैसे 100"></div>
+</div><button class="admin-action" type="submit">अंक सेव करें</button></form>
+<div class="admin-list" id="studentList"></div></section><div class="notice" id="adminNotice">Admin dashboard का अगला चरण: विद्यार्थी रिकॉर्ड जोड़ना, PIN जारी/रीसेट करना, अंक और गतिविधियाँ अपडेट करना। यह भाग Firebase Admin permissions सेट होने के बाद सक्रिय होगा।</div></div>
 </section>
 <div class="notice"><b>सुरक्षा:</b> विद्यार्थी केवल अपना रिकॉर्ड देख पाएँगे। Admin सुविधाएँ केवल सर्वर द्वारा अधिकृत Admin खाते को मिलेंगी। PIN को सार्वजनिक रूप से साझा न करें।</div>
 </main>
@@ -124,7 +139,7 @@ async function openDashboard(user, expectedRole){
   $("adminTools").classList.toggle("hidden",expectedRole!=="admin");
   $("studentRecords").classList.toggle("hidden",expectedRole!=="student");
   if(expectedRole==="student") await loadStudentRecords(user.uid);
-  if(expectedRole==="admin") { await loadPendingStudents(); await loadStudentList(); }
+  if(expectedRole==="admin") { await loadPendingStudents(); await loadStudentList(); await loadRecordStudentOptions(); }
 }
 $("studentForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!ready())return;
@@ -201,6 +216,16 @@ async function rejectStudent(uid){
   showAdminResult("पंजीकरण Reject कर दिया गया। विद्यार्थी Login नहीं कर पाएगा।");
  } catch(e){showAdminResult(e.message||"Reject नहीं हो सका।",true);}
 }
+async function loadRecordStudentOptions(){
+ try {
+  await verifyAdminSession();
+  const snap=await getDocs(collection(db,"students"));
+  const students=[];snap.forEach(d=>{const s=d.data();students.push({uid:d.id,name:s.name||"नाम नहीं",cls:s.class||"",roll:s.rollNumber||""});});
+  students.sort((a,b)=>String(a.cls).localeCompare(String(b.cls),undefined,{numeric:true})||String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));
+  const options='<option value="">विद्यार्थी चुनें</option>'+students.map(s=>'<option value="'+escapeHtml(s.uid)+'">'+escapeHtml(s.name)+' — कक्षा '+escapeHtml(s.cls)+' / रोल '+escapeHtml(s.roll)+'</option>').join("");
+  $("attendanceStudent").innerHTML=options;$("marksStudent").innerHTML=options;
+ } catch(e) { showAdminResult("विद्यार्थी सूची नहीं मिली: "+(e.message||"त्रुटि"),true); }
+}
 async function loadStudentList(){try{await verifyAdminSession();const snap=await getDocs(collection(db,"students"));const rows=[];snap.forEach(d=>{const s=d.data();rows.push({name:s.name||"",father:s.fatherName||"",roll:s.rollNumber||"",cls:s.class||"",trade:s.trade||""});});rows.sort((a,b)=>String(a.cls).localeCompare(String(b.cls),undefined,{numeric:true})||String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));$("studentList").innerHTML=rows.length?'<table><thead><tr><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>कक्षा</th><th>रोल नंबर</th><th>ट्रेड</th></tr></thead><tbody>'+rows.map(s=>'<tr><td>'+escapeHtml(s.name)+'</td><td>'+escapeHtml(s.father)+'</td><td>'+escapeHtml(s.cls)+'</td><td>'+escapeHtml(s.roll)+'</td><td>'+escapeHtml(s.trade)+'</td></tr>').join("")+'</tbody></table>':"<p>अभी कोई विद्यार्थी रिकॉर्ड नहीं है।</p>";}catch(e){$("studentList").textContent="सूची लोड नहीं हुई: "+(e.message||"त्रुटि");}}
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 $("registrationForm").addEventListener("submit",async e=>{
@@ -220,6 +245,32 @@ $("registrationForm").addEventListener("submit",async e=>{
 });
 $("addStudentForm").addEventListener("submit",async e=>{e.preventDefault();let createdUser=null;try{await verifyAdminSession();const name=$("newStudentName").value.trim(),fatherName=$("newStudentFather").value.trim(),roll=$("newStudentRoll").value.trim(),cls=$("newStudentClass").value,trade=$("newStudentTrade").value;const email=rollEmail(roll);if(!name||!fatherName||!roll||!cls)throw new Error("विद्यार्थी का नाम, पिता का नाम, रोल नंबर और कक्षा भरें।");if(!email.split("@")[0])throw new Error("मान्य रोल नंबर दर्ज करें।");const pin=makeStudentPin();const credential=await createUserWithEmailAndPassword(studentAuth,email,pin);createdUser=credential.user;const uid=createdUser.uid;const profile={uid,role:"student",name,fatherName,class:cls,rollNumber:roll,trade,createdAt:serverTimestamp()};await setDoc(doc(db,"users",uid),profile);await setDoc(doc(db,"students",uid),{...profile,ownerUid:uid});await signOut(studentAuth);createdUser=null;showAdminResult("विद्यार्थी सफलतापूर्वक जुड़ गया। Login Roll Number: "+roll+" | अस्थायी PIN: "+pin+" — PIN अभी लिखकर विद्यार्थी को दें; बाद में यह दोबारा नहीं दिखेगा।");$("addStudentForm").reset();await loadStudentList();}catch(err){if(createdUser){try{await deleteUser(createdUser);}catch(cleanupError){console.error("Student account cleanup failed:",cleanupError);}}showAdminResult(err.code==="auth/email-already-in-use"?"इस रोल नंबर से Login पहले से बना हुआ है।":(err.message||"विद्यार्थी नहीं जुड़ सका।"),true);}});
 $("refreshStudents").addEventListener("click",async()=>{await loadPendingStudents();await loadStudentList();});
+$("attendanceForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ try {
+  await verifyAdminSession();
+  const uid=$("attendanceStudent").value,present=Number($("attendancePresent").value),total=Number($("attendanceTotal").value);
+  if(!uid)throw new Error("कृपया विद्यार्थी चुनें।");
+  if(!Number.isInteger(present)||!Number.isInteger(total)||total<1||present<0||present>total)throw new Error("उपस्थित दिन 0 से कुल कार्यदिवस तक सही भरें।");
+  await setDoc(doc(db,"students",uid),{attendancePresent:present,attendanceTotal:total,attendanceUpdatedAt:serverTimestamp()},{merge:true});
+  showAdminResult("उपस्थिति सफलतापूर्वक सेव हो गई।");
+  $("attendanceForm").reset();
+ } catch(err){showAdminResult(err.message||"उपस्थिति सेव नहीं हुई।",true);}
+});
+$("marksForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ try {
+  await verifyAdminSession();
+  const uid=$("marksStudent").value,exam=$("marksExam").value.trim(),subject=$("marksSubject").value.trim(),obtained=Number($("marksObtained").value),maxMarks=Number($("marksMaximum").value);
+  if(!uid)throw new Error("कृपया विद्यार्थी चुनें।");
+  if(!exam||!subject||!Number.isFinite(obtained)||!Number.isFinite(maxMarks)||maxMarks<=0||obtained<0||obtained>maxMarks)throw new Error("परीक्षा, विषय और सही अंक भरें। प्राप्त अंक पूर्णांक से अधिक नहीं हो सकते।");
+  const ref=doc(db,"students",uid),snap=await getDoc(ref),data=snap.exists()?snap.data():{},marks=Array.isArray(data.marks)?data.marks:[];
+  marks.push({exam,subject,obtained,maxMarks,updatedAt:new Date().toISOString()});
+  await setDoc(ref,{marks,marksUpdatedAt:serverTimestamp()},{merge:true});
+  showAdminResult("अंक सफलतापूर्वक सेव हो गए।");
+  $("marksForm").reset();
+ } catch(err){showAdminResult(err.message||"अंक सेव नहीं हुए।",true);}
+});
 $("logout").addEventListener("click",async()=>{if(auth)await signOut(auth);$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("studentForm").reset();$("adminForm").reset();setMode("student");});
 </script>
 </body></html>
