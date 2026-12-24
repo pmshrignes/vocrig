@@ -27,10 +27,23 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:22px}
 <section class="panel" id="loginPanel">
 <div class="tabs"><button class="tab active" id="studentTab" type="button">🎓 Student Login</button><button class="tab" id="adminTab" type="button">🔐 Admin Login</button></div>
 <form class="form" id="studentForm">
-<h2>विद्यार्थी लॉगिन</h2><p class="hint">अपना रोल नंबर और शिक्षक द्वारा दिया गया PIN दर्ज करें।</p>
-<label for="roll">Roll Number</label><input id="roll" autocomplete="username" inputmode="numeric" placeholder="अपना रोल नंबर लिखें" required>
-<label for="pin">Student PIN</label><input id="pin" type="password" autocomplete="current-password" placeholder="अपना PIN दर्ज करें" required>
+<h2>विद्यार्थी लॉगिन</h2><p class="hint">अपना पंजीकृत मोबाइल नंबर और PIN दर्ज करें।</p>
+<label for="roll">मोबाइल नंबर</label><input id="roll" autocomplete="username" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" required>
+<label for="pin">Student PIN</label><input id="pin" type="password" autocomplete="current-password" inputmode="numeric" maxlength="12" placeholder="अपना PIN दर्ज करें" required>
 <button class="submit" type="submit">Login करें</button><div class="status" id="studentStatus" role="status"></div>
+<p class="hint" style="margin-top:18px">नया विद्यार्थी हैं? <button type="button" id="showRegistration" class="logout">नया पंजीकरण करें</button></p>
+</form>
+<form class="form hidden" id="registrationForm">
+<h2>विद्यार्थी पंजीकरण</h2><p class="hint">अपनी सही जानकारी भरें। आपका खाता Admin की मंजूरी के बाद सक्रिय होगा।</p>
+<label for="regName">विद्यार्थी का नाम</label><input id="regName" maxlength="80" required placeholder="पूरा नाम">
+<label for="regFather">पिता का नाम</label><input id="regFather" maxlength="80" required placeholder="पिता का पूरा नाम">
+<label for="regMobile">मोबाइल नंबर</label><input id="regMobile" inputmode="numeric" maxlength="10" required placeholder="10 अंकों का मोबाइल नंबर">
+<label for="regRoll">रोल नंबर</label><input id="regRoll" maxlength="20" required placeholder="विद्यालय द्वारा दिया गया रोल नंबर">
+<div class="admin-grid"><div><label for="regClass">कक्षा</label><select id="regClass" required><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="regTrade">ट्रेड</label><select id="regTrade" required><option value="">ट्रेड चुनें</option><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div>
+<label for="regPin">अपना PIN बनाएँ (कम से कम 6 अंक)</label><input id="regPin" type="password" inputmode="numeric" minlength="6" maxlength="12" required placeholder="6–12 अंकों का PIN">
+<label for="regPinConfirm">PIN दोबारा दर्ज करें</label><input id="regPinConfirm" type="password" inputmode="numeric" minlength="6" maxlength="12" required placeholder="PIN की पुष्टि करें">
+<button class="submit" type="submit">पंजीकरण भेजें</button><div class="status" id="registrationStatus" role="status"></div>
+<p class="hint" style="margin-top:18px"><button type="button" id="backToLogin" class="logout">Login पर वापस जाएँ</button></p>
 </form>
 <form class="form hidden" id="adminForm">
 <h2>Admin / Teacher Login</h2><p class="hint">केवल अधिकृत शिक्षक और एडमिन के लिए।</p>
@@ -40,7 +53,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:22px}
 </form>
 </section>
 <section class="panel hidden" id="dashboard">
-<div class="dashboard"><button class="logout" id="logout" type="button">Logout</button><h2 id="welcome">Welcome</h2><p id="roleText"></p><div class="profile" id="profile"></div><section class="admin-tools hidden" id="adminTools"><h3>विद्यार्थी जोड़ें और PIN जारी करें</h3><p class="hint">विद्यार्थी का विवरण भरें। PIN एक बार स्क्रीन पर दिखेगा—इसे सुरक्षित तरीके से विद्यार्थी को दें।</p><form id="addStudentForm"><div class="admin-grid"><div><label for="newStudentName">विद्यार्थी का नाम</label><input id="newStudentName" required maxlength="80" placeholder="पूरा नाम"></div><div><label for="newStudentFather">पिता का नाम</label><input id="newStudentFather" required maxlength="80" placeholder="पिता का पूरा नाम"></div><div><label for="newStudentRoll">रोल नंबर</label><input id="newStudentRoll" required maxlength="20" placeholder="जैसे 101"></div><div><label for="newStudentClass">कक्षा</label><select id="newStudentClass" required><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="newStudentTrade">ट्रेड</label><select id="newStudentTrade" required><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div><button class="admin-action" type="submit">विद्यार्थी जोड़ें और PIN बनाएँ</button></form><div class="admin-result" id="studentCreateResult" role="status"></div><button class="admin-action" id="refreshStudents" type="button">विद्यार्थी सूची Refresh करें</button><div class="admin-list" id="studentList"></div></section><div class="notice" id="adminNotice">Admin dashboard का अगला चरण: विद्यार्थी रिकॉर्ड जोड़ना, PIN जारी/रीसेट करना, अंक और गतिविधियाँ अपडेट करना। यह भाग Firebase Admin permissions सेट होने के बाद सक्रिय होगा।</div></div>
+<div class="dashboard"><button class="logout" id="logout" type="button">Logout</button><h2 id="welcome">Welcome</h2><p id="roleText"></p><div class="profile" id="profile"></div><section class="admin-tools hidden" id="adminTools"><h3>विद्यार्थी प्रबंधन</h3><h4>नए पंजीकरण — मंजूरी के लिए</h4><div class="admin-list" id="pendingStudentList">Pending पंजीकरण लोड हो रहे हैं...</div><h4 style="margin-top:22px">Admin द्वारा विद्यार्थी जोड़ें</h4><p class="hint">विद्यार्थी का विवरण भरें। PIN एक बार स्क्रीन पर दिखेगा—इसे सुरक्षित तरीके से विद्यार्थी को दें।</p><form id="addStudentForm"><div class="admin-grid"><div><label for="newStudentName">विद्यार्थी का नाम</label><input id="newStudentName" required maxlength="80" placeholder="पूरा नाम"></div><div><label for="newStudentFather">पिता का नाम</label><input id="newStudentFather" required maxlength="80" placeholder="पिता का पूरा नाम"></div><div><label for="newStudentRoll">रोल नंबर</label><input id="newStudentRoll" required maxlength="20" placeholder="जैसे 101"></div><div><label for="newStudentClass">कक्षा</label><select id="newStudentClass" required><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="newStudentTrade">ट्रेड</label><select id="newStudentTrade" required><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div><button class="admin-action" type="submit">विद्यार्थी जोड़ें और PIN बनाएँ</button></form><div class="admin-result" id="studentCreateResult" role="status"></div><button class="admin-action" id="refreshStudents" type="button">विद्यार्थी सूची Refresh करें</button><div class="admin-list" id="studentList"></div></section><div class="notice" id="adminNotice">Admin dashboard का अगला चरण: विद्यार्थी रिकॉर्ड जोड़ना, PIN जारी/रीसेट करना, अंक और गतिविधियाँ अपडेट करना। यह भाग Firebase Admin permissions सेट होने के बाद सक्रिय होगा।</div></div>
 </section>
 <div class="notice"><b>सुरक्षा:</b> विद्यार्थी केवल अपना रिकॉर्ड देख पाएँगे। Admin सुविधाएँ केवल सर्वर द्वारा अधिकृत Admin खाते को मिलेंगी। PIN को सार्वजनिक रूप से साझा न करें।</div>
 </main>
@@ -48,7 +61,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:22px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, getIdTokenResult } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 // Firebase Console → Project settings → Your apps से अपनी वास्तविक config यहाँ डालें।
 const firebaseConfig = {
@@ -69,6 +82,7 @@ if (configured) {
   db = getFirestore(app);
   const studentProvisioningApp = initializeApp(firebaseConfig, "studentProvisioning");
   studentAuth = getAuth(studentProvisioningApp);
+  var studentDb = getFirestore(studentProvisioningApp);
 }
 
 const $ = id => document.getElementById(id);
@@ -84,6 +98,10 @@ $("studentTab").addEventListener("click",()=>setMode("student"));
 $("adminTab").addEventListener("click",()=>setMode("admin"));
 function ready(){if(!configured){showStatus("studentStatus","Login अभी चालू नहीं है। Firebase project config जोड़ना बाकी है।","error");return false;}return true;}
 function rollEmail(roll){return roll.trim().toLowerCase().replace(/[^a-z0-9]/g,"")+"@students.vocrig.in";}
+function phoneEmail(phone){return phone.replace(/\\D/g,"")+"@students.vocrig.in";}
+function validMobile(phone){return /^[6-9]\\d{9}$/.test(phone);}
+$("showRegistration").addEventListener("click",()=>{$("studentForm").classList.add("hidden");$("registrationForm").classList.remove("hidden");});
+$("backToLogin").addEventListener("click",()=>{$("registrationForm").classList.add("hidden");$("studentForm").classList.remove("hidden");});
 async function openDashboard(user, expectedRole){
   const snap=await getDoc(doc(db,"users",user.uid));
   if(!snap.exists()) throw new Error("इस खाते का VOCRIG user record नहीं मिला। विद्यालय Admin से संपर्क करें।");
@@ -101,16 +119,22 @@ async function openDashboard(user, expectedRole){
   $("profile").textContent=details.join(" · ")||"आपका प्रोफाइल रिकॉर्ड उपलब्ध है।";
   $("adminNotice").classList.toggle("hidden",expectedRole!=="admin");
   $("adminTools").classList.toggle("hidden",expectedRole!=="admin");
-  if(expectedRole==="admin") await loadStudentList();
+  if(expectedRole==="admin") { await loadPendingStudents(); await loadStudentList(); }
 }
 $("studentForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!ready())return;
   try{
-    const roll=$("roll").value.trim(), pin=$("pin").value;
-    if(!roll||!pin) throw new Error("रोल नंबर और PIN दोनों दर्ज करें।");
-    const cred=await signInWithEmailAndPassword(auth,rollEmail(roll),pin);
+    const mobile=$("roll").value.trim(), pin=$("pin").value;
+    if(!validMobile(mobile)) throw new Error("सही 10 अंकों का मोबाइल नंबर दर्ज करें।");
+    const cred=await signInWithEmailAndPassword(auth,phoneEmail(mobile),pin);
     await openDashboard(cred.user,"student");
-  }catch(err){showStatus("studentStatus",err.code==="auth/invalid-credential"?"रोल नंबर या PIN गलत है।":(err.message||"Login नहीं हो सका।"));}
+  }catch(err){
+    let msg=err.code==="auth/invalid-credential"?"मोबाइल नंबर या PIN गलत है।":(err.message||"Login नहीं हो सका।");
+    if(err.code==="auth/invalid-credential") {
+      try { const user=auth.currentUser; if(user){ const req=await getDoc(doc(db,"registrations",user.uid)); if(req.exists() && req.data().status==="pending") msg="आपका पंजीकरण अभी Admin की मंजूरी के लिए लंबित है।"; } } catch(e){}
+    }
+    showStatus("studentStatus",msg);
+  }
 });
 $("adminForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!configured){showStatus("adminStatus","Firebase project config जोड़ना बाकी है।");return;}
@@ -122,10 +146,60 @@ $("adminForm").addEventListener("submit",async e=>{
 function showAdminResult(message,isError=false){const el=$("studentCreateResult");el.textContent=message;el.className="admin-result"+(isError?" error":"");el.style.display="block";}
 function makeStudentPin(){const a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000+(a[0]%900000));}
 async function verifyAdminSession(){if(!auth.currentUser)throw new Error("कृपया Admin के रूप में दोबारा Login करें।");const token=await getIdTokenResult(auth.currentUser,true);if(token.claims.admin!==true)throw new Error("इस खाते पर Admin अनुमति नहीं मिली।");}
+async function loadPendingStudents(){
+ try {
+  await verifyAdminSession();
+  const snap=await getDocs(collection(db,"registrations"));
+  const pending=[]; snap.forEach(d=>{const x=d.data();if(x.status==="pending")pending.push({id:d.id,...x});});
+  pending.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
+  $("pendingStudentList").innerHTML=pending.length?'<table><thead><tr><th>नाम</th><th>पिता का नाम</th><th>मोबाइल</th><th>कक्षा / रोल</th><th>ट्रेड</th><th>कार्यवाही</th></tr></thead><tbody>'+pending.map(x=>'<tr><td>'+escapeHtml(x.name)+'</td><td>'+escapeHtml(x.fatherName)+'</td><td>'+escapeHtml(x.mobile)+'</td><td>'+escapeHtml(x.class)+' / '+escapeHtml(x.rollNumber)+'</td><td>'+escapeHtml(x.trade)+'</td><td><button class="admin-action" data-approve="'+escapeHtml(x.id)+'" type="button">Approve</button> <button class="logout" data-reject="'+escapeHtml(x.id)+'" type="button">Reject</button></td></tr>').join("")+'</tbody></table>':"<p>कोई Pending पंजीकरण नहीं है।</p>";
+  $("pendingStudentList").querySelectorAll("[data-approve]").forEach(b=>b.addEventListener("click",()=>approveStudent(b.dataset.approve)));
+  $("pendingStudentList").querySelectorAll("[data-reject]").forEach(b=>b.addEventListener("click",()=>rejectStudent(b.dataset.reject)));
+ } catch(e) {$("pendingStudentList").textContent="Pending सूची नहीं खुली: "+(e.message||"त्रुटि");}
+}
+async function approveStudent(uid){
+ try {
+  await verifyAdminSession();
+  const ref=doc(db,"registrations",uid), snap=await getDoc(ref);
+  if(!snap.exists())throw new Error("पंजीकरण रिकॉर्ड नहीं मिला।");
+  const x=snap.data(); if(x.status!=="pending")throw new Error("यह पंजीकरण पहले ही प्रोसेस हो चुका है।");
+  const profile={uid,role:"student",name:x.name,fatherName:x.fatherName,mobile:x.mobile,class:x.class,rollNumber:x.rollNumber,trade:x.trade,approvedAt:serverTimestamp()};
+  await setDoc(doc(db,"users",uid),profile);
+  await setDoc(doc(db,"students",uid),{...profile,ownerUid:uid});
+  await updateDoc(ref,{status:"approved",approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
+  await loadPendingStudents(); await loadStudentList();
+  showAdminResult("विद्यार्थी "+x.name+" का पंजीकरण Approve हो गया।");
+ } catch(e){showAdminResult(e.message||"Approval नहीं हो सका।",true);}
+}
+async function rejectStudent(uid){
+ try {
+  await verifyAdminSession();
+  const ref=doc(db,"registrations",uid), snap=await getDoc(ref);
+  if(!snap.exists())throw new Error("पंजीकरण रिकॉर्ड नहीं मिला।");
+  await updateDoc(ref,{status:"rejected",rejectedAt:serverTimestamp(),rejectedBy:auth.currentUser.uid});
+  await loadPendingStudents();
+  showAdminResult("पंजीकरण Reject कर दिया गया। विद्यार्थी Login नहीं कर पाएगा।");
+ } catch(e){showAdminResult(e.message||"Reject नहीं हो सका।",true);}
+}
 async function loadStudentList(){try{await verifyAdminSession();const snap=await getDocs(collection(db,"students"));const rows=[];snap.forEach(d=>{const s=d.data();rows.push({name:s.name||"",father:s.fatherName||"",roll:s.rollNumber||"",cls:s.class||"",trade:s.trade||""});});rows.sort((a,b)=>String(a.cls).localeCompare(String(b.cls),undefined,{numeric:true})||String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));$("studentList").innerHTML=rows.length?'<table><thead><tr><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>कक्षा</th><th>रोल नंबर</th><th>ट्रेड</th></tr></thead><tbody>'+rows.map(s=>'<tr><td>'+escapeHtml(s.name)+'</td><td>'+escapeHtml(s.father)+'</td><td>'+escapeHtml(s.cls)+'</td><td>'+escapeHtml(s.roll)+'</td><td>'+escapeHtml(s.trade)+'</td></tr>').join("")+'</tbody></table>':"<p>अभी कोई विद्यार्थी रिकॉर्ड नहीं है।</p>";}catch(e){$("studentList").textContent="सूची लोड नहीं हुई: "+(e.message||"त्रुटि");}}
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+$("registrationForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ try {
+  if(!configured)throw new Error("Firebase config उपलब्ध नहीं है।");
+  const name=$("regName").value.trim(),fatherName=$("regFather").value.trim(),mobile=$("regMobile").value.trim(),rollNumber=$("regRoll").value.trim(),cls=$("regClass").value,trade=$("regTrade").value,pin=$("regPin").value,pin2=$("regPinConfirm").value;
+  if(!validMobile(mobile))throw new Error("सही 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।");
+  if(pin.length<6 || pin!==pin2)throw new Error("PIN कम से कम 6 अंक का हो और दोनों PIN एक जैसे हों।");
+  const credential=await createUserWithEmailAndPassword(studentAuth,phoneEmail(mobile),pin);
+  const uid=credential.user.uid;
+  await setDoc(doc(studentDb,"registrations",uid),{uid,name,fatherName,mobile,rollNumber,class:cls,trade,status:"pending",createdAt:serverTimestamp()});
+  await signOut(studentAuth);
+  $("registrationForm").reset();
+  showStatus("registrationStatus","पंजीकरण सफलतापूर्वक भेज दिया गया है। Admin की मंजूरी के बाद आप मोबाइल नंबर और PIN से Login कर सकेंगे।","info");
+ } catch(err){showStatus("registrationStatus",err.code==="auth/email-already-in-use"?"यह मोबाइल नंबर पहले से पंजीकृत है।":(err.message||"पंजीकरण नहीं हो सका।"));}
+});
 $("addStudentForm").addEventListener("submit",async e=>{e.preventDefault();let createdUser=null;try{await verifyAdminSession();const name=$("newStudentName").value.trim(),fatherName=$("newStudentFather").value.trim(),roll=$("newStudentRoll").value.trim(),cls=$("newStudentClass").value,trade=$("newStudentTrade").value;const email=rollEmail(roll);if(!name||!fatherName||!roll||!cls)throw new Error("विद्यार्थी का नाम, पिता का नाम, रोल नंबर और कक्षा भरें।");if(!email.split("@")[0])throw new Error("मान्य रोल नंबर दर्ज करें।");const pin=makeStudentPin();const credential=await createUserWithEmailAndPassword(studentAuth,email,pin);createdUser=credential.user;const uid=createdUser.uid;const profile={uid,role:"student",name,fatherName,class:cls,rollNumber:roll,trade,createdAt:serverTimestamp()};await setDoc(doc(db,"users",uid),profile);await setDoc(doc(db,"students",uid),{...profile,ownerUid:uid});await signOut(studentAuth);createdUser=null;showAdminResult("विद्यार्थी सफलतापूर्वक जुड़ गया। Login Roll Number: "+roll+" | अस्थायी PIN: "+pin+" — PIN अभी लिखकर विद्यार्थी को दें; बाद में यह दोबारा नहीं दिखेगा।");$("addStudentForm").reset();await loadStudentList();}catch(err){if(createdUser){try{await deleteUser(createdUser);}catch(cleanupError){console.error("Student account cleanup failed:",cleanupError);}}showAdminResult(err.code==="auth/email-already-in-use"?"इस रोल नंबर से Login पहले से बना हुआ है।":(err.message||"विद्यार्थी नहीं जुड़ सका।"),true);}});
-$("refreshStudents").addEventListener("click",loadStudentList);
+$("refreshStudents").addEventListener("click",async()=>{await loadPendingStudents();await loadStudentList();});
 $("logout").addEventListener("click",async()=>{if(auth)await signOut(auth);$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("studentForm").reset();$("adminForm").reset();setMode("student");});
 </script>
 </body></html>
