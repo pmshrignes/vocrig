@@ -47,7 +47,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:22px}
 <footer>© <span id="year"></span> VOCRIG · Vocational Education</footer>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, signOut, getIdTokenResult } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 // Firebase Console → Project settings → Your apps से अपनी वास्तविक config यहाँ डालें।
@@ -83,6 +83,8 @@ async function openDashboard(user, expectedRole){
   const snap=await getDoc(doc(db,"users",user.uid));
   if(!snap.exists()) throw new Error("इस खाते का VOCRIG user record नहीं मिला। विद्यालय Admin से संपर्क करें।");
   const data=snap.data();
+  const token = await getIdTokenResult(user);
+  if(expectedRole==="admin" && token.claims.admin!==true) throw new Error("इस खाते पर Admin permission सक्रिय नहीं है। Firebase Admin SDK से admin claim सेट करें।");
   if(data.role!==expectedRole) throw new Error("इस Login के लिए आपका account अधिकृत नहीं है।");
   $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");
   $("welcome").textContent="नमस्ते, "+(data.name||"VOCRIG User");
