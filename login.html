@@ -41,9 +41,9 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <label for="regMother">माता का नाम</label><input id="regMother" maxlength="80" required placeholder="माता का पूरा नाम">
 <div class="admin-grid"><div><label for="regDob">जन्मतिथि</label><input id="regDob" type="date" required></div><div><label for="regGender">लिंग</label><select id="regGender" required><option value="">लिंग चुनें</option><option value="पुरुष">पुरुष</option><option value="महिला">महिला</option><option value="अन्य">अन्य</option></select></div></div>
 <label for="regMobile">मोबाइल नंबर</label><input id="regMobile" inputmode="numeric" maxlength="10" required placeholder="10 अंकों का मोबाइल नंबर">
-<label for="regRoll">रोल नंबर</label><input id="regRoll" maxlength="20" required placeholder="विद्यालय द्वारा दिया गया रोल नंबर">
+<label for="regRoll">रोल नंबर (वैकल्पिक)</label><input id="regRoll" maxlength="20" placeholder="यदि उपलब्ध हो तो दर्ज करें">
 <div class="admin-grid"><div><label for="regClass">कक्षा</label><select id="regClass" required><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="regTrade">ट्रेड</label><select id="regTrade" required><option value="">ट्रेड चुनें</option><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div>
-<label for="regSession">प्रवेश सत्र</label><input id="regSession" maxlength="20" required placeholder="जैसे 2026-27">
+<label for="regSession">प्रवेश सत्र (वैकल्पिक)</label><input id="regSession" maxlength="20" placeholder="यदि पता हो तो जैसे 2026-27">
 <label for="regAddress">पूरा पता</label><textarea id="regAddress" rows="2" maxlength="300" required placeholder="ग्राम/वार्ड, पोस्ट, तहसील, जिला"></textarea>
 <label for="regPhoto">विद्यार्थी का फोटो (JPG / PNG / WEBP)</label><input id="regPhoto" type="file" accept="image/jpeg,image/png,image/webp"><small class="hint">फोटो वैकल्पिक है। अधिकतम 5 MB। इसे छोटा करके सेव किया जाएगा।</small><div id="regPhotoPreview" style="margin:8px 0"></div>
 <label for="regPin">अपना PIN बनाएँ (कम से कम 6 अंक)</label><input id="regPin" type="password" inputmode="numeric" minlength="6" maxlength="12" required placeholder="6–12 अंकों का PIN">
