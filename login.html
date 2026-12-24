@@ -58,7 +58,8 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:22px}
 <section class="student-records hidden" id="studentRecords"><div class="record-card"><h3>📅 मेरी उपस्थिति</h3><div id="attendanceDisplay" class="record-muted">रिकॉर्ड लोड हो रहा है...</div></div><div class="record-card"><h3>📝 मेरे अंक</h3><div id="marksDisplay" class="record-muted">रिकॉर्ड लोड हो रहा है...</div></div></section><section class="admin-tools hidden" id="adminTools"><h3>विद्यार्थी प्रबंधन</h3><h4>नए पंजीकरण — मंजूरी के लिए</h4><div class="admin-list" id="pendingStudentList">Pending पंजीकरण लोड हो रहे हैं...</div><h4 style="margin-top:22px">Admin द्वारा विद्यार्थी जोड़ें</h4><p class="hint">विद्यार्थी का विवरण भरें। PIN एक बार स्क्रीन पर दिखेगा—इसे सुरक्षित तरीके से विद्यार्थी को दें।</p><form id="addStudentForm"><div class="admin-grid"><div><label for="newStudentName">विद्यार्थी का नाम</label><input id="newStudentName" required maxlength="80" placeholder="पूरा नाम"></div><div><label for="newStudentFather">पिता का नाम</label><input id="newStudentFather" required maxlength="80" placeholder="पिता का पूरा नाम"></div><div><label for="newStudentRoll">रोल नंबर</label><input id="newStudentRoll" required maxlength="20" placeholder="जैसे 101"></div><div><label for="newStudentClass">कक्षा</label><select id="newStudentClass" required><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="newStudentTrade">ट्रेड</label><select id="newStudentTrade" required><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div><button class="admin-action" type="submit">विद्यार्थी जोड़ें और PIN बनाएँ</button></form><div class="admin-result" id="studentCreateResult" role="status"></div><button class="admin-action" id="refreshStudents" type="button">विद्यार्थी सूची Refresh करें</button>
 <h4 style="margin-top:24px">📅 विद्यार्थी की उपस्थिति अपडेट करें</h4>
 <form id="attendanceForm"><div class="admin-grid">
-<div><label for="attendanceStudent">विद्यार्थी चुनें</label><select id="attendanceStudent" required><option value="">विद्यार्थी चुनें</option></select></div>
+<div><label for="attendanceClass">पहले कक्षा चुनें</label><select id="attendanceClass" required><option value="">कक्षा चुनें</option><option value="9">कक्षा 9वीं</option><option value="10">कक्षा 10वीं</option><option value="11">कक्षा 11वीं</option><option value="12">कक्षा 12वीं</option></select></div>
+<div><label for="attendanceStudent">विद्यार्थी चुनें (A–Z क्रम)</label><select id="attendanceStudent" required disabled><option value="">पहले कक्षा चुनें</option></select></div>
 <div><label for="attendancePresent">उपस्थित दिन</label><input id="attendancePresent" type="number" min="0" step="1" required placeholder="जैसे 85"></div>
 <div><label for="attendanceTotal">कुल कार्यदिवस</label><input id="attendanceTotal" type="number" min="1" step="1" required placeholder="जैसे 100"></div>
 </div><button class="admin-action" type="submit">उपस्थिति सेव करें</button></form>
@@ -216,16 +217,25 @@ async function rejectStudent(uid){
   showAdminResult("पंजीकरण Reject कर दिया गया। विद्यार्थी Login नहीं कर पाएगा।");
  } catch(e){showAdminResult(e.message||"Reject नहीं हो सका।",true);}
 }
+let recordStudentsCache=[];
 async function loadRecordStudentOptions(){
  try {
   await verifyAdminSession();
   const snap=await getDocs(collection(db,"students"));
-  const students=[];snap.forEach(d=>{const s=d.data();students.push({uid:d.id,name:s.name||"नाम नहीं",cls:s.class||"",roll:s.rollNumber||""});});
-  students.sort((a,b)=>String(a.cls).localeCompare(String(b.cls),undefined,{numeric:true})||String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));
-  const options='<option value="">विद्यार्थी चुनें</option>'+students.map(s=>'<option value="'+escapeHtml(s.uid)+'">'+escapeHtml(s.name)+' — कक्षा '+escapeHtml(s.cls)+' / रोल '+escapeHtml(s.roll)+'</option>').join("");
-  $("attendanceStudent").innerHTML=options;$("marksStudent").innerHTML=options;
+  recordStudentsCache=[];snap.forEach(d=>{const s=d.data();recordStudentsCache.push({uid:d.id,name:s.name||"नाम नहीं",cls:String(s.class||""),roll:s.rollNumber||"",trade:s.trade||""});});
+  recordStudentsCache.sort((a,b)=>String(a.name).localeCompare(String(b.name),"en",{sensitivity:"base"}));
+  $("attendanceStudent").innerHTML='<option value="">पहले कक्षा चुनें</option>';
+  $("attendanceStudent").disabled=true;
+  const options='<option value="">विद्यार्थी चुनें</option>'+recordStudentsCache.map(s=>'<option value="'+escapeHtml(s.uid)+'">'+escapeHtml(s.name)+' — कक्षा '+escapeHtml(s.cls)+' / रोल '+escapeHtml(s.roll)+'</option>').join("");
+  $("marksStudent").innerHTML=options;
  } catch(e) { showAdminResult("विद्यार्थी सूची नहीं मिली: "+(e.message||"त्रुटि"),true); }
 }
+$("attendanceClass").addEventListener("change",()=>{
+ const cls=$("attendanceClass").value;
+ const students=recordStudentsCache.filter(s=>s.cls===cls).sort((a,b)=>a.name.localeCompare(b.name,"en",{sensitivity:"base"}));
+ $("attendanceStudent").innerHTML=students.length?'<option value="">विद्यार्थी चुनें</option>'+students.map(s=>'<option value="'+escapeHtml(s.uid)+'">'+escapeHtml(s.name)+' — रोल '+escapeHtml(s.roll)+'</option>').join(""):'<option value="">इस कक्षा में विद्यार्थी उपलब्ध नहीं हैं</option>';
+ $("attendanceStudent").disabled=!students.length;
+});
 async function loadStudentList(){try{await verifyAdminSession();const snap=await getDocs(collection(db,"students"));const rows=[];snap.forEach(d=>{const s=d.data();rows.push({name:s.name||"",father:s.fatherName||"",roll:s.rollNumber||"",cls:s.class||"",trade:s.trade||""});});rows.sort((a,b)=>String(a.cls).localeCompare(String(b.cls),undefined,{numeric:true})||String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));$("studentList").innerHTML=rows.length?'<table><thead><tr><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>कक्षा</th><th>रोल नंबर</th><th>ट्रेड</th></tr></thead><tbody>'+rows.map(s=>'<tr><td>'+escapeHtml(s.name)+'</td><td>'+escapeHtml(s.father)+'</td><td>'+escapeHtml(s.cls)+'</td><td>'+escapeHtml(s.roll)+'</td><td>'+escapeHtml(s.trade)+'</td></tr>').join("")+'</tbody></table>':"<p>अभी कोई विद्यार्थी रिकॉर्ड नहीं है।</p>";}catch(e){$("studentList").textContent="सूची लोड नहीं हुई: "+(e.message||"त्रुटि");}}
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 $("registrationForm").addEventListener("submit",async e=>{
