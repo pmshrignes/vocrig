@@ -66,6 +66,11 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:22px}
 <div class="admin-list" id="attendanceRoster"></div>
 <button class="admin-action" id="saveClassAttendance" type="submit">पूरी कक्षा की उपस्थिति सेव करें</button>
 </form>
+<h4 style="margin-top:24px">🏖️ अवकाश / Holiday दर्ज करें</h4>
+<form id="holidayForm"><div class="admin-grid">
+<div><label for="holidayDate">अवकाश की तारीख</label><input id="holidayDate" type="date" required></div>
+<div><label for="holidayName">अवकाश का नाम</label><input id="holidayName" maxlength="80" required placeholder="जैसे दीपावली अवकाश"></div>
+</div><button class="admin-action" type="submit">सभी विद्यार्थियों के लिए अवकाश सेव करें</button></form>
 <h4 style="margin-top:24px">📝 विद्यार्थी के अंक अपडेट करें</h4>
 <form id="marksForm"><div class="admin-grid">
 <div><label for="marksStudent">विद्यार्थी चुनें</label><select id="marksStudent" required><option value="">विद्यार्थी चुनें</option></select></div>
@@ -174,11 +179,25 @@ async function loadStudentRecords(uid){
   const data=snap.data();
   const records=data.attendanceRecords&&typeof data.attendanceRecords==="object"?data.attendanceRecords:{};
   const dates=Object.keys(records).sort();
-  const present=dates.filter(d=>records[d]==="Present").length,total=dates.length;
-  const absent=total-present;
+  const present=dates.filter(d=>records[d]==="Present").length;
+  const absent=dates.filter(d=>records[d]==="Absent").length;
+  const total=present+absent;
   const pct=total>0?Math.round((present/total)*100):null;
-  const history=dates.slice().reverse().map(d=>'<tr><td>'+escapeHtml(d)+'</td><td class="'+(records[d]==="Present"?"present":"absent")+'">'+escapeHtml(records[d]==="Present"?"Present":"Absent")+'</td></tr>').join("");
-  $("attendanceDisplay").innerHTML=total>0?'<div class="record-value">'+pct+'%</div><p class="record-muted">कुल उपस्थिति प्रतिशत</p><div class="attendance-progress"><span style="width:'+pct+'%"></span></div><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b style="color:#12805c">Present: '+present+'</b></span><span><b style="color:#b42318">Absent: '+absent+'</b></span><span><b>कुल दिन: '+total+'</b></span></div><h4 style="margin:18px 0 6px">तारीख के अनुसार उपस्थिति</h4><div style="overflow-x:auto"><table class="attendance-history"><thead><tr><th>तारीख</th><th>स्थिति</th></tr></thead><tbody>'+history+'</tbody></table></div>':(Number(data.attendanceTotal||0)>0?'<div class="record-value">'+Number(data.attendancePresent||0)+' / '+Number(data.attendanceTotal)+'</div><p class="record-muted">उपस्थित दिन · कुल कार्यदिवस</p>':"अभी उपस्थिति रिकॉर्ड अपडेट नहीं किया गया है।");
+  const historyDates=new Set(dates);
+  if(dates.length){
+   const start=new Date(dates[0]+"T12:00:00"),end=new Date(dates[dates.length-1]+"T12:00:00");
+   for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
+    const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    if(d.getDay()===0)historyDates.add(key);
+   }
+  }
+  const history=Array.from(historyDates).sort().reverse().map(d=>{
+   const value=records[d];
+   let label=value==="Present"?"Present":value==="Absent"?"Absent":(typeof value==="string"&&value.startsWith("Holiday:")?value.slice(8):new Date(d+"T12:00:00").getDay()===0?"Sunday / साप्ताहिक अवकाश":"—");
+   const cls=value==="Present"?"present":value==="Absent"?"absent":"";
+   return '<tr><td>'+escapeHtml(d)+'</td><td class="'+cls+'">'+escapeHtml(label)+'</td></tr>';
+  }).join("");
+  $("attendanceDisplay").innerHTML=total>0?'<div class="record-value">'+pct+'%</div><p class="record-muted">कुल कार्यदिवस के आधार पर उपस्थिति प्रतिशत</p><div class="attendance-progress"><span style="width:'+pct+'%"></span></div><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b style="color:#12805c">Present: '+present+'</b></span><span><b style="color:#b42318">Absent: '+absent+'</b></span><span><b>कार्यदिवस: '+total+'</b></span></div><h4 style="margin:18px 0 6px">तारीख के अनुसार उपस्थिति</h4><div style="overflow-x:auto"><table class="attendance-history"><thead><tr><th>तारीख</th><th>स्थिति</th></tr></thead><tbody>'+history+'</tbody></table></div>':(Number(data.attendanceTotal||0)>0?'<div class="record-value">'+Number(data.attendancePresent||0)+' / '+Number(data.attendanceTotal)+'</div><p class="record-muted">उपस्थित दिन · कुल कार्यदिवस</p>':"अभी उपस्थिति रिकॉर्ड अपडेट नहीं किया गया है।");
   const marks=Array.isArray(data.marks)?data.marks:[];
   $("marksDisplay").innerHTML=marks.length?'<table class="marks-table"><thead><tr><th>परीक्षा</th><th>विषय</th><th>अंक</th></tr></thead><tbody>'+marks.map(m=>'<tr><td>'+escapeHtml(m.exam||"-")+'</td><td>'+escapeHtml(m.subject||"-")+'</td><td>'+escapeHtml(m.obtained??"-")+' / '+escapeHtml(m.maxMarks??"-")+'</td></tr>').join("")+'</tbody></table>':"अभी अंक रिकॉर्ड अपडेट नहीं किया गया है।";
  } catch(e) {
@@ -278,19 +297,42 @@ $("attendanceForm").addEventListener("submit",async e=>{
  try {
   await verifyAdminSession();
   const cls=$("attendanceClass").value,date=$("attendanceDate").value;
+  if(new Date(date+"T12:00:00").getDay()===0)throw new Error("रविवार को उपस्थिति दर्ज नहीं होगी। यह साप्ताहिक अवकाश है।");
   const checks=Array.from($("attendanceRoster").querySelectorAll(".attendance-check"));
   if(!cls||!date||!checks.length)throw new Error("कक्षा चुनें और विद्यार्थियों की सूची लोड करें।");
   const present=checks.filter(b=>b.checked).length,total=checks.length;
   const jobs=checks.map(async box=>{
    const ref=doc(db,"students",box.dataset.uid),snap=await getDoc(ref),data=snap.exists()?snap.data():{};
    const records={...(data.attendanceRecords||{}),[date]:box.checked?"Present":"Absent"};
-   const dates=Object.values(records);
-   const presentDays=dates.filter(v=>v==="Present").length;
-   await setDoc(ref,{attendanceRecords:records,attendancePresent:presentDays,attendanceTotal:dates.length,attendanceUpdatedAt:serverTimestamp()},{merge:true});
+   const values=Object.values(records);
+   const presentDays=values.filter(v=>v==="Present").length;
+   const workingDays=values.filter(v=>v==="Present"||v==="Absent").length;
+   await setDoc(ref,{attendanceRecords:records,attendancePresent:presentDays,attendanceTotal:workingDays,attendanceUpdatedAt:serverTimestamp()},{merge:true});
   });
   await Promise.all(jobs);
   showAdminResult("कक्षा "+cls+" की उपस्थिति "+date+" के लिए सेव हो गई। Present: "+present+" · Absent: "+(total-present));
  } catch(err){showAdminResult(err.message||"उपस्थिति सेव नहीं हुई।",true);}
+});
+$("holidayForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ try{
+  await verifyAdminSession();
+  const date=$("holidayDate").value,name=$("holidayName").value.trim();
+  if(!date||!name)throw new Error("अवकाश की तारीख और नाम दर्ज करें।");
+  if(new Date(date+"T12:00:00").getDay()===0)throw new Error("यह रविवार है। रविवार अपने आप साप्ताहिक अवकाश दिखेगा।");
+  const snap=await getDocs(collection(db,"students"));
+  const jobs=[];snap.forEach(studentDoc=>{
+   const data=studentDoc.data(),records={...(data.attendanceRecords||{})};
+   records[date]="Holiday: "+name;
+   const vals=Object.values(records);
+   const presentDays=vals.filter(v=>v==="Present").length;
+   const workingDays=vals.filter(v=>v==="Present"||v==="Absent").length;
+   jobs.push(setDoc(doc(db,"students",studentDoc.id),{attendanceRecords:records,attendancePresent:presentDays,attendanceTotal:workingDays,attendanceUpdatedAt:serverTimestamp()},{merge:true}));
+  });
+  await Promise.all(jobs);
+  showAdminResult("अवकाश "+date+" ("+name+") सभी "+jobs.length+" विद्यार्थियों के रिकॉर्ड में सेव हो गया। इसे Present/Absent की गणना में नहीं जोड़ा जाएगा।");
+  $("holidayForm").reset();
+ }catch(err){showAdminResult(err.message||"अवकाश सेव नहीं हुआ।",true);}
 });
 $("marksForm").addEventListener("submit",async e=>{
  e.preventDefault();
