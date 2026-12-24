@@ -14,7 +14,7 @@ main{width:min(960px,92%);margin:42px auto}.intro{text-align:center;margin-botto
 label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:13px 14px;border:1px solid #cbd9e2;border-radius:9px;font-size:1rem}input:focus{outline:2px solid #9adbd5;border-color:var(--teal)}
 .submit{width:100%;border:0;background:var(--teal);color:#fff;padding:14px;border-radius:9px;font-size:1rem;font-weight:800;cursor:pointer;margin-top:22px}.submit:hover{background:#0d827a}
 .status{padding:12px;border-radius:9px;margin-top:15px;font-size:.92rem;display:none}.status.error{display:block;background:#fff0ef;color:#a52c25}.status.info{display:block;background:#eaf7f5;color:#12675f}
-.hidden{display:none!important}.dashboard{padding:30px}.dashboard h2{color:var(--navy)}.profile{background:var(--pale);padding:18px;border-radius:12px;margin:16px 0}.logout{border:1px solid #b8cbd5;background:#fff;border-radius:8px;padding:10px 15px;font-weight:700;cursor:pointer}
+.hidden{display:none!important}.dashboard{padding:30px}.dashboard h2{color:var(--navy)}.profile{background:var(--pale);padding:18px;border-radius:12px;margin:16px 0}.logout{border:1px solid #b8cbd5;background:#fff;border-radius:8px;padding:10px 15px;font-weight:700;cursor:pointer}.admin-tools{margin-top:22px;padding:20px;border:1px solid #dce8ee;border-radius:14px;background:#fbfdfe}.admin-tools h3{margin:0 0 12px;color:var(--navy)}.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.admin-grid label{margin:8px 0 5px}.admin-grid input,.admin-grid select{width:100%;padding:11px;border:1px solid #cbd9e2;border-radius:8px;font-size:1rem}.admin-action{border:0;background:var(--blue);color:white;padding:12px 16px;border-radius:8px;font-weight:800;cursor:pointer;margin-top:14px}.admin-list{margin-top:18px;overflow-x:auto}.admin-list table{width:100%;border-collapse:collapse;background:#fff}.admin-list th,.admin-list td{text-align:left;padding:10px;border-bottom:1px solid #e3edf2;font-size:.9rem}.admin-result{margin-top:12px;padding:12px;border-radius:8px;background:#eaf7f5;color:#12675f;display:none}.admin-result.error{background:#fff0ef;color:#a52c25}@media(max-width:560px){.admin-grid{grid-template-columns:1fr}}
 .notice{font-size:.85rem;color:var(--muted);background:#fff9e9;border-left:4px solid var(--gold);padding:12px 14px;margin-top:22px;border-radius:6px}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:22px}
 @media(max-width:560px){main{margin:25px auto}.form,.dashboard{padding:22px}.tab{font-size:.9rem;padding:14px}}
@@ -40,15 +40,15 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:22px}
 </form>
 </section>
 <section class="panel hidden" id="dashboard">
-<div class="dashboard"><button class="logout" id="logout" type="button">Logout</button><h2 id="welcome">Welcome</h2><p id="roleText"></p><div class="profile" id="profile"></div><div class="notice" id="adminNotice">Admin dashboard का अगला चरण: विद्यार्थी रिकॉर्ड जोड़ना, PIN जारी/रीसेट करना, अंक और गतिविधियाँ अपडेट करना। यह भाग Firebase Admin permissions सेट होने के बाद सक्रिय होगा।</div></div>
+<div class="dashboard"><button class="logout" id="logout" type="button">Logout</button><h2 id="welcome">Welcome</h2><p id="roleText"></p><div class="profile" id="profile"></div><section class="admin-tools hidden" id="adminTools"><h3>विद्यार्थी जोड़ें और PIN जारी करें</h3><p class="hint">विद्यार्थी का विवरण भरें। PIN एक बार स्क्रीन पर दिखेगा—इसे सुरक्षित तरीके से विद्यार्थी को दें।</p><form id="addStudentForm"><div class="admin-grid"><div><label for="newStudentName">विद्यार्थी का नाम</label><input id="newStudentName" required maxlength="80" placeholder="पूरा नाम"></div><div><label for="newStudentRoll">रोल नंबर</label><input id="newStudentRoll" required maxlength="20" placeholder="जैसे 101"></div><div><label for="newStudentClass">कक्षा</label><select id="newStudentClass" required><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="newStudentTrade">ट्रेड</label><select id="newStudentTrade" required><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div><button class="admin-action" type="submit">विद्यार्थी जोड़ें और PIN बनाएँ</button></form><div class="admin-result" id="studentCreateResult" role="status"></div><button class="admin-action" id="refreshStudents" type="button">विद्यार्थी सूची Refresh करें</button><div class="admin-list" id="studentList"></div></section><div class="notice" id="adminNotice">Admin dashboard का अगला चरण: विद्यार्थी रिकॉर्ड जोड़ना, PIN जारी/रीसेट करना, अंक और गतिविधियाँ अपडेट करना। यह भाग Firebase Admin permissions सेट होने के बाद सक्रिय होगा।</div></div>
 </section>
 <div class="notice"><b>सुरक्षा:</b> विद्यार्थी केवल अपना रिकॉर्ड देख पाएँगे। Admin सुविधाएँ केवल सर्वर द्वारा अधिकृत Admin खाते को मिलेंगी। PIN को सार्वजनिक रूप से साझा न करें।</div>
 </main>
 <footer>© <span id="year"></span> VOCRIG · Vocational Education</footer>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, getIdTokenResult } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, getIdTokenResult } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 // Firebase Console → Project settings → Your apps से अपनी वास्तविक config यहाँ डालें।
 const firebaseConfig = {
@@ -62,11 +62,13 @@ const firebaseConfig = {
 };
 
 const configured = !Object.values(firebaseConfig).some(v => String(v).startsWith("PASTE_"));
-let auth, db;
+let auth, db, studentAuth;
 if (configured) {
   const app = initializeApp(firebaseConfig);
   auth = getAuth(app);
   db = getFirestore(app);
+  const studentProvisioningApp = initializeApp(firebaseConfig, "studentProvisioning");
+  studentAuth = getAuth(studentProvisioningApp);
 }
 
 const $ = id => document.getElementById(id);
@@ -98,6 +100,8 @@ async function openDashboard(user, expectedRole){
   if(data.trade) details.push("ट्रेड: "+data.trade);
   $("profile").textContent=details.join(" · ")||"आपका प्रोफाइल रिकॉर्ड उपलब्ध है।";
   $("adminNotice").classList.toggle("hidden",expectedRole!=="admin");
+  $("adminTools").classList.toggle("hidden",expectedRole!=="admin");
+  if(expectedRole==="admin") await loadStudentList();
 }
 $("studentForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!ready())return;
@@ -115,6 +119,13 @@ $("adminForm").addEventListener("submit",async e=>{
     await openDashboard(cred.user,"admin");
   }catch(err){showStatus("adminStatus",err.code==="auth/invalid-credential"?"ईमेल या पासवर्ड गलत है।":(err.message||"Login नहीं हो सका।"));}
 });
+function showAdminResult(message,isError=false){const el=$("studentCreateResult");el.textContent=message;el.className="admin-result"+(isError?" error":"");el.style.display="block";}
+function makeStudentPin(){const a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000+(a[0]%900000));}
+async function verifyAdminSession(){if(!auth.currentUser)throw new Error("कृपया Admin के रूप में दोबारा Login करें।");const token=await getIdTokenResult(auth.currentUser,true);if(token.claims.admin!==true)throw new Error("इस खाते पर Admin अनुमति नहीं मिली।");}
+async function loadStudentList(){try{await verifyAdminSession();const snap=await getDocs(collection(db,"students"));const rows=[];snap.forEach(d=>{const s=d.data();rows.push({name:s.name||"",roll:s.rollNumber||"",cls:s.class||"",trade:s.trade||""});});rows.sort((a,b)=>String(a.cls).localeCompare(String(b.cls),undefined,{numeric:true})||String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true}));$("studentList").innerHTML=rows.length?'<table><thead><tr><th>नाम</th><th>कक्षा</th><th>रोल नंबर</th><th>ट्रेड</th></tr></thead><tbody>'+rows.map(s=>'<tr><td>'+escapeHtml(s.name)+'</td><td>'+escapeHtml(s.cls)+'</td><td>'+escapeHtml(s.roll)+'</td><td>'+escapeHtml(s.trade)+'</td></tr>').join("")+'</tbody></table>':"<p>अभी कोई विद्यार्थी रिकॉर्ड नहीं है।</p>";}catch(e){$("studentList").textContent="सूची लोड नहीं हुई: "+(e.message||"त्रुटि");}}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+$("addStudentForm").addEventListener("submit",async e=>{e.preventDefault();let createdUser=null;try{await verifyAdminSession();const name=$("newStudentName").value.trim(),roll=$("newStudentRoll").value.trim(),cls=$("newStudentClass").value,trade=$("newStudentTrade").value;const email=rollEmail(roll);if(!name||!roll||!cls)throw new Error("सभी जानकारी भरें।");if(!email.split("@")[0])throw new Error("मान्य रोल नंबर दर्ज करें।");const pin=makeStudentPin();const credential=await createUserWithEmailAndPassword(studentAuth,email,pin);createdUser=credential.user;const uid=createdUser.uid;const profile={uid,role:"student",name,class:cls,rollNumber:roll,trade,createdAt:serverTimestamp()};await setDoc(doc(db,"users",uid),profile);await setDoc(doc(db,"students",uid),{...profile,ownerUid:uid});await signOut(studentAuth);createdUser=null;showAdminResult("विद्यार्थी सफलतापूर्वक जुड़ गया। Login Roll Number: "+roll+" | अस्थायी PIN: "+pin+" — PIN अभी लिखकर विद्यार्थी को दें; बाद में यह दोबारा नहीं दिखेगा।");$("addStudentForm").reset();await loadStudentList();}catch(err){if(createdUser){try{await deleteUser(createdUser);}catch(cleanupError){console.error("Student account cleanup failed:",cleanupError);}}showAdminResult(err.code==="auth/email-already-in-use"?"इस रोल नंबर से Login पहले से बना हुआ है।":(err.message||"विद्यार्थी नहीं जुड़ सका।"),true);}});
+$("refreshStudents").addEventListener("click",loadStudentList);
 $("logout").addEventListener("click",async()=>{if(auth)await signOut(auth);$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("studentForm").reset();$("adminForm").reset();setMode("student");});
 </script>
 </body></html>
