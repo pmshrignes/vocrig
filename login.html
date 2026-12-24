@@ -87,7 +87,7 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <div><label for="marksMode">अंक गणना का प्रकार</label><select id="marksMode" required><option value="theory_practical">Theory + Practical (70:30)</option><option value="theory_project">Theory + Project (सीधे जोड़ें)</option><option value="board_internal_external">BOARD EXAM (Internal 50 + External 50)</option></select></div>
 
 <div><label for="marksSubject">विषय</label><select id="marksSubject" required><option value="">विषय चुनें</option><option value="Healthcare">Healthcare</option><option value="IT/ITeS">IT/ITeS</option></select></div>
-<div><label for="marksMaximum">पूर्णांक</label><input id="marksMaximum" type="number" min="1" step="0.5" required placeholder="जैसे 100"></div></div>
+<div><label for="marksMaximum">Theory का पूर्णांक</label><input id="marksMaximum" type="number" min="1" step="0.5" required value="100" placeholder="जैसे 100"></div><div id="projectMaximumWrap" class="hidden"><label for="marksProjectMaximum">Project का पूर्णांक</label><input id="marksProjectMaximum" type="number" min="1" step="0.5" value="100" placeholder="जैसे 50"></div></div>
 <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0"><label style="display:flex;align-items:center;gap:8px;margin:0"><input id="marksSelectAll" type="checkbox" style="width:20px;height:20px"> पूरी कक्षा चुनें / हटाएँ</label><span class="record-muted" id="marksClassCount">पहले कक्षा चुनें।</span></div>
 <div class="admin-list" id="marksClassRoster"></div>
 <button class="admin-action" type="submit">चुने हुए विद्यार्थियों के अंक सेव करें</button></form>
@@ -504,11 +504,18 @@ $("holidayForm").addEventListener("submit",async e=>{
 const boardComponentOptions=[["project","Project (Internal · 15)"],["portfolio","Portfolio (Internal · 15)"],["ojt","OJT (Internal · 20)"],["written","Written Exam (External · 30)"],["direct_observation","Direct Observation (External · 10)"],["viva","Viva (External · 10)"]];
 const boardComponentMax={project:15,portfolio:15,ojt:20,written:30,direct_observation:10,viva:10};
 function updateMarksComponentOptions(){
- const mode=$("marksMode").value;
- $("marksMaximum").readOnly=mode==="board_internal_external"||$("marksExam").value==="BOARD PRACTICAL EXAM";
+ const mode=$("marksMode").value,boardPractical=$("marksExam").value==="BOARD PRACTICAL EXAM";
+ const projectMode=mode==="theory_project"&&!boardPractical;
+ $("projectMaximumWrap").classList.toggle("hidden",!projectMode);
+ $("marksProjectMaximum").required=projectMode;
+ $("marksMaximum").readOnly=mode==="board_internal_external"||boardPractical;
+ $("marksProjectMaximum").readOnly=!projectMode;
  if(mode==="board_internal_external")$("marksMaximum").value=50;
 }
 $("marksMode").addEventListener("change",()=>{updateMarksComponentOptions();renderMarksClassRoster();});
+$("marksExam").addEventListener("change",()=>{updateMarksComponentOptions();renderMarksClassRoster();});
+$("marksMaximum").addEventListener("input",renderMarksClassRoster);
+$("marksProjectMaximum").addEventListener("input",renderMarksClassRoster);
 updateMarksComponentOptions();
 function switchRecordSection(section){
  const attendance=section==="attendance";
@@ -530,7 +537,7 @@ function renderMarksClassRoster(){
  let components;
  if(boardPractical) components=[["theory","Theory",100],["practical","Practical",100]];
  else if(mode==="theory_practical") components=[["theory","Theory",Number($("marksMaximum").value)||100],["practical","Practical",Number($("marksMaximum").value)||100]];
- else if(mode==="theory_project") components=[["theory","Theory",Number($("marksMaximum").value)||100],["project","Project",Number($("marksMaximum").value)||100]];
+ else if(mode==="theory_project") components=[["theory","Theory",Number($("marksMaximum").value)||100],["project","Project",Number($("marksProjectMaximum").value)||100]];
  else components=boardComponentOptions.map(([key,label])=>[key,label,boardComponentMax[key]]);
  const weighted=boardPractical||mode==="theory_practical";
  const head=components.map(c=>'<th>'+c[1]+' प्राप्त अंक / '+c[2]+'</th>').join("")+(weighted?'<th>Theory 30%</th><th>Practical 70%</th><th>कुल / 100</th>':"");
@@ -556,7 +563,6 @@ function updateMarksClassCount(){
  $("marksSelectAll").indeterminate=selected>0&&selected<boxes.length;
 }
 $("marksClass").addEventListener("change",renderMarksClassRoster);
-$("marksExam").addEventListener("change",renderMarksClassRoster);
 $("marksSelectAll").addEventListener("change",()=>{
  $("marksClassRoster").querySelectorAll(".marks-student-check").forEach(box=>{box.checked=$("marksSelectAll").checked;const input=$("marksClassRoster").querySelector('.marks-student-obtained[data-uid="'+box.dataset.uid+'"]');input.disabled=!box.checked;input.required=box.checked;});
  updateMarksClassCount();
