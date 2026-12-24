@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a43"><title>VOCRIG Login | Student & Admin</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--teal:#13a89e;--gold:#ffbf47;--ink:#183247;--muted:#617586;--pale:#f2f8fb}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:linear-gradient(135deg,#edf5fa,#e8f6f3);color:var(--ink);min-height:100vh}
+header{background:var(--navy);color:#fff;padding:17px 4%;display:flex;justify-content:space-between;align-items:center}header a{color:white;text-decoration:none;font-weight:800}.brand{font-size:1.45rem;letter-spacing:1px}.brand span{color:#7de0d6}
+main{width:min(960px,92%);margin:42px auto}.intro{text-align:center;margin-bottom:25px}.intro h1{color:var(--navy);margin:0 0 8px;font-size:clamp(1.7rem,4vw,2.5rem)}.intro p{color:var(--muted);margin:0}
+.panel{background:#fff;border:1px solid #dce8ee;border-radius:20px;box-shadow:0 16px 45px #102a4312;overflow:hidden}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#f3f8fb}.tab{border:0;padding:17px;font-size:1rem;font-weight:800;color:var(--navy);cursor:pointer;background:transparent}.tab.active{background:#fff;color:var(--teal);box-shadow:inset 0 -3px var(--teal)}
+.form{padding:30px;max-width:520px;margin:auto}.form h2{margin:0 0 5px;color:var(--navy)}.hint{color:var(--muted);font-size:.92rem;margin:0 0 22px}
+label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:13px 14px;border:1px solid #cbd9e2;border-radius:9px;font-size:1rem}input:focus{outline:2px solid #9adbd5;border-color:var(--teal)}
+.submit{width:100%;border:0;background:var(--teal);color:#fff;padding:14px;border-radius:9px;font-size:1rem;font-weight:800;cursor:pointer;margin-top:22px}.submit:hover{background:#0d827a}
+.status{padding:12px;border-radius:9px;margin-top:15px;font-size:.92rem;display:none}.status.error{display:block;background:#fff0ef;color:#a52c25}.status.info{display:block;background:#eaf7f5;color:#12675f}
+.hidden{display:none!important}.dashboard{padding:30px}.dashboard h2{color:var(--navy)}.profile{background:var(--pale);padding:18px;border-radius:12px;margin:16px 0}.logout{border:1px solid #b8cbd5;background:#fff;border-radius:8px;padding:10px 15px;font-weight:700;cursor:pointer}
+.notice{font-size:.85rem;color:var(--muted);background:#fff9e9;border-left:4px solid var(--gold);padding:12px 14px;margin-top:22px;border-radius:6px}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:22px}
+@media(max-width:560px){main{margin:25px auto}.form,.dashboard{padding:22px}.tab{font-size:.9rem;padding:14px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">VOC<span>RIG</span></a><a href="index.html">← मुख्य वेबसाइट</a></header>
+<main>
+<div class="intro"><h1>VOCRIG Login Portal</h1><p>PM SHRI Government Natwar English School, Raigarh</p></div>
+<section class="panel" id="loginPanel">
+<div class="tabs"><button class="tab active" id="studentTab" type="button">🎓 Student Login</button><button class="tab" id="adminTab" type="button">🔐 Admin Login</button></div>
+<form class="form" id="studentForm">
+<h2>विद्यार्थी लॉगिन</h2><p class="hint">अपना रोल नंबर और शिक्षक द्वारा दिया गया PIN दर्ज करें।</p>
+<label for="roll">Roll Number</label><input id="roll" autocomplete="username" inputmode="numeric" placeholder="अपना रोल नंबर लिखें" required>
+<label for="pin">Student PIN</label><input id="pin" type="password" autocomplete="current-password" placeholder="अपना PIN दर्ज करें" required>
+<button class="submit" type="submit">Login करें</button><div class="status" id="studentStatus" role="status"></div>
+</form>
+<form class="form hidden" id="adminForm">
+<h2>Admin / Teacher Login</h2><p class="hint">केवल अधिकृत शिक्षक और एडमिन के लिए।</p>
+<label for="email">Admin Email</label><input id="email" type="email" autocomplete="username" placeholder="अधिकृत ईमेल" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="पासवर्ड" required>
+<button class="submit" type="submit">Admin Login</button><div class="status" id="adminStatus" role="status"></div>
+</form>
+</section>
+<section class="panel hidden" id="dashboard">
+<div class="dashboard"><button class="logout" id="logout" type="button">Logout</button><h2 id="welcome">Welcome</h2><p id="roleText"></p><div class="profile" id="profile"></div><div class="notice" id="adminNotice">Admin dashboard का अगला चरण: विद्यार्थी रिकॉर्ड जोड़ना, PIN जारी/रीसेट करना, अंक और गतिविधियाँ अपडेट करना। यह भाग Firebase Admin permissions सेट होने के बाद सक्रिय होगा।</div></div>
+</section>
+<div class="notice"><b>सुरक्षा:</b> विद्यार्थी केवल अपना रिकॉर्ड देख पाएँगे। Admin सुविधाएँ केवल सर्वर द्वारा अधिकृत Admin खाते को मिलेंगी। PIN को सार्वजनिक रूप से साझा न करें।</div>
+</main>
+<footer>© <span id="year"></span> VOCRIG · Vocational Education</footer>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+// Firebase Console → Project settings → Your apps से अपनी वास्तविक config यहाँ डालें।
+const firebaseConfig = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  appId: "PASTE_APP_ID"
+};
+
+const configured = !Object.values(firebaseConfig).some(v => String(v).startsWith("PASTE_"));
+let auth, db;
+if (configured) {
+  const app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getFirestore(app);
+}
+
+const $ = id => document.getElementById(id);
+$("year").textContent = new Date().getFullYear();
+function showStatus(id, message, type="error"){const el=$(id);el.textContent=message;el.className="status "+type;}
+function setMode(mode){
+  $("studentTab").classList.toggle("active",mode==="student");
+  $("adminTab").classList.toggle("active",mode==="admin");
+  $("studentForm").classList.toggle("hidden",mode!=="student");
+  $("adminForm").classList.toggle("hidden",mode!=="admin");
+}
+$("studentTab").addEventListener("click",()=>setMode("student"));
+$("adminTab").addEventListener("click",()=>setMode("admin"));
+function ready(){if(!configured){showStatus("studentStatus","Login अभी चालू नहीं है। Firebase project config जोड़ना बाकी है।","error");return false;}return true;}
+function rollEmail(roll){return roll.trim().toLowerCase().replace(/[^a-z0-9]/g,"")+"@students.vocrig.in";}
+async function openDashboard(user, expectedRole){
+  const snap=await getDoc(doc(db,"users",user.uid));
+  if(!snap.exists()) throw new Error("इस खाते का VOCRIG user record नहीं मिला। विद्यालय Admin से संपर्क करें।");
+  const data=snap.data();
+  if(data.role!==expectedRole) throw new Error("इस Login के लिए आपका account अधिकृत नहीं है।");
+  $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");
+  $("welcome").textContent="नमस्ते, "+(data.name||"VOCRIG User");
+  $("roleText").textContent=expectedRole==="admin"?"Admin / Teacher Mode":"Student Mode";
+  const details=[];
+  if(data.class) details.push("कक्षा: "+data.class);
+  if(data.rollNumber) details.push("रोल नंबर: "+data.rollNumber);
+  if(data.trade) details.push("ट्रेड: "+data.trade);
+  $("profile").textContent=details.join(" · ")||"आपका प्रोफाइल रिकॉर्ड उपलब्ध है।";
+  $("adminNotice").classList.toggle("hidden",expectedRole!=="admin");
+}
+$("studentForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!ready())return;
+  try{
+    const roll=$("roll").value.trim(), pin=$("pin").value;
+    if(!roll||!pin) throw new Error("रोल नंबर और PIN दोनों दर्ज करें।");
+    const cred=await signInWithEmailAndPassword(auth,rollEmail(roll),pin);
+    await openDashboard(cred.user,"student");
+  }catch(err){showStatus("studentStatus",err.code==="auth/invalid-credential"?"रोल नंबर या PIN गलत है।":(err.message||"Login नहीं हो सका।"));}
+});
+$("adminForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!configured){showStatus("adminStatus","Firebase project config जोड़ना बाकी है।");return;}
+  try{
+    const cred=await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+    await openDashboard(cred.user,"admin");
+  }catch(err){showStatus("adminStatus",err.code==="auth/invalid-credential"?"ईमेल या पासवर्ड गलत है।":(err.message||"Login नहीं हो सका।"));}
+});
+$("logout").addEventListener("click",async()=>{if(auth)await signOut(auth);$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("studentForm").reset();$("adminForm").reset();setMode("student");});
+</script>
+</body></html>
