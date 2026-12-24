@@ -80,6 +80,41 @@ service cloud.firestore {
 
       allow create, update, delete: if isAdmin();
 
+      match /vocationalAssessments/{assessmentId} {
+        allow read: if isAdmin() ||
+                    (isSignedIn() && studentId == request.auth.uid &&
+                     resource.data.studentUid == request.auth.uid) ||
+                    (isSignedIn() && isTeacher() &&
+                     resource.data.teacherUid == request.auth.uid &&
+                     teacherHasAssignment(resource.data.assignment)) ||
+                    teacherCanReadStudent(studentId);
+
+        allow create: if isAdmin() ||
+                      (isSignedIn() && isTeacher() &&
+                       request.resource.data.teacherUid == request.auth.uid &&
+                       request.resource.data.studentUid == studentId &&
+                       request.resource.data.class == get(/databases/$(database)/documents/students/$(studentId)).data.class &&
+                       request.resource.data.assignment is map &&
+                       request.resource.data.assignment.class == request.resource.data.class &&
+                       request.resource.data.assignment.subject == request.resource.data.subject &&
+                       request.resource.data.trade == request.resource.data.subject &&
+                       teacherHasAssignment(request.resource.data.assignment));
+
+        allow update: if isAdmin() ||
+                      (isSignedIn() && isTeacher() &&
+                       resource.data.teacherUid == request.auth.uid &&
+                       request.resource.data.teacherUid == request.auth.uid &&
+                       request.resource.data.studentUid == studentId &&
+                       request.resource.data.class == resource.data.class &&
+                       request.resource.data.assignment == resource.data.assignment &&
+                       teacherHasAssignment(resource.data.assignment));
+
+        allow delete: if isAdmin() ||
+                      (isSignedIn() && isTeacher() &&
+                       resource.data.teacherUid == request.auth.uid &&
+                       teacherHasAssignment(resource.data.assignment));
+      }
+
       match /subjectMarks/{markId} {
         allow read: if isAdmin() ||
                     (isSignedIn() && studentId == request.auth.uid &&
