@@ -23,6 +23,13 @@ service cloud.firestore {
              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.subjects.hasAny([assignment]);
     }
 
+    function teacherCanReadStudent(studentId) {
+      return isTeacher() &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.classes.hasAny([
+               get(/databases/$(database)/documents/students/$(studentId)).data.class
+             ]);
+    }
+
     match /users/{userId} {
       allow read: if isSignedIn() &&
                   (request.auth.uid == userId || isAdmin());
@@ -79,8 +86,7 @@ service cloud.firestore {
                      resource.data.studentUid == request.auth.uid) ||
                     (isSignedIn() && resource.data.teacherUid == request.auth.uid &&
                      teacherHasAssignment(resource.data.assignment)) ||
-                    (isTeacher() &&
-                     get(/databases/$(database)/documents/users/$(request.auth.uid)).data.classes.hasAny([resource.data.class]));
+                    teacherCanReadStudent(studentId);
 
         allow create: if isAdmin() ||
                       (isSignedIn() && isTeacher() &&
