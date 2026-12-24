@@ -20,7 +20,7 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 @media print{body *{visibility:hidden!important}#marksheetOutput,#marksheetOutput *{visibility:visible!important}#marksheetOutput{position:absolute;left:0;top:0;width:100%;margin:0!important;padding:20px!important;border:0!important;overflow:visible!important}#marksheetOutput table{width:100%;border-collapse:collapse}#marksheetOutput th,#marksheetOutput td{border:1px solid #333!important;padding:8px!important;color:#000!important}#marksheetOutput h2,#marksheetOutput h3,#marksheetOutput p{color:#000!important}}\nfooter{text-align:center;color:var(--muted);font-size:.85rem;padding:22px}
 @media(max-width:560px){main{margin:25px auto}.form,.dashboard{padding:22px}.tab{font-size:.9rem;padding:14px}}
 .admin-subaccordion{border:1px solid #e0e8ed;border-radius:10px;margin:12px 0;background:#fff;overflow:hidden}.admin-subaccordion>summary{cursor:pointer;list-style:none;padding:13px 15px;font-weight:650;color:#28495b;background:#f8fafb;display:flex;align-items:center;justify-content:space-between;gap:10px}.admin-subaccordion>summary::-webkit-details-marker{display:none}.admin-subaccordion>summary:after{content:"＋";font-size:18px;color:#648092}.admin-subaccordion[open]>summary:after{content:"−"}.admin-subaccordion .accordion-content{padding:12px}.admin-subaccordion .admin-tools{margin-top:8px!important}.admin-accordion{border:1px solid #d7e2e9;border-radius:12px;margin:14px 0;background:#fff;overflow:hidden}.admin-accordion>summary{cursor:pointer;list-style:none;padding:16px 18px;font-weight:700;color:#17384b;background:#f2f7fa;display:flex;align-items:center;justify-content:space-between;gap:12px}.admin-accordion>summary::-webkit-details-marker{display:none}.admin-accordion>summary:after{content:"＋";font-size:20px;color:#527184}.admin-accordion[open]>summary:after{content:"−"}.accordion-content{padding:14px;overflow-x:auto}.accordion-content>.admin-tools{margin-top:12px}
-.id-card-print{margin:20px auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px;min-height:30px}.student-id-card{width:340px;min-height:214px;border:2px solid #17384b;border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 5px 18px #102a4320;color:#183247;font-family:Arial,"Noto Sans Devanagari",sans-serif}.id-card-head{background:#102a43;color:#fff;text-align:center;padding:10px 8px}.id-card-head strong{display:block;font-size:14px;letter-spacing:.2px}.id-card-head small{display:block;font-size:10px;margin-top:3px}.id-card-body{display:flex;gap:12px;padding:12px;align-items:flex-start}.id-card-photo{width:82px;height:100px;object-fit:cover;border:1px solid #b9cbd5;border-radius:5px;background:#f2f8fb;flex-shrink:0}.id-card-info{font-size:11px;line-height:1.65;min-width:0;overflow-wrap:anywhere}.id-card-info b{color:#102a43}.id-card-foot{background:#eaf3f7;text-align:center;padding:5px;font-size:9px;color:#38566a}
+.id-card-print{margin:20px auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px;min-height:30px}.student-id-card{width:340px;min-height:214px;border:2px solid #17384b;border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 5px 18px #102a4320;color:#183247;font-family:Arial,"Noto Sans Devanagari",sans-serif}.id-card-head{background:#102a43;color:#fff;text-align:center;padding:10px 8px}.id-card-head strong{display:block;font-size:14px;letter-spacing:.2px}.id-card-head small{display:block;font-size:10px;margin-top:3px}.id-card-body{display:flex;gap:12px;padding:12px;align-items:flex-start}.id-card-photo{width:82px;height:100px;object-fit:cover;border:1px solid #b9cbd5;border-radius:5px;background:#f2f8fb;flex-shrink:0}.id-card-info{font-size:11px;line-height:1.65;min-width:0;overflow-wrap:anywhere;flex:1}.id-card-info b{color:#102a43}.id-card-qr-wrap{width:68px;flex-shrink:0;text-align:center;align-self:center}.id-card-qr{width:64px;height:64px;margin:0 auto;background:#fff}.id-card-qr img,.id-card-qr canvas{width:64px!important;height:64px!important}.id-card-qr-wrap small{display:block;font-size:8px;font-weight:700;color:#38566a;margin-top:3px}.id-card-foot{background:#eaf3f7;text-align:center;padding:5px;font-size:9px;color:#38566a}
 @media print{body.idcard-printing *{visibility:hidden!important}body.idcard-printing #studentIdCardPrint,body.idcard-printing #studentIdCardPrint *{visibility:visible!important}body.idcard-printing #studentIdCardPrint{position:absolute;left:0;top:0;width:100%;margin:0!important;padding:10px!important;display:grid!important;grid-template-columns:repeat(2, minmax(0, 340px));justify-content:center!important;align-content:start;gap:12px!important}body.idcard-printing .student-id-card{width:100%!important;box-shadow:none!important;break-inside:avoid;page-break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}body.idcard-printing #studentIdCardPrint>p{display:none!important}}
 </style>
 </head>
@@ -140,6 +140,7 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <div class="notice"><b>सुरक्षा:</b> विद्यार्थी केवल अपना रिकॉर्ड देख पाएँगे। Admin सुविधाएँ केवल सर्वर द्वारा अधिकृत Admin खाते को मिलेंगी। PIN को सार्वजनिक रूप से साझा न करें।</div>
 </main>
 <footer>© <span id="year"></span> VOCRIG · Vocational Education</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, getIdTokenResult } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
@@ -1217,13 +1218,23 @@ function renderStudentIdCard(s){
  const photoMarkup=photo?'<img class="id-card-photo" src="'+escapeHtml(photo)+'" alt="विद्यार्थी का फोटो">':'<div class="id-card-photo" style="display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;color:#617586">फोटो उपलब्ध नहीं</div>';
  const rows=[["कक्षा",s.class?s.class+"वीं":"—"],["रोल नंबर",s.rollNumber||"—"],["पिता",s.fatherName||"—"],["ट्रेड",s.trade||"—"],["मोबाइल",s.mobile||"—"]];
  if(s.stream)rows.push(["संकाय",s.stream]);
- return '<article class="student-id-card"><div class="id-card-head"><strong>PM SHRI GOVERNMENT NATWAR ENGLISH SCHOOL</strong><small>RAIGARH, CHHATTISGARH · STUDENT IDENTITY CARD</small></div><div class="id-card-body">'+photoMarkup+'<div class="id-card-info"><div style="font-size:14px;font-weight:800;margin-bottom:5px">'+escapeHtml(s.name||"")+'</div>'+rows.map(r=>'<div><b>'+r[0]+':</b> '+escapeHtml(r[1])+'</div>').join("")+'</div></div><div class="id-card-foot">सत्र: '+escapeHtml(s.admissionSession||"वर्तमान शैक्षणिक सत्र")+' · VOCRIG</div></article>';
+ return '<article class="student-id-card"><div class="id-card-head"><strong>PM SHRI GOVERNMENT NATWAR ENGLISH SCHOOL</strong><small>RAIGARH, CHHATTISGARH · STUDENT IDENTITY CARD</small></div><div class="id-card-body">'+photoMarkup+'<div class="id-card-info"><div style="font-size:14px;font-weight:800;margin-bottom:5px">'+escapeHtml(s.name||"")+'</div>'+rows.map(r=>'<div><b>'+r[0]+':</b> '+escapeHtml(r[1])+'</div>').join("")+'</div><div class="id-card-qr-wrap"><div class="id-card-qr" data-student-id="'+escapeHtml(s.uid||"")+'"></div><small>SCAN ID</small></div></div><div class="id-card-foot">सत्र: '+escapeHtml(s.admissionSession||"वर्तमान शैक्षणिक सत्र")+' · VOCRIG</div></article>';
+}
+function populateIdCardQRCodes(root){
+ const nodes=root.querySelectorAll(".id-card-qr");
+ if(!nodes.length)return;
+ if(typeof QRCode==="undefined"){ $("idCardStatus").textContent="QR Code लाइब्रेरी लोड नहीं हुई। इंटरनेट कनेक्शन जाँचें।";$("idCardStatus").className="admin-result error";$("idCardStatus").style.display="block";return; }
+ nodes.forEach(node=>{
+  node.innerHTML="";
+  const studentId=node.getAttribute("data-student-id")||"";
+  new QRCode(node,{text:"VOCRIG|STUDENT|"+studentId,width:64,height:64,colorDark:"#102a43",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+ });
 }
 $("idCardStudent").addEventListener("change",()=>{
  const s=idCardStudents.find(x=>x.uid===$("idCardStudent").value);
  const out=$("studentIdCardPrint");$("printStudentIdCard").disabled=!s;
  if(!s){out.innerHTML="<p style='color:#617586;text-align:center'>विद्यार्थी चुनने पर ID Card यहाँ दिखाई देगा।</p>";return;}
- out.innerHTML=renderStudentIdCard(s);
+ out.innerHTML=renderStudentIdCard(s);populateIdCardQRCodes(out);
 });
 $("printClassIdCards").addEventListener("click",async()=>{
  try{
@@ -1231,7 +1242,7 @@ $("printClassIdCards").addEventListener("click",async()=>{
   if(!idCardStudents.length)throw new Error("पहले कक्षा चुनकर विद्यार्थियों की सूची लोड करें।");
   $("idCardStudent").value="";
   $("printStudentIdCard").disabled=true;
-  $("studentIdCardPrint").innerHTML=idCardStudents.map(renderStudentIdCard).join("");
+  $("studentIdCardPrint").innerHTML=idCardStudents.map(renderStudentIdCard).join("");populateIdCardQRCodes($("studentIdCardPrint"));
   $("idCardStatus").textContent=idCardStudents.length+" विद्यार्थियों के ID Card Print के लिए तैयार हैं।";
   $("idCardStatus").className="admin-result";$("idCardStatus").style.display="block";
   document.body.classList.add("idcard-printing");window.print();
