@@ -281,7 +281,7 @@ async function loadRecordStudentOptions(){
  try {
   await verifyAdminSession();
   const snap=await getDocs(collection(db,"students"));
-  recordStudentsCache=[];snap.forEach(d=>{const s=d.data();recordStudentsCache.push({uid:d.id,name:s.name||"नाम नहीं",cls:String(s.class||""),roll:s.rollNumber||"",trade:s.trade||"",attendanceRecords:s.attendanceRecords&&typeof s.attendanceRecords==="object"?s.attendanceRecords:{}});});
+  recordStudentsCache=[];snap.forEach(d=>{const s=d.data();recordStudentsCache.push({uid:d.id,name:s.name||"नाम नहीं",father:s.fatherName||"",cls:String(s.class||""),roll:s.rollNumber||"",trade:s.trade||"",attendanceRecords:s.attendanceRecords&&typeof s.attendanceRecords==="object"?s.attendanceRecords:{}});});
   recordStudentsCache.sort((a,b)=>String(a.name).localeCompare(String(b.name),"en",{sensitivity:"base"}));
   const options='<option value="">विद्यार्थी चुनें</option>'+recordStudentsCache.map(s=>'<option value="'+escapeHtml(s.uid)+'">'+escapeHtml(s.name)+' — कक्षा '+escapeHtml(s.cls)+' / रोल '+escapeHtml(s.roll)+'</option>').join("");
   $("marksStudent").innerHTML=options;
