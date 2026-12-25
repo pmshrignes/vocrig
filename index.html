@@ -216,6 +216,14 @@ footer{background:#071a2b}
 .highlight-item span{font-size:.82rem;color:var(--muted);font-weight:700}
 @media(max-width:600px){.highlight-grid{grid-template-columns:repeat(2,1fr);margin-top:-18px}.highlight-item{padding:17px 10px}.highlight-item:nth-child(2){border-right:0}.highlight-item:nth-child(-n+2){border-bottom:1px solid #e8eff3}.highlight-item strong{font-size:1.18rem}.highlight-item span{font-size:.76rem}}
 
+
+.login-admin{background:#102a43!important}
+.login-teacher{background:#1769aa!important}
+.login-student{background:#0fa99e!important}
+.login-admin:hover,.login-teacher:hover,.login-student:hover{filter:brightness(.92)}
+@media(max-width:850px){.nav-right{gap:10px}nav{gap:9px}.login-nav{padding:8px 10px;font-size:.78rem}}
+@media(max-width:600px){nav{justify-content:flex-start;flex-wrap:wrap}.login-nav{font-size:.76rem;padding:8px 10px}}
+
 </style>
 </head>
 
@@ -241,7 +249,9 @@ footer{background:#071a2b}
 <a href="#team" data-i18n="navTeam">Our Team</a>
 <a href="#learning" data-i18n="navLearning">Learning</a>
 <a href="#contact" data-i18n="navContact">Contact</a>
-<a href="login.html" class="login-nav">Student / Admin Login</a>
+<a href="login.html?mode=admin" class="login-nav login-admin">Admin Login</a>
+<a href="login.html?mode=teacher" class="login-nav login-teacher">Teacher Login</a>
+<a href="login.html?mode=student" class="login-nav login-student">Student Login</a>
 </nav>
 
 <div class="lang-switch" aria-label="Select language">
