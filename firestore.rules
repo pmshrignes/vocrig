@@ -182,6 +182,12 @@ service cloud.firestore {
              request.auth.token.admin == true;
     }
 
+    match /notices/{noticeId} {
+      allow read: if isAdmin() ||
+                  (isSignedIn() && resource.data.active == true);
+      allow create, update, delete: if isAdmin();
+    }
+
     match /privateStudentData/{studentId} {
       allow read, create, update, delete: if isPrimaryAdmin();
     }
