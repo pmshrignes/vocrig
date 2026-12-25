@@ -197,6 +197,8 @@ function setMode(mode){
 $("studentTab").addEventListener("click",()=>setMode("student"));
 $("teacherTab").addEventListener("click",()=>setMode("teacher"));
 $("adminTab").addEventListener("click",()=>setMode("admin"));
+const requestedMode=new URLSearchParams(window.location.search).get("mode");
+if(["student","teacher","admin"].includes(requestedMode))setMode(requestedMode);
 $("showTeacherRegistration").addEventListener("click",()=>{$("teacherForm").classList.add("hidden");$("teacherRegistrationForm").classList.remove("hidden");});
 $("backTeacherLogin").addEventListener("click",()=>{$("teacherRegistrationForm").classList.add("hidden");$("teacherForm").classList.remove("hidden");});
 function ready(){if(!configured){showStatus("studentStatus","Login अभी चालू नहीं है। Firebase project config जोड़ना बाकी है।","error");return false;}return true;}
