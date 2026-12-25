@@ -229,7 +229,7 @@ async function openDashboard(user, expectedRole){
   $("adminTools").classList.toggle("hidden",expectedRole!=="admin");
   $("studentRecords").classList.toggle("hidden",expectedRole!=="student");
   if(expectedRole==="student") { setupInternshipLogbook(); await loadStudentRecords(user.uid); }
-  if(expectedRole==="admin") { setupAdminVocSkillReport(); setupAdminOjtReport(); setupAdminStudentProgressReport(); setupVocationalMeritList(); setupVocationalPerformanceDashboard(); await loadPendingTeacherApplications(); await loadPendingStudents(); await loadStudentList(); await loadRecordStudentOptions(); }
+  if(expectedRole==="admin") { setupAdminVocSkillReport(); setupAdminOjtReport(); setupAdminStudentProgressReport(); setupVocationalMeritList(); await loadPendingTeacherApplications(); await loadPendingStudents(); await loadStudentList(); await loadRecordStudentOptions(); setupVocationalPerformanceDashboard(); }
 }
 $("studentForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!ready())return;
