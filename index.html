@@ -278,6 +278,20 @@ nav{gap:15px}
   .login-nav{padding:7px 9px;font-size:.74rem}
 }
 
+/* Use the school's uploaded building photo in the main hero banner */
+.hero{
+  background-image:url('school-building.webp.webp');
+  background-repeat:no-repeat;
+  background-size:cover;
+  background-position:center 62%;
+}
+@media(max-width:850px){
+  .hero{background-position:center 65%}
+}
+@media(max-width:600px){
+  .hero{background-position:center 68%;min-height:500px}
+}
+
 /* Refined hero headline sizing */
 .hero h1{
   max-width:720px;
