@@ -463,6 +463,35 @@ async function loadOjtReportForStudents(students,output,status,printButton){
  const total=rows.reduce((n,r)=>n+r.hours,0);output.innerHTML='<p><b>कुल Entries:</b> '+rows.length+' &nbsp; <b>कुल OJT घंटे:</b> '+total+'</p><div style="overflow-x:auto"><table><thead><tr><th>विद्यार्थी</th><th>कक्षा / रोल</th><th>ट्रेड</th><th>दिनांक</th><th>संस्था</th><th>विभाग</th><th>घंटे</th><th>Supervisor</th><th>कार्य / सीख</th><th>टिप्पणी</th></tr></thead><tbody>'+rows.map(a=>'<tr><td>'+escapeHtml(a.name)+'</td><td>'+escapeHtml(a.cls)+" / "+escapeHtml(a.roll)+'</td><td>'+escapeHtml(a.trade)+'</td><td>'+escapeHtml(a.date)+'</td><td>'+escapeHtml(a.organization)+'</td><td>'+escapeHtml(a.department)+'</td><td>'+a.hours+'</td><td>'+escapeHtml(a.supervisor)+'</td><td>'+escapeHtml(a.tasks)+'</td><td>'+escapeHtml(a.remark)+'</td></tr>').join("")+'</tbody></table></div>';printButton.disabled=false;return rows.length;
 }
 function setupTeacherOjtReport(profile){const cls=$("teacherOjtClass");const classes=[...new Set((profile.classes||[]).map(String).concat((profile.subjects||[]).map(a=>String(a.class))))].sort();cls.innerHTML='<option value="">कक्षा चुनें</option>'+classes.map(c=>'<option value="'+escapeHtml(c)+'">कक्षा '+escapeHtml(c)+'वीं</option>').join("");$("teacherOjtLoad").addEventListener("click",async()=>{const status=$("teacherOjtStatus"),out=$("teacherOjtOutput"),print=$("teacherOjtPrint");try{if(!cls.value)throw new Error("कक्षा चुनें।");status.textContent="OJT रिकॉर्ड लोड हो रहे हैं...";out.innerHTML="";print.disabled=true;const snap=await getDocs(query(collection(db,"students"),where("class","==",cls.value)));const students=[];snap.forEach(d=>{const a=d.data();if(a.active!==false)students.push({uid:d.id,name:a.name||"नाम नहीं",roll:a.rollNumber||"—",cls:String(a.class||""),trade:a.trade||"—"});});const n=await loadOjtReportForStudents(students,out,status,print);status.textContent=n?"रिपोर्ट में "+n+" entries मिलीं।":"कोई रिकॉर्ड नहीं मिला।";}catch(e){status.textContent=e.message||"रिपोर्ट लोड नहीं हुई।";}});print.addEventListener("click",()=>printOjtReport("teacherOjtOutput","Internship / OJT Progress Report"));}
+async function loadAdminOjtCompletionReport(students,batchId,output,printButton){
+ const batchSnap=await getDoc(doc(db,"hospitalOjtBatches",batchId));
+ if(!batchSnap.exists())throw new Error("पहले इस कक्षा और ट्रेड की OJT अवधि सेव करें।");
+ const batch=batchSnap.data(),start=batch.startDate,end=batch.endDate;
+ if(!start||!end)throw new Error("OJT की प्रारंभ और समाप्ति तिथि उपलब्ध नहीं है।");
+ const [attendanceSnap,...logSnaps]=await Promise.all([getDocs(collection(db,"hospitalOjtBatches",batchId,"attendance")),...students.map(st=>getDocs(collection(db,"students",st.uid,"internshipLogs")))]);
+ const attendance=new Map();
+ attendanceSnap.forEach(d=>{const a=d.data();if(a.studentUid&&a.date)attendance.set(a.studentUid+"__"+a.date,a.status);});
+ const dates=[];const cursor=new Date(start+"T00:00:00Z"),last=new Date(end+"T00:00:00Z");
+ while(cursor<=last){if(cursor.getUTCDay()!==0)dates.push(cursor.toISOString().slice(0,10));cursor.setUTCDate(cursor.getUTCDate()+1);}
+ const today=new Date().toISOString().slice(0,10),periodComplete=today>end;
+ const rows=students.map((st,i)=>{
+  const logs=[];logSnaps[i].forEach(d=>{const a=d.data();if(a.activityType==="hospital_ojt"&&a.date>=start&&a.date<=end)logs.push(a);});
+  const presentDates=dates.filter(d=>attendance.get(st.uid+"__"+d)==="Present");
+  const recordedDates=dates.filter(d=>["Present","Absent"].includes(attendance.get(st.uid+"__"+d)));
+  const missingAttendance=dates.length-recordedDates.length;
+  const missingLogs=presentDates.filter(d=>!logs.some(x=>x.date===d));
+  const hours=logs.reduce((n,x)=>n+(Number(x.hours)||0),0);
+  let state="प्रगति में";
+  if(periodComplete&&missingAttendance===0&&missingLogs.length===0&&presentDates.length>0)state="पूर्ण";
+  else if(periodComplete&&missingAttendance===0&&presentDates.length===0)state="उपस्थिति नहीं";
+  return {st,logs,present:presentDates.length,absent:recordedDates.filter(d=>attendance.get(st.uid+"__"+d)==="Absent").length,missingAttendance,missingLogs,hours,state};
+ });
+ const totalLogs=rows.reduce((n,r)=>n+r.logs.length,0),totalHours=rows.reduce((n,r)=>n+r.hours,0);
+ const body=rows.map(r=>'<tr><td>'+escapeHtml(r.st.name)+'</td><td>'+escapeHtml(r.st.roll||"—")+'</td><td>'+r.present+'</td><td>'+r.absent+'</td><td>'+r.logs.length+'</td><td>'+r.hours+'</td><td>'+r.missingAttendance+'</td><td>'+r.missingLogs.length+'</td><td><b>'+r.state+'</b></td></tr>').join("");
+ output.innerHTML='<div style="background:#fff;padding:18px;border:1px solid #d5e0e7"><h3>Hospital OJT – विद्यार्थीवार प्रगति एवं पूर्णता रिपोर्ट</h3><p><b>कक्षा:</b> '+escapeHtml(batch.class||"—")+' · <b>ट्रेड:</b> '+escapeHtml(batch.trade||"—")+'</p><p><b>अवधि:</b> '+escapeHtml(start)+' से '+escapeHtml(end)+' · <b>कुल निर्धारित कार्यदिवस:</b> '+dates.length+' (रविवार छोड़कर)</p><p><b>अवधि की स्थिति:</b> '+(periodComplete?"30 दिन की अवधि समाप्त":"अवधि अभी जारी है")+' · <b>कुल Hospital OJT Logbook entries:</b> '+totalLogs+' · <b>कुल घंटे:</b> '+totalHours+'</p><div style="overflow-x:auto"><table><thead><tr><th>विद्यार्थी</th><th>रोल</th><th>Present</th><th>Absent</th><th>Logbook Entries</th><th>Logbook Hours</th><th>उपस्थिति बाकी</th><th>Logbook बाकी</th><th>स्थिति</th></tr></thead><tbody>'+body+'</tbody></table></div><p><small>पूर्ण तभी माना जाएगा जब 30 दिन की अवधि समाप्त हो, रविवार छोड़कर सभी निर्धारित कार्यदिवसों की Admin उपस्थिति दर्ज हो और प्रत्येक Present दिन की Hospital OJT Logbook entry मौजूद हो। पुराने/अन्य Internship रिकॉर्ड इसमें नहीं जोड़े गए हैं।</small></p></div>';
+ printButton.disabled=!rows.length;
+ return rows.length;
+}
 function setupAdminOjtReport(){
  const cls=$("adminOjtClass"),trade=$("adminOjtTrade"),out=$("adminOjtOutput"),status=$("adminOjtStatus"),print=$("adminOjtPrint");
  const batchId=()=>String(cls.value)+"_"+String(trade.value).toLowerCase();
@@ -487,7 +516,7 @@ function setupAdminOjtReport(){
   try{await verifyAdminSession();if(!cls.value||!trade.value||!date)throw new Error("कक्षा, ट्रेड और तारीख चुनें।");const controls=[...document.querySelectorAll("#adminOjtAttendanceRoster .hospital-ojt-status")];if(!controls.length)throw new Error("पहले विद्यार्थियों की सूची लोड करें।");if(controls.some(x=>!x.value))throw new Error("हर विद्यार्थी के लिए Present या Absent चुनें।");for(const x of controls){await setDoc(doc(db,"hospitalOjtBatches",batchId(),"attendance",x.dataset.uid+"__"+date),{studentUid:x.dataset.uid,studentName:x.dataset.name,rollNumber:x.dataset.roll,class:cls.value,trade:trade.value,date,status:x.value,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid},{merge:true});}msg.textContent=controls.length+" विद्यार्थियों की Hospital OJT उपस्थिति सेव हो गई।";msg.className="admin-result";}
   catch(e){msg.textContent=e.message||"उपस्थिति सेव नहीं हुई।";msg.className="admin-result error";}
  });
- $("adminOjtLoad").addEventListener("click",async()=>{try{await verifyAdminSession();if(!cls.value||!trade.value)throw new Error("कक्षा और ट्रेड चुनें।");status.textContent="OJT रिकॉर्ड लोड हो रहे हैं...";out.innerHTML="";print.disabled=true;const students=selectedStudents();const n=await loadOjtReportForStudents(students,out,status,print);status.textContent=n?"रिपोर्ट में "+n+" entries मिलीं।":"चयन के अनुसार कोई रिकॉर्ड नहीं मिला।";}catch(e){status.textContent=e.message||"रिपोर्ट लोड नहीं हुई।";}});
+ $("adminOjtLoad").addEventListener("click",async()=>{try{await verifyAdminSession();if(!cls.value||!trade.value)throw new Error("कक्षा और ट्रेड चुनें।");status.textContent="Hospital OJT उपस्थिति और Logbook मिलाए जा रहे हैं...";out.innerHTML="";print.disabled=true;await loadAdminOjtCompletionReport(selectedStudents(),batchId(),out,print);status.textContent="Hospital OJT प्रगति रिपोर्ट तैयार है। रविवार को कार्यदिवस में नहीं गिना गया है।";}catch(e){status.textContent=e.message||"रिपोर्ट लोड नहीं हुई।";}});
  print.addEventListener("click",()=>printOjtReport("adminOjtOutput","Internship / OJT Logbook Report"));
 }
 function setupTeacherAnnualReport(profile){
