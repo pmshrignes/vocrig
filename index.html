@@ -225,6 +225,25 @@ footer{background:#071a2b}
 @media(max-width:600px){nav{justify-content:flex-start;flex-wrap:wrap}.login-nav{font-size:.76rem;padding:8px 10px}}
 
 
+/* Compact, balanced header login buttons */
+.login-nav{
+  padding:8px 12px;
+  font-size:.84rem;
+  line-height:1.2;
+  border-radius:8px;
+  box-shadow:0 4px 11px #102a431c;
+  letter-spacing:.1px;
+}
+nav{gap:18px}
+@media(max-width:850px){
+  .login-nav{padding:7px 10px;font-size:.78rem}
+  nav{gap:8px}
+}
+@media(max-width:600px){
+  .login-nav{padding:7px 9px;font-size:.74rem;border-radius:7px}
+  nav{gap:7px}
+}
+
 /* Refined hero headline sizing */
 .hero h1{
   max-width:720px;
