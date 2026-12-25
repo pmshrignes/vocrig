@@ -19,12 +19,18 @@ main{width:min(1120px,92%);margin:45px auto 70px}
 h1{color:#102a43;font-size:clamp(2rem,5vw,3rem);margin:7px 0}.intro p{color:#617586;margin:0}
 .session{display:inline-block;background:#e2f6f2;color:#087e78;padding:6px 13px;border-radius:30px;font-size:.82rem;font-weight:800;margin-top:12px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.album{background:#fff;border:1px solid #e1ebf0;border-radius:17px;padding:25px;box-shadow:0 12px 30px #102a4309;min-height:190px;display:flex;flex-direction:column}
-.folder{font-size:2.3rem;line-height:1.2}.album h2{font-size:1.12rem;color:#102a43;margin:14px 0 5px}.album p{font-size:.9rem;color:#718391;margin:0}
+.album{background:#fff;border:1px solid #e1ebf0;border-radius:18px;padding:0;overflow:hidden;box-shadow:0 12px 30px #102a4309;min-height:300px;display:flex;flex-direction:column}
+.album-cover{height:178px;position:relative;overflow:hidden;background:linear-gradient(135deg,#123b59,#168b88);display:flex;align-items:center;justify-content:center}
+.album-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.album:hover .album-cover img{transform:scale(1.06)}
+.album-cover .cover-icon{font-size:3.4rem;filter:drop-shadow(0 5px 12px #001b2b66)}
+.album-cover:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#06152255);pointer-events:none}
+.album-content{padding:17px 19px 18px;display:flex;flex-direction:column;flex:1}
+.album h2{font-size:1.05rem;color:#102a43;margin:0 0 5px}.album p{font-size:.86rem;color:#718391;margin:0}
 .status{margin-top:auto;padding-top:18px;color:#0b968c;font-size:.78rem;font-weight:800}
 .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
 .photo-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;border:1px solid #e1ebf0}
-.album{min-width:0;cursor:pointer;transition:transform .18s,box-shadow .18s}.album:hover{transform:translateY(-4px);box-shadow:0 16px 34px #102a4318}.album-count{font-size:.8rem;color:#0b968c;font-weight:800;margin-top:8px}.album-hint{font-size:.78rem;color:#718391;margin-top:10px}.album-view{display:none}.album-toolbar{display:flex;align-items:center;gap:14px;margin:0 0 22px;flex-wrap:wrap}.album-back{border:0;border-radius:9px;background:#16496b;color:white;padding:10px 16px;font-weight:700;cursor:pointer}.album-view h2{margin:0;color:#102a43}.album-view .photo-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.album-view .photo-grid img{aspect-ratio:4/3;cursor:zoom-in}
+.album{min-width:0;cursor:pointer;transition:transform .18s,box-shadow .18s}.album:hover{transform:translateY(-4px);box-shadow:0 16px 34px #102a4318}.album-count{font-size:.78rem;color:#0b968c;font-weight:800;margin-top:9px}.album-hint{font-size:.76rem;color:#718391;margin-top:auto;padding-top:12px}.album-view{display:none}.album-toolbar{display:flex;align-items:center;gap:14px;margin:0 0 22px;flex-wrap:wrap}.album-back{border:0;border-radius:9px;background:#16496b;color:white;padding:10px 16px;font-weight:700;cursor:pointer}.album-view h2{margin:0;color:#102a43}.album-view .photo-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.album-view .photo-grid img{aspect-ratio:4/3;cursor:zoom-in}
 .lightbox{display:none;position:fixed;inset:0;z-index:9999;background:#061522ed;align-items:center;justify-content:center;padding:65px 70px 35px}.lightbox.open{display:flex}.lightbox img{max-width:100%;max-height:82vh;object-fit:contain;border-radius:8px;box-shadow:0 15px 50px #0008}.lightbox button{position:absolute;border:0;background:#ffffff20;color:#fff;border-radius:50%;width:44px;height:44px;font-size:1.6rem;cursor:pointer}.lightbox button:hover{background:#ffffff40}.lightbox-close{top:16px;right:18px}.lightbox-prev{left:18px;top:50%;transform:translateY(-50%)}.lightbox-next{right:18px;top:50%;transform:translateY(-50%)}.lightbox-counter{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#fff;font-size:.9rem}@media(max-width:600px){.lightbox{padding:65px 48px 45px}.lightbox button{width:38px;height:38px}.lightbox-prev{left:6px}.lightbox-next{right:6px}}
 footer{text-align:center;padding:22px;color:#c6d5df;background:#081d30;font-size:.85rem}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{margin-top:32px}}
@@ -82,12 +88,14 @@ try{
  host.replaceChildren();
  albums.forEach(([name,description])=>{
   const items=photos.filter(p=>p.album===name),card=document.createElement("article");card.className="album";card.setAttribute("role","button");card.tabIndex=0;
-  const folder=document.createElement("div");folder.className="folder";folder.textContent="📁";
+  const cover=document.createElement("div");cover.className="album-cover";
+  if(items.length){const coverImg=document.createElement("img");coverImg.src=items[0].dataUrl;coverImg.alt=name+" album cover";coverImg.loading="lazy";cover.appendChild(coverImg)}else{const coverIcon=document.createElement("div");coverIcon.className="cover-icon";coverIcon.textContent="📂";cover.appendChild(coverIcon)}
+  const body=document.createElement("div");body.className="album-content";
   const title=document.createElement("h2");title.textContent=name;
   const desc=document.createElement("p");desc.textContent=description;
   const count=document.createElement("div");count.className="album-count";count.textContent=items.length+" Photos";
   const hint=document.createElement("div");hint.className="album-hint";hint.textContent="Album खोलने के लिए क्लिक करें →";
-  card.append(folder,title,desc,count,hint);
+  body.append(title,desc,count,hint);card.append(cover,body);
   const openAlbum=()=>{
    selectedTitle.textContent=name;selectedPhotos.replaceChildren();currentItems=items;
    if(items.length){
