@@ -22,6 +22,9 @@ h1{color:#102a43;font-size:clamp(2rem,5vw,3rem);margin:7px 0}.intro p{color:#617
 .album{background:#fff;border:1px solid #e1ebf0;border-radius:17px;padding:25px;box-shadow:0 12px 30px #102a4309;min-height:190px;display:flex;flex-direction:column}
 .folder{font-size:2.3rem;line-height:1.2}.album h2{font-size:1.12rem;color:#102a43;margin:14px 0 5px}.album p{font-size:.9rem;color:#718391;margin:0}
 .status{margin-top:auto;padding-top:18px;color:#0b968c;font-size:.78rem;font-weight:800}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.photo-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;border:1px solid #e1ebf0}
+.album{min-width:0}.album-count{font-size:.8rem;color:#0b968c;font-weight:800;margin-top:8px}
 footer{text-align:center;padding:22px;color:#c6d5df;background:#081d30;font-size:.85rem}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{margin-top:32px}}
 @media(max-width:480px){.grid{grid-template-columns:1fr}.album{min-height:160px}header{padding:18px 4%}}
@@ -31,16 +34,33 @@ footer{text-align:center;padding:22px;color:#c6d5df;background:#081d30;font-size
 <header><div class="top"><div class="brand">VOC<span>RIG</span> · PHOTO GALLERY</div><a class="back" href="index.html">← Main Website</a></div></header>
 <main>
 <div class="intro"><div class="eyebrow">Memories • Activities • Learning</div><h1>Photo Gallery</h1><p>Explore vocational learning activities and events at PM SHRI Government Natwar English School, Raigarh.</p><span class="session">ACADEMIC SESSION 2026–27</span></div>
-<div class="grid">
-<article class="album"><div class="folder">📁</div><h2>Guest Lecture</h2><p>Expert sessions and interactions with students.</p><div class="status">Album ready · Photos to be added</div></article>
-<article class="album"><div class="folder">📁</div><h2>Hospital Visit</h2><p>Healthcare exposure visits and institutional learning.</p><div class="status">Album ready · Photos to be added</div></article>
-<article class="album"><div class="folder">📁</div><h2>Healthcare Practical</h2><p>Laboratory demonstrations and hands-on practice.</p><div class="status">Album ready · Photos to be added</div></article>
-<article class="album"><div class="folder">📁</div><h2>Internship – 80 Hours</h2><p>Student internship activities and field experience.</p><div class="status">Album ready · Photos to be added</div></article>
-<article class="album"><div class="folder">📁</div><h2>Hospital OJT</h2><p>One-month on-the-job training experiences.</p><div class="status">Album ready · Photos to be added</div></article>
-<article class="album"><div class="folder">📁</div><h2>School Activities & Events</h2><p>Celebrations, programmes and school events.</p><div class="status">Album ready · Photos to be added</div></article>
-<article class="album"><div class="folder">📁</div><h2>Competition & Celebration</h2><p>Student participation, achievements and celebrations.</p><div class="status">Album ready · Photos to be added</div></article>
-</div>
+<div class="grid" id="galleryAlbums"><div class="album" style="grid-column:1/-1;text-align:center">Gallery की फोटो लोड हो रही हैं...</div></div>
 </main>
 <footer>© 2026 VOCRIG · PM SHRI Government Natwar English School, Raigarh</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyDlGMhKgWPdD5rzuK5uTQ1TSwekprBYmXw",authDomain:"vocrig-5b493.firebaseapp.com",projectId:"vocrig-5b493",storageBucket:"vocrig-5b493.firebasestorage.app",messagingSenderId:"1024393720872",appId:"1:4393720872:web:c0f7eec0a0eccd79e1711d"};
+const albums=[["Guest Lecture","Expert sessions and interactions with students."],["Hospital Visit","Healthcare exposure visits and institutional learning."],["Healthcare Practical","Laboratory demonstrations and hands-on practice."],["Internship – 80 Hours","Student internship activities and field experience."],["Hospital OJT","One-month on-the-job training experiences."],["School Activities & Events","Celebrations, programmes and school events."],["Competition & Celebration","Student participation, achievements and celebrations."]];
+const host=document.getElementById("galleryAlbums");
+try{
+ const db=getFirestore(initializeApp(firebaseConfig)),snap=await getDocs(collection(db,"galleryPhotos")),photos=[];
+ snap.forEach(d=>photos.push(d.data()));
+ host.replaceChildren();
+ albums.forEach(([name,description])=>{
+  const items=photos.filter(p=>p.album===name),card=document.createElement("article");card.className="album";
+  const folder=document.createElement("div");folder.className="folder";folder.textContent="📁";
+  const title=document.createElement("h2");title.textContent=name;
+  const desc=document.createElement("p");desc.textContent=description;
+  const count=document.createElement("div");count.className="album-count";count.textContent=items.length+" Photos";
+  card.append(folder,title,desc,count);
+  if(items.length){const grid=document.createElement("div");grid.className="photo-grid";items.forEach(p=>{const img=document.createElement("img");img.src=p.dataUrl;img.alt=p.fileName||name;img.loading="lazy";grid.appendChild(img)});card.appendChild(grid)}
+  else{const status=document.createElement("div");status.className="status";status.textContent="अभी फोटो उपलब्ध नहीं हैं";card.appendChild(status)}
+  host.appendChild(card);
+ });
+}catch(error){host.textContent="फोटो लोड नहीं हो पाईं। कृपया बाद में फिर प्रयास करें।";console.error("VOCRIG gallery:",error)}
+</script>
+
 </body>
 </html>
