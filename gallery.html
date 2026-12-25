@@ -35,6 +35,9 @@ h1{color:#102a43;font-size:clamp(2rem,5vw,3rem);margin:7px 0}.intro p{color:#617
 footer{text-align:center;padding:22px;color:#c6d5df;background:#081d30;font-size:.85rem}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{margin-top:32px}}
 @media(max-width:480px){.grid{grid-template-columns:1fr}.album{min-height:160px}header{padding:18px 4%}}
+
+/* Basic gallery image protection: discourages casual saving; cannot prevent screenshots. */
+.photo-grid img,.lightbox img{-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
@@ -64,6 +67,10 @@ footer{text-align:center;padding:22px;color:#c6d5df;background:#081d30;font-size
  window.addEventListener("unhandledrejection",function(e){showError(e.reason&&e.reason.message||e.reason||"Firebase request failed")});
  setTimeout(function(){showError("Firebase module load timeout. Browser could not complete the gallery script.")},15000);
 })();
+
+document.addEventListener("contextmenu",function(e){if(e.target.closest(".photo-grid img,.lightbox img"))e.preventDefault()});
+document.addEventListener("dragstart",function(e){if(e.target.closest(".photo-grid img,.lightbox img"))e.preventDefault()});
+document.addEventListener("selectstart",function(e){if(e.target.closest(".photo-grid img,.lightbox img"))e.preventDefault()});
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
