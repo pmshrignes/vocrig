@@ -182,6 +182,15 @@ service cloud.firestore {
              request.auth.token.admin == true;
     }
 
+    // Hospital OJT batch dates and daily attendance are Admin-managed only.
+    match /hospitalOjtBatches/{batchId} {
+      allow read, create, update, delete: if isAdmin();
+
+      match /attendance/{attendanceId} {
+        allow read, create, update, delete: if isAdmin();
+      }
+    }
+
     match /notices/{noticeId} {
       allow read: if isAdmin() ||
                   (isSignedIn() && resource.data.active == true);
