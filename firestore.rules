@@ -188,6 +188,15 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    match /schoolEvents/{eventId} {
+      allow read: if isAdmin() ||
+                  (isSignedIn() && resource.data.active == true);
+      allow create: if isAdmin() &&
+                    request.resource.data.createdBy == request.auth.uid &&
+                    request.resource.data.active == true;
+      allow update, delete: if isAdmin();
+    }
+
     match /privateStudentData/{studentId} {
       allow read, create, update, delete: if isPrimaryAdmin();
     }
