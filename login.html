@@ -2173,6 +2173,7 @@ async function loadGalleryAdminPhotos(){
   }));
  }catch(e){host.textContent="फोटो लोड नहीं हुईं: "+(e.message||"त्रुटि");}
 }
+$("galleryAdminAccordion")?.addEventListener("toggle",()=>{if($("galleryAdminAccordion").open)loadGalleryAdminPhotos();});
 $("galleryUploadBtn")?.addEventListener("click",async()=>{
  const files=Array.from($("galleryPhotoFiles")?.files||[]),album=$("galleryAlbum")?.value;
  if(!files.length){galleryStatus("पहले फोटो चुनें।",true);return;}
