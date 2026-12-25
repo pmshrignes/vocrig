@@ -220,8 +220,14 @@ async function setupNoticeBoard(user,role,profile){
    if(!isAdmin&&n.active!==true)return false;
    if(n.expiryDate&&n.expiryDate<today)return false;
    if(n.audienceRole&&n.audienceRole!=="all"&&n.audienceRole!==role)return false;
-   if(n.targetClass&&n.targetClass!=="all"&&String(n.targetClass)!==String(profile.class||""))return false;
-   if(n.targetTrade&&n.targetTrade!=="all"&&!String(profile.trade||"").toLowerCase().includes(String(n.targetTrade).toLowerCase()))return false;
+   if(n.targetClass&&n.targetClass!=="all"){
+    const classMatch=role==="teacher"?(Array.isArray(profile.subjects)&&profile.subjects.some(a=>String(a.class)===String(n.targetClass))):String(profile.class||"")===String(n.targetClass);
+    if(!classMatch)return false;
+   }
+   if(n.targetTrade&&n.targetTrade!=="all"){
+    const tradeMatch=role==="teacher"?(Array.isArray(profile.subjects)&&profile.subjects.some(a=>String(a.subject||"").toLowerCase().includes(String(n.targetTrade).toLowerCase()))):String(profile.trade||"").toLowerCase().includes(String(n.targetTrade).toLowerCase());
+    if(!tradeMatch)return false;
+   }
    return true;
   });
   list.innerHTML=visible.length?visible.map(n=>'<article style="border:1px solid #dce8ee;border-radius:10px;padding:13px;margin:10px 0;background:#fff"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+escapeHtml(n.title||"सूचना")+'</b><small>'+escapeHtml(n.type||"सामान्य सूचना")+' · '+escapeHtml(n.createdAt||"")+'</small></div><p style="white-space:pre-wrap;margin:10px 0">'+escapeHtml(n.body||"")+'</p>'+(n.expiryDate?'<small>समाप्ति: '+escapeHtml(n.expiryDate)+'</small>':'')+'</article>').join(""):"<p>अभी आपके लिए कोई सक्रिय नोटिस उपलब्ध नहीं है।</p>";
