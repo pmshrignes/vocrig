@@ -278,24 +278,31 @@ nav{gap:15px}
   .login-nav{padding:7px 9px;font-size:.74rem}
 }
 
-/* Make the school building larger and more clearly visible */
+/* Give the school photo more screen space and reduce the dark overlay */
 .hero{
-  min-height:700px;
-  background-size:cover;
-  background-position:center 76%;
+  min-height:800px;
+  height:auto;
+  background-size:100% auto;
+  background-position:center bottom;
 }
 .hero::before{
   background:linear-gradient(100deg,
-    rgba(7,28,47,.24) 0%,
-    rgba(16,66,100,.18) 52%,
-    rgba(19,105,153,.10) 100%);
+    rgba(7,28,47,.10) 0%,
+    rgba(16,66,100,.08) 52%,
+    rgba(19,105,153,.04) 100%);
+}
+.hero h1,.hero p,.hero .hero-content{
+  text-shadow:0 2px 8px rgba(0,0,0,.32);
+}
+@media(max-width:1100px){
+  .hero{min-height:700px;background-size:auto 100%;background-position:center bottom}
 }
 @media(max-width:850px){
-  .hero{min-height:620px;background-position:center 78%}
-  .hero::before{background:linear-gradient(180deg,rgba(7,28,47,.28),rgba(7,28,47,.14))}
+  .hero{min-height:650px;background-size:auto 100%;background-position:center bottom}
+  .hero::before{background:linear-gradient(180deg,rgba(7,28,47,.18),rgba(7,28,47,.08))}
 }
 @media(max-width:600px){
-  .hero{min-height:560px;background-position:center 82%}
+  .hero{min-height:600px;background-size:auto 100%;background-position:center bottom}
 }
 
 /* Refined hero headline sizing */
