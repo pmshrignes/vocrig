@@ -509,10 +509,11 @@ async function loadAdminOjtCompletionReport(students,batchId,output,printButton)
 }
 function setupAdminInternshipReport(){
  const cls=$("adminInternshipClass"),trade=$("adminInternshipTrade"),out=$("adminInternshipOutput"),status=$("adminInternshipStatus"),print=$("adminInternshipPrint");
+ let certificateRows=new Map();
  $("adminInternshipLoad").addEventListener("click",async()=>{
   try{
    await verifyAdminSession();if(!cls.value||!trade.value)throw new Error("कक्षा और ट्रेड चुनें।");
-   status.textContent="Internship रिकॉर्ड लोड हो रहे हैं...";out.innerHTML="";print.disabled=true;
+   status.textContent="Internship रिकॉर्ड लोड हो रहे हैं...";status.className="admin-result";out.innerHTML="";print.disabled=true;certificateRows.clear();
    const students=recordStudentsCache.filter(st=>st.cls===cls.value&&String(st.trade).toLowerCase().includes(trade.value.toLowerCase()));
    if(!students.length)throw new Error("इस कक्षा और ट्रेड में विद्यार्थी नहीं मिले।");
    const snaps=await Promise.all(students.map(st=>getDocs(collection(db,"students",st.uid,"internshipLogs"))));
@@ -520,12 +521,26 @@ function setupAdminInternshipReport(){
     const logs=[];snaps[i].forEach(d=>{const a=d.data();if(a.activityType==="internship_80h")logs.push(a);});
     logs.sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
     const hours=logs.reduce((n,a)=>n+(Number(a.hours)||0),0);
-    return {st,logs,hours,state:hours>=80?"80 घंटे पूर्ण":"प्रगति में"};
+    const row={st,logs,hours,state:hours>=80?"80 घंटे पूर्ण":"प्रगति में"};certificateRows.set(st.uid,row);return row;
    }).sort((a,b)=>a.st.name.localeCompare(b.st.name,"hi"));
    const totalHours=rows.reduce((n,a)=>n+a.hours,0),completed=rows.filter(a=>a.hours>=80).length;
-   out.innerHTML='<div style="background:#fff;padding:18px;border:1px solid #d5e0e7"><h3>80 घंटे की Vocational Internship – विद्यार्थीवार रिपोर्ट</h3><p><b>कक्षा:</b> '+escapeHtml(cls.value)+'वीं · <b>ट्रेड:</b> '+escapeHtml(trade.value)+'</p><p><b>कुल विद्यार्थी:</b> '+rows.length+' · <b>80 घंटे पूर्ण:</b> '+completed+' · <b>कुल दर्ज घंटे:</b> '+totalHours+'</p><div style="overflow-x:auto"><table><thead><tr><th>विद्यार्थी</th><th>रोल नंबर</th><th>Internship Entries</th><th>कुल घंटे</th><th>शेष घंटे</th><th>स्थिति</th><th>संस्था / अंतिम दिनांक</th></tr></thead><tbody>'+rows.map(r=>{const last=r.logs[r.logs.length-1];return '<tr><td>'+escapeHtml(r.st.name)+'</td><td>'+escapeHtml(r.st.roll||"—")+'</td><td>'+r.logs.length+'</td><td>'+r.hours+'</td><td>'+Math.max(0,80-r.hours)+'</td><td><b>'+r.state+'</b></td><td>'+escapeHtml(last?last.organization||"—":"—")+' / '+escapeHtml(last?last.date||"—":"—")+'</td></tr>';}).join("")+'</tbody></table></div><p><small>यह प्रगति रिपोर्ट केवल 80 घंटे की Internship की अलग entries पर आधारित है। 80 घंटे पूरे होना रिकॉर्डेड घंटों के आधार पर है; प्रमाणपत्र जारी करने से पहले संस्था/Supervisor के रिकॉर्ड का सत्यापन करें।</small></p></div>';
+   out.innerHTML='<div style="background:#fff;padding:18px;border:1px solid #d5e0e7"><h3>80 घंटे की Vocational Internship – विद्यार्थीवार रिपोर्ट</h3><p><b>कक्षा:</b> '+escapeHtml(cls.value)+'वीं · <b>ट्रेड:</b> '+escapeHtml(trade.value)+'</p><p><b>कुल विद्यार्थी:</b> '+rows.length+' · <b>80 घंटे पूर्ण:</b> '+completed+' · <b>कुल दर्ज घंटे:</b> '+totalHours+'</p><div style="overflow-x:auto"><table><thead><tr><th>विद्यार्थी</th><th>रोल नंबर</th><th>Internship Entries</th><th>कुल घंटे</th><th>शेष घंटे</th><th>स्थिति</th><th>संस्था / अवधि</th><th>प्रमाणपत्र</th></tr></thead><tbody>'+rows.map(r=>{const first=r.logs[0],last=r.logs[r.logs.length-1],institutions=[...new Set(r.logs.map(x=>x.organization).filter(Boolean))];return '<tr><td>'+escapeHtml(r.st.name)+'</td><td>'+escapeHtml(r.st.roll||"—")+'</td><td>'+r.logs.length+'</td><td>'+r.hours+'</td><td>'+Math.max(0,80-r.hours)+'</td><td><b>'+r.state+'</b></td><td>'+escapeHtml(institutions.join(", ")||"—")+' / '+escapeHtml(first?first.date||"—":"—")+' से '+escapeHtml(last?last.date||"—":"—")+'</td><td>'+(r.hours>=80?'<button type="button" class="admin-action" data-internship-certificate="'+escapeHtml(r.st.uid)+'">प्रमाणपत्र बनाएं</button>':'अभी उपलब्ध नहीं')+'</td></tr>';}).join("")+'</tbody></table></div><p><small>यह रिपोर्ट केवल 80 घंटे की Internship entries पर आधारित है। प्रमाणपत्र जारी करने से पहले संस्था और Supervisor के रिकॉर्ड का सत्यापन Admin द्वारा किया जाना आवश्यक है।</small></p></div>';
    print.disabled=false;status.textContent="Internship प्रगति रिपोर्ट तैयार है।";
   }catch(e){status.textContent=e.message||"Internship रिपोर्ट लोड नहीं हुई।";status.className="admin-result error";}
+ });
+ out.addEventListener("click",async e=>{
+  const btn=e.target.closest("[data-internship-certificate]");if(!btn)return;
+  try{
+   await verifyAdminSession();
+   const r=certificateRows.get(btn.dataset.internshipCertificate);if(!r||r.hours<80)throw new Error("विद्यार्थी के 80 घंटे अभी पूरे नहीं हुए हैं।");
+   const first=r.logs[0],last=r.logs[r.logs.length-1],institutions=[...new Set(r.logs.map(x=>x.organization).filter(Boolean))];
+   const supervisors=[...new Set(r.logs.map(x=>x.supervisor).filter(Boolean))];
+   const period=(first&&first.date?first.date:"—")+" से "+(last&&last.date?last.date:"—");
+   const w=window.open("","_blank");if(!w)throw new Error("प्रमाणपत्र विंडो खुल नहीं सकी। कृपया Popup अनुमति दें।");
+   const certificateNo="VOCRIG-INT-"+new Date().getFullYear()+"-"+String(r.st.roll||r.st.uid.slice(-6)).replace(/[^a-zA-Z0-9]/g,"");
+   w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>Internship Completion Certificate</title><style>@page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font-family:Georgia,"Noto Serif Devanagari",serif;margin:0;color:#17324a}.sheet{min-height:180mm;border:9px double #315c78;padding:15mm 20mm;text-align:center;position:relative}.school{font-size:23px;font-weight:bold;margin:0}.sub{font-size:15px;margin:5px}.rule{border-top:2px solid #b58a3c;margin:14px auto;width:75%}.heading{font-size:34px;letter-spacing:2px;margin:12px 0;color:#9a702c}.small{font-size:15px}.name{font-size:29px;font-weight:bold;border-bottom:1px dotted #555;display:inline-block;min-width:55%;padding:6px 18px;margin:12px}.body{font-size:19px;line-height:1.8;max-width:900px;margin:10px auto}.meta{display:flex;justify-content:space-between;text-align:left;margin-top:30px;font-size:14px}.sign{width:220px;border-top:1px solid #333;padding-top:8px;text-align:center}.actions{margin:12px;text-align:center}@media print{.actions{display:none}.sheet{min-height:180mm}}</style></head><body><div class="actions"><button onclick="window.print()">Print / Save PDF</button></div><main class="sheet"><p class="school">PM SHRI GOVERNMENT NATWAR ENGLISH SCHOOL</p><p class="sub">RAIGARH, CHHATTISGARH</p><div class="rule"></div><p class="small">VOCATIONAL EDUCATION · '+escapeHtml(r.st.trade||trade.value)+'</p><h1 class="heading">INTERNSHIP COMPLETION CERTIFICATE</h1><p class="small">प्रमाण-पत्र संख्या: '+escapeHtml(certificateNo)+'</p><p class="body">यह प्रमाणित किया जाता है कि</p><div class="name">'+escapeHtml(r.st.name)+'</div><p class="body">कक्षा <b>'+escapeHtml(r.st.cls||cls.value)+'</b> के विद्यार्थी ने <b>'+escapeHtml(r.st.trade||trade.value)+'</b> ट्रेड के अंतर्गत निर्धारित <b>80 घंटे की Vocational Internship</b> सफलतापूर्वक पूर्ण की है।</p><p class="body"><b>संस्था / अस्पताल:</b> '+escapeHtml(institutions.join(", ")||"रिकॉर्ड अनुसार")+'<br><b>Internship अवधि:</b> '+escapeHtml(period)+'<br><b>कुल दर्ज प्रशिक्षण:</b> '+r.hours+' घंटे'+(supervisors.length?'<br><b>Supervisor:</b> '+escapeHtml(supervisors.join(", ")):"")+'</p><p class="body">हम विद्यार्थी के उज्ज्वल भविष्य की कामना करते हैं।</p><div class="meta"><div><p>जारी दिनांक: '+new Date().toLocaleDateString("en-IN")+'</p><p>स्थान: रायगढ़, छत्तीसगढ़</p></div><div class="sign">Vocational Trainer</div><div class="sign">Principal / संस्था प्रभारी</div></div></main></body></html>');
+   w.document.close();w.focus();
+  }catch(err){status.textContent=err.message||"प्रमाणपत्र नहीं बना।";status.className="admin-result error";}
  });
  print.addEventListener("click",()=>printOjtReport("adminInternshipOutput","80 Hours Internship Progress Report"));
 }
