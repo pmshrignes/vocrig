@@ -244,6 +244,40 @@ nav{gap:18px}
   nav{gap:7px}
 }
 
+/* Balanced login navigation and clearer school hero photo */
+.login-nav{
+  padding:8px 11px;
+  font-size:.80rem;
+  font-weight:700;
+  border-radius:9px;
+  box-shadow:0 3px 10px #061a2b22;
+  letter-spacing:0;
+}
+nav{gap:15px}
+.login-admin{background:#163b58!important}
+.login-teacher{background:#2478a8!important}
+.login-student{background:#159b91!important}
+.hero{
+  min-height:620px;
+  background-position:center 42%;
+  background-size:cover;
+}
+.hero::before{
+  background:linear-gradient(105deg,
+    rgba(7,28,47,.58) 0%,
+    rgba(16,66,100,.48) 55%,
+    rgba(19,105,153,.34) 100%);
+}
+@media(max-width:850px){
+  .login-nav{padding:7px 9px;font-size:.76rem}
+  nav{gap:8px}
+  .hero{min-height:520px;background-position:center center}
+  .hero::before{background:linear-gradient(180deg,rgba(7,28,47,.48),rgba(7,28,47,.36))}
+}
+@media(max-width:600px){
+  .login-nav{padding:7px 9px;font-size:.74rem}
+}
+
 /* Refined hero headline sizing */
 .hero h1{
   max-width:720px;
