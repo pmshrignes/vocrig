@@ -40,6 +40,25 @@ footer{text-align:center;padding:22px;color:#c6d5df;background:#081d30;font-size
 </main>
 <footer>© 2026 VOCRIG · PM SHRI Government Natwar English School, Raigarh</footer>
 
+<script>
+(function(){
+ const loadingText="Gallery की फोटो लोड हो रही हैं...";
+ const host=document.getElementById("galleryAlbums");
+ function showError(message){
+  if(host && host.textContent.includes(loadingText)){
+   host.innerHTML="";
+   const box=document.createElement("div");box.className="album";box.style.gridColumn="1/-1";
+   const title=document.createElement("h2");title.textContent="Gallery लोड नहीं हो पाई";
+   const detail=document.createElement("p");detail.style.color="#b42318";detail.textContent=String(message||"Unknown error");
+   const help=document.createElement("p");help.textContent="कृपया यह error message हमें भेजें।";
+   box.append(title,detail,help);host.appendChild(box);
+  }
+ }
+ window.addEventListener("error",function(e){showError(e.message||"JavaScript loading error")});
+ window.addEventListener("unhandledrejection",function(e){showError(e.reason&&e.reason.message||e.reason||"Firebase request failed")});
+ setTimeout(function(){showError("Firebase module load timeout. Browser could not complete the gallery script.")},15000);
+})();
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
