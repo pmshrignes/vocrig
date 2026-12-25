@@ -89,7 +89,7 @@ try{
  albums.forEach(([name,description])=>{
   const items=photos.filter(p=>p.album===name),card=document.createElement("article");card.className="album";card.setAttribute("role","button");card.tabIndex=0;
   const cover=document.createElement("div");cover.className="album-cover";
-  if(items.length){const coverImg=document.createElement("img");coverImg.src=items[0].dataUrl;coverImg.alt=name+" album cover";coverImg.loading="lazy";cover.appendChild(coverImg)}else{const coverIcon=document.createElement("div");coverIcon.className="cover-icon";coverIcon.textContent="📂";cover.appendChild(coverIcon)}
+  const coverIcon=document.createElement("div");coverIcon.className="cover-icon";coverIcon.textContent="📂";cover.appendChild(coverIcon)
   const body=document.createElement("div");body.className="album-content";
   const title=document.createElement("h2");title.textContent=name;
   const desc=document.createElement("p");desc.textContent=description;
