@@ -172,7 +172,7 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, getIdTokenResult } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, getIdTokenResult } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs, query, where, serverTimestamp, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 // Firebase Console → Project settings → Your apps से अपनी वास्तविक config यहाँ डालें।
@@ -353,6 +353,26 @@ async function openDashboard(user, expectedRole){
   if(expectedRole==="student") { setupInternshipLogbook(); await loadStudentRecords(user.uid); }
   if(expectedRole==="admin") { setupAdminVocSkillReport(); setupInternshipOjtSummary(); setupAdminInternshipReport(); setupCertificateTypeSelector(); setupAdminInternshipCertificate(); setupHospitalOjtCertificate(); setupAdminOjtReport(); setupAdminStudentProgressReport(); setupVocationalMeritList(); await loadPendingTeacherApplications(); await loadPendingStudents(); await loadStudentList(); await loadRecordStudentOptions(); setupVocationalDigitalPortfolio(); setupInspectionReport(); setupVocationalPerformanceDashboard(); }
 }
+// Restore the existing session after a page refresh; do not sign the user out.
+let initialAuthCheckComplete=false;
+if(auth){
+ onAuthStateChanged(auth,async user=>{
+  if(initialAuthCheckComplete)return;
+  initialAuthCheckComplete=true;
+  if(!user)return;
+  try{
+   const profileSnap=await getDoc(doc(db,"users",user.uid));
+   if(!profileSnap.exists())throw new Error("इस खाते का VOCRIG user record नहीं मिला।");
+   const role=profileSnap.data().role;
+   if(!["admin","teacher","student"].includes(role))throw new Error("इस खाते की भूमिका सत्यापित नहीं हो सकी।");
+   await openDashboard(user,role);
+  }catch(err){
+   console.error("Session restore failed:",err);
+   showStatus(roleStatusId(user),"पिछला Login सत्यापित नहीं हो सका: "+(err.message||"कृपया दोबारा Login करें।"));
+  }
+ });
+}
+function roleStatusId(user){return "adminStatus";}
 $("studentForm").addEventListener("submit",async e=>{
   e.preventDefault();if(!ready())return;
   try{
