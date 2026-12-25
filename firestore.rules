@@ -191,6 +191,12 @@ service cloud.firestore {
       }
     }
 
+    // Public gallery photos are viewable by everyone; only Admin can manage them.
+    match /galleryPhotos/{photoId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
     match /notices/{noticeId} {
       allow read: if isAdmin() ||
                   (isSignedIn() && resource.data.active == true);
