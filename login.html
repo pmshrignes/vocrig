@@ -112,6 +112,25 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <div class="admin-result" id="galleryUploadStatus" role="status"></div>
 <h4>अपलोड की गई फोटो</h4><div id="galleryAdminList" class="admin-list">फोटो लोड करने के लिए Admin Login करें।</div>
 </div></details><details class="admin-accordion" id="certificateGeneratorAccordion"><summary>🏅 Certificate Generator</summary><div class="accordion-content"><h3>🏅 प्रमाणपत्र जनरेटर</h3><p class="hint">पहले प्रमाणपत्र का प्रकार चुनें, फिर कक्षा और ट्रेड के अनुसार पात्र विद्यार्थियों की सूची लोड करें।</p><div><label for="certificateTypeSelect">प्रमाणपत्र का प्रकार चुनें</label><select id="certificateTypeSelect"><option value="">प्रमाणपत्र चुनें</option><option value="internship">📘 80 घंटे Internship Completion Certificate</option><option value="ojt">🏥 एक माह Hospital OJT Completion Certificate</option></select></div><div id="certificateInternshipPanel" class="hidden"><h4>📘 80 घंटे Internship Completion Certificate</h4><p class="hint">केवल 80 घंटे पूरे करने वाले विद्यार्थियों का प्रमाणपत्र बनाया जा सकेगा।</p><div class="admin-grid"><div><label for="intCertClass">कक्षा</label><select id="intCertClass"><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="intCertTrade">ट्रेड</label><select id="intCertTrade"><option value="">ट्रेड चुनें</option><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div><button type="button" class="admin-action" id="intCertLoad">विद्यार्थियों की सूची लोड करें</button><div class="admin-result" id="intCertStatus" role="status"></div><div class="admin-list" id="intCertOutput"></div></div><div id="certificateOjtPanel" class="hidden"><h4>🏥 एक माह Hospital OJT Completion Certificate</h4><p class="hint">केवल उन्हीं विद्यार्थियों का प्रमाणपत्र बनेगा जिनकी निर्धारित अवधि पूरी हो गई हो, रविवार छोड़कर सभी निर्धारित कार्यदिवसों की उपस्थिति Present हो और हर Present दिन की Hospital OJT Logbook entry दर्ज हो।</p><div class="admin-grid"><div><label for="ojtCertClass">कक्षा</label><select id="ojtCertClass"><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="ojtCertTrade">ट्रेड</label><select id="ojtCertTrade"><option value="">ट्रेड चुनें</option><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div><button type="button" class="admin-action" id="ojtCertLoad">पूर्ण OJT करने वाले विद्यार्थियों की सूची लोड करें</button><div class="admin-result" id="ojtCertStatus" role="status"></div><div class="admin-list" id="ojtCertOutput"></div></div></div></details><details class="admin-accordion" id="internshipOjtSummaryAccordion"><summary>📊 Internship & Hospital OJT Summary Dashboard</summary><div class="accordion-content"><p class="hint">चुनी गई कक्षा और ट्रेड के सभी विद्यार्थियों की 80 घंटे Internship तथा एक माह Hospital OJT की प्रगति एक साथ देखें।</p><div class="admin-grid"><div><label for="intOjtSummaryClass">कक्षा</label><select id="intOjtSummaryClass"><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="intOjtSummaryTrade">ट्रेड</label><select id="intOjtSummaryTrade"><option value="">ट्रेड चुनें</option><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div><button type="button" class="admin-action" id="intOjtSummaryLoad">📊 Summary देखें</button><div class="admin-result" id="intOjtSummaryStatus" role="status"></div><div class="admin-list" id="intOjtSummaryOutput"></div></div></details><details class="admin-accordion" id="adminInternshipReportAccordion"><summary>📘 80 घंटे की Internship Progress Report</summary><div class="accordion-content"><h3>📘 Internship प्रगति रिपोर्ट</h3><p class="hint">विद्यार्थियों की 80 घंटे की Internship का अलग रिकॉर्ड और प्रगति देखें। केवल internship_80h entries गिनी जाएँगी।</p><div class="admin-grid"><div><label for="adminInternshipClass">कक्षा</label><select id="adminInternshipClass"><option value="">कक्षा चुनें</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="adminInternshipTrade">ट्रेड</label><select id="adminInternshipTrade"><option value="">ट्रेड चुनें</option><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div><button type="button" class="admin-action" id="adminInternshipLoad">📊 Internship रिपोर्ट देखें</button> <button type="button" class="logout" id="adminInternshipPrint" disabled>🖨️ Print / PDF</button><div class="admin-result" id="adminInternshipStatus" role="status"></div><div class="admin-list" id="adminInternshipOutput"></div></div></details><details class="admin-accordion"><summary>📢 Notice & Circular Board प्रबंधन</summary><div class="accordion-content"><p class="hint">विद्यार्थियों और शिक्षकों के लिए सूचना जारी करें। नोटिस केवल VOCRIG Login में दिखाई देंगे।</p><form id="noticeComposeForm"><div class="admin-grid"><div><label for="noticeTitle">नोटिस का शीर्षक</label><input id="noticeTitle" maxlength="120" required placeholder="जैसे OJT / परीक्षा सूचना"></div><div><label for="noticeType">नोटिस का प्रकार</label><select id="noticeType"><option>सामान्य सूचना</option><option>परीक्षा</option><option>उपस्थिति</option><option>OJT / Internship</option><option>अवकाश</option><option>गतिविधि / कार्यक्रम</option></select></div><div><label for="noticeAudience">किसके लिए?</label><select id="noticeAudience"><option value="all">सभी विद्यार्थी और शिक्षक</option><option value="student">केवल विद्यार्थी</option><option value="teacher">केवल शिक्षक</option></select></div><div><label for="noticeClass">कक्षा</label><select id="noticeClass"><option value="all">सभी कक्षाएँ</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="noticeTrade">ट्रेड</label><select id="noticeTrade"><option value="all">सभी ट्रेड</option><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div><div><label for="noticeExpiry">समाप्ति दिनांक (वैकल्पिक)</label><input id="noticeExpiry" type="date"></div></div><label for="noticeBody">नोटिस का पूरा विवरण</label><textarea id="noticeBody" rows="4" maxlength="3000" required placeholder="नोटिस का विवरण लिखें..."></textarea><button class="admin-action" type="submit">📢 नोटिस जारी करें</button><div class="admin-result" id="noticeComposeStatus" role="status"></div></form><h4>जारी किए गए नोटिस / Archive</h4><div id="adminNoticeList" class="admin-list">नोटिस लोड हो रहे हैं...</div></div></details><details class="admin-accordion"><summary>📅 School Activity & Event Calendar प्रबंधन</summary><div class="accordion-content"><p class="hint">विद्यालय के कार्यक्रम प्रकाशित करें। सभी सक्रिय कार्यक्रम Student और Teacher Dashboard पर दिखाई देंगे।</p><form id="schoolEventForm"><div class="admin-grid"><div><label for="schoolEventTitle">कार्यक्रम का नाम</label><input id="schoolEventTitle" maxlength="140" required placeholder="जैसे वार्षिक उत्सव"></div><div><label for="schoolEventType">कार्यक्रम का प्रकार</label><select id="schoolEventType"><option>विद्यालय कार्यक्रम</option><option>परीक्षा</option><option>प्रतियोगिता</option><option>Guest Lecture</option><option>Industry Visit</option><option>अवकाश</option><option>अन्य गतिविधि</option></select></div><div><label for="schoolEventDate">दिनांक</label><input id="schoolEventDate" type="date" required></div><div><label for="schoolEventTime">समय</label><input id="schoolEventTime" type="time"></div><div><label for="schoolEventLocation">स्थान</label><input id="schoolEventLocation" maxlength="160" placeholder="विद्यालय / सभागार / संस्था"></div><div><label for="schoolEventAudience">किसके लिए?</label><select id="schoolEventAudience"><option value="all">सभी विद्यार्थी और शिक्षक</option><option value="student">केवल विद्यार्थी</option><option value="teacher">केवल शिक्षक</option></select></div><div><label for="schoolEventClass">कक्षा</label><select id="schoolEventClass"><option value="all">सभी कक्षाएँ</option><option value="9">9वीं</option><option value="10">10वीं</option><option value="11">11वीं</option><option value="12">12वीं</option></select></div><div><label for="schoolEventTrade">ट्रेड</label><select id="schoolEventTrade"><option value="all">सभी ट्रेड</option><option value="Healthcare">Healthcare</option><option value="IT">IT</option></select></div></div><label for="schoolEventDescription">कार्यक्रम का विवरण</label><textarea id="schoolEventDescription" rows="3" maxlength="2000" placeholder="कार्यक्रम से संबंधित जानकारी"></textarea><button class="admin-action" type="submit">📅 कार्यक्रम प्रकाशित करें</button><div class="admin-result" id="schoolEventStatus" role="status"></div></form><h4>कार्यक्रम सूची / Archive</h4><div id="adminSchoolEventsList" class="admin-list">कार्यक्रम लोड हो रहे हैं...</div></div></details><details class="admin-accordion"><summary>👨‍🎓 विद्यार्थी एवं शिक्षक प्रबंधन</summary><div class="accordion-content"><details class="admin-subaccordion"><summary>👩‍🏫 शिक्षक पंजीकरण की मंजूरी</summary><div class="accordion-content"><h3>शिक्षक प्रबंधन</h3><h4>नए शिक्षक पंजीकरण — मंजूरी के लिए</h4><div class="admin-list" id="pendingTeacherList">शिक्षक आवेदन लोड हो रहे हैं...</div><div class="admin-result" id="teacherApprovalResult" role="status" style="display:none"></div></div></details>
+<details class="admin-subaccordion">
+<summary>➕ नया शिक्षक जोड़ें</summary>
+<div class="accordion-content">
+<h4>Admin द्वारा नया शिक्षक पंजीकरण</h4>
+<p class="hint">यहाँ से Admin शिक्षक का Login भी बना सकता है। मोबाइल नंबर और PIN शिक्षक को सुरक्षित रूप से दें।</p>
+<form id="addTeacherByAdminForm">
+<div class="admin-grid">
+<div><label for="adminNewTeacherName">शिक्षक का पूरा नाम</label><input id="adminNewTeacherName" maxlength="100" required placeholder="पूरा नाम"></div>
+<div><label for="adminNewTeacherMobile">मोबाइल नंबर (Login ID)</label><input id="adminNewTeacherMobile" inputmode="numeric" maxlength="10" required placeholder="10 अंकों का मोबाइल"></div>
+<div><label for="adminNewTeacherPin">Login PIN (6–12 अंक)</label><input id="adminNewTeacherPin" type="password" inputmode="numeric" minlength="6" maxlength="12" required placeholder="नया PIN"></div>
+</div>
+<label for="adminNewTeacherAssignments">कक्षा और विषय (हर लाइन में कक्षा|विषय)</label>
+<textarea id="adminNewTeacherAssignments" rows="5" maxlength="3000" required placeholder="9|Healthcare&#10;10|Healthcare&#10;11|कृषि एवं व्यावसायिक विषय"></textarea>
+<p class="hint">उदाहरण: 10|अंग्रेज़ी। एक ही कक्षा/विषय में एक से अधिक शिक्षक जोड़े जा सकते हैं।</p>
+<button class="admin-action" type="submit">शिक्षक जोड़ें और Login बनाएँ</button>
+</form>
+<div class="admin-result" id="adminTeacherCreateResult" role="status"></div>
+</div>
+</details>
 <details class="admin-subaccordion" id="approvedTeacherManagement">
 <summary>👥 स्वीकृत शिक्षक सूची / Edit करें</summary>
 <div class="accordion-content">
@@ -209,7 +228,7 @@ const firebaseConfig = {
 };
 
 const configured = !Object.values(firebaseConfig).some(v => String(v).startsWith("PASTE_"));
-let auth, db, studentAuth;
+let auth, db, studentAuth, teacherProvisioningAuth;
 if (configured) {
   const app = initializeApp(firebaseConfig);
   auth = getAuth(app);
@@ -217,6 +236,8 @@ if (configured) {
   const studentProvisioningApp = initializeApp(firebaseConfig, "studentProvisioning");
   studentAuth = getAuth(studentProvisioningApp);
   var studentDb = getFirestore(studentProvisioningApp);
+  const teacherProvisioningApp = initializeApp(firebaseConfig, "teacherProvisioning");
+  teacherProvisioningAuth = getAuth(teacherProvisioningApp);
 }
 
 const $ = id => document.getElementById(id);
@@ -1242,6 +1263,45 @@ $("teacherRegistrationForm").addEventListener("submit",async e=>{
  }catch(err){
   if(created){try{await deleteUser(created);}catch(cleanupError){console.error(cleanupError);}}
   showStatus("teacherRegistrationStatus",err.code==="auth/email-already-in-use"?"यह मोबाइल नंबर पहले से पंजीकृत है।":(err.message||"शिक्षक पंजीकरण नहीं हो सका।"));
+ }
+});
+$("addTeacherByAdminForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();
+ let createdTeacher=null;
+ const result=$("adminTeacherCreateResult");
+ try{
+  await verifyAdminSession();
+  const name=$("adminNewTeacherName").value.trim();
+  const mobile=normalizeMobile($("adminNewTeacherMobile").value);
+  const pin=$("adminNewTeacherPin").value;
+  const lines=$("adminNewTeacherAssignments").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const subjects=[];
+  if(!name||!validMobile(mobile))throw new Error("शिक्षक का नाम और सही 10 अंकों का मोबाइल नंबर दर्ज करें।");
+  if(!/^[0-9]{6,12}$/.test(pin))throw new Error("PIN 6 से 12 अंकों का होना चाहिए।");
+  for(const line of lines){
+   const parts=line.split("|");
+   if(parts.length!==2||!["9","10","11","12"].includes(parts[0].trim())||!parts[1].trim())throw new Error("हर पंक्ति कक्षा|विषय के प्रारूप में लिखें। उदाहरण: 10|अंग्रेज़ी");
+   subjects.push({class:parts[0].trim(),subject:parts[1].trim()});
+  }
+  if(!subjects.length)throw new Error("कम से कम एक कक्षा और विषय दर्ज करें।");
+  const classes=[...new Set(subjects.map(x=>x.class))];
+  const credential=await createUserWithEmailAndPassword(teacherProvisioningAuth,teacherPhoneEmail(mobile),pin);
+  createdTeacher=credential.user;
+  await setDoc(doc(db,"users",createdTeacher.uid),{
+   uid:createdTeacher.uid,role:"teacher",name,mobile,classes,subjects,active:true,
+   createdAt:serverTimestamp(),approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid,
+   createdByAdmin:true
+  });
+  await signOut(teacherProvisioningAuth);
+  createdTeacher=null;
+  $("addTeacherByAdminForm").reset();
+  result.textContent="शिक्षक सफलतापूर्वक जोड़ दिए गए। Login ID: "+mobile+" | PIN: "+pin+" — PIN अभी सुरक्षित रूप से शिक्षक को दें; बाद में यह दोबारा नहीं दिखेगा।";
+  result.className="admin-result";
+  await loadApprovedTeacherList();
+ }catch(err){
+  if(createdTeacher){try{await deleteUser(createdTeacher);}catch(cleanupError){console.error("Teacher account cleanup failed:",cleanupError);}}
+  result.textContent=err.code==="auth/email-already-in-use"?"इस मोबाइल नंबर से शिक्षक Login पहले से बना हुआ है।":(err.message||"शिक्षक नहीं जोड़ा जा सका।");
+  result.className="admin-result error";
  }
 });
 function showTeacherApprovalResult(message,isError=false){const el=$("teacherApprovalResult");if(!el)return;el.textContent=message;el.className="admin-result"+(isError?" error":"");el.style.display="block";}
