@@ -1230,28 +1230,52 @@ async function loadPendingTeacherApplications(){
   snap.forEach(d=>{const x=d.data();if(x.status==="pending")rows.push({id:d.id,...x});});
   rows.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
   $("pendingTeacherList").innerHTML=rows.length?'<table><thead><tr><th>शिक्षक</th><th>मोबाइल नंबर</th><th>कक्षाएँ</th><th>चुने विषय</th><th>कार्यवाही</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+escapeHtml(x.name)+'</td><td>'+escapeHtml(x.mobile||"—")+'</td><td>'+escapeHtml((x.classes||[]).join(", "))+'</td><td>'+escapeHtml((x.subjects||[]).map(y=>y.class+"वीं - "+y.subject).join(", "))+'</td><td><button class="admin-action" data-teacher-approve="'+escapeHtml(x.id)+'" type="button">Approve</button> <button class="logout" data-teacher-reject="'+escapeHtml(x.id)+'" type="button">Reject</button></td></tr>').join("")+'</tbody></table>':"<p>कोई Pending शिक्षक आवेदन नहीं है।</p>";
-  $("pendingTeacherList").querySelectorAll("[data-teacher-approve]").forEach(b=>b.addEventListener("click",()=>approveTeacherApplication(b.dataset.teacherApprove)));
-  $("pendingTeacherList").querySelectorAll("[data-teacher-reject]").forEach(b=>b.addEventListener("click",()=>rejectTeacherApplication(b.dataset.teacherReject)));
+  $("pendingTeacherList").onclick=async event=>{
+   const approveButton=event.target.closest("[data-teacher-approve]");
+   const rejectButton=event.target.closest("[data-teacher-reject]");
+   if(approveButton){event.preventDefault();await approveTeacherApplication(approveButton.dataset.teacherApprove,approveButton);}
+   else if(rejectButton){event.preventDefault();await rejectTeacherApplication(rejectButton.dataset.teacherReject,rejectButton);}
+  };
  }catch(e){$("pendingTeacherList").textContent="शिक्षक आवेदन नहीं खुले: "+(e.message||"त्रुटि");showTeacherApprovalResult(e.message||"शिक्षक आवेदन लोड नहीं हुए।",true);}
 }
-async function approveTeacherApplication(uid){
+async function approveTeacherApplication(uid,button){
+ const original=button?button.textContent:"Approve";
+ if(button){button.disabled=true;button.textContent="Processing...";}
+ showTeacherApprovalResult("Approval प्रक्रिया चल रही है। कृपया प्रतीक्षा करें...");
  try{
   await verifyAdminSession();
   const ref=doc(db,"teacherApplications",uid),snap=await getDoc(ref);
-  if(!snap.exists()||snap.data().status!=="pending")throw new Error("Pending शिक्षक आवेदन नहीं मिला।");
-  const app=snap.data(),all=await getDocs(collection(db,"users"));
-  const occupied=[];
-  all.forEach(d=>{const x=d.data();if(x.role==="teacher"&&x.active!==false)(x.subjects||[]).forEach(y=>occupied.push(y.class+"|"+y.subject));});
-  const conflicts=(app.subjects||[]).filter(x=>occupied.includes(x.class+"|"+x.subject));
-  if(conflicts.length)throw new Error("इन विषयों पर पहले से शिक्षक नियुक्त हैं: "+conflicts.map(x=>"कक्षा "+x.class+" "+x.subject).join(", "));
+  if(!snap.exists())throw new Error("आवेदन रिकॉर्ड नहीं मिला।");
+  const app=snap.data();
+  if(app.status!=="pending")throw new Error("यह आवेदन Pending नहीं है। वर्तमान स्थिति: "+(app.status||"अज्ञात"));
+  const all=await getDocs(collection(db,"users")),occupied=[];
+  all.forEach(d=>{const x=d.data();if(x.role==="teacher"&&x.active!==false)(x.subjects||[]).forEach(y=>occupied.push(String(y.class)+"|"+String(y.subject)));});
+  const conflicts=(app.subjects||[]).filter(x=>occupied.includes(String(x.class)+"|"+String(x.subject)));
+  if(conflicts.length)throw new Error("विषय पहले से आवंटित हैं: "+conflicts.map(x=>"कक्षा "+x.class+" "+x.subject).join(", "));
   await setDoc(doc(db,"users",uid),{uid,role:"teacher",name:app.name,mobile:app.mobile,classes:app.classes||[],subjects:app.subjects||[],active:true,approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
   await updateDoc(ref,{status:"approved",approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
-  await loadPendingTeacherApplications();showTeacherApprovalResult("शिक्षक "+app.name+" का पंजीकरण स्वीकृत हो गया।");
- }catch(e){showTeacherApprovalResult(e.message||"शिक्षक आवेदन स्वीकृत नहीं हुआ।",true);}
+  showTeacherApprovalResult("स्वीकृत: "+app.name+" का पंजीकरण सफल रहा।");
+  await loadPendingTeacherApplications();
+ }catch(e){
+  console.error("Teacher approval failed:",e);
+  showTeacherApprovalResult("Approval नहीं हुआ: "+(e.message||"अज्ञात त्रुटि")+(e.code?" ["+e.code+"]":""),true);
+  if(button){button.disabled=false;button.textContent=original;}
+ }
 }
-async function rejectTeacherApplication(uid){
- try{await verifyAdminSession();await updateDoc(doc(db,"teacherApplications",uid),{status:"rejected",rejectedAt:serverTimestamp(),rejectedBy:auth.currentUser.uid});await loadPendingTeacherApplications();showTeacherApprovalResult("शिक्षक आवेदन Reject कर दिया गया।");}
- catch(e){showTeacherApprovalResult(e.message||"आवेदन Reject नहीं हुआ।",true);}
+async function rejectTeacherApplication(uid,button){
+ const original=button?button.textContent:"Reject";
+ if(button){button.disabled=true;button.textContent="Processing...";}
+ showTeacherApprovalResult("Reject प्रक्रिया चल रही है। कृपया प्रतीक्षा करें...");
+ try{
+  await verifyAdminSession();
+  await updateDoc(doc(db,"teacherApplications",uid),{status:"rejected",rejectedAt:serverTimestamp(),rejectedBy:auth.currentUser.uid});
+  showTeacherApprovalResult("आवेदन Reject कर दिया गया।");
+  await loadPendingTeacherApplications();
+ }catch(e){
+  console.error("Teacher rejection failed:",e);
+  showTeacherApprovalResult("Reject नहीं हुआ: "+(e.message||"अज्ञात त्रुटि")+(e.code?" ["+e.code+"]":""),true);
+  if(button){button.disabled=false;button.textContent=original;}
+ }
 }
 async function loadPendingStudents(){
  try {
