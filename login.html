@@ -1248,10 +1248,7 @@ async function approveTeacherApplication(uid,button){
   if(!snap.exists())throw new Error("आवेदन रिकॉर्ड नहीं मिला।");
   const app=snap.data();
   if(app.status!=="pending")throw new Error("यह आवेदन Pending नहीं है। वर्तमान स्थिति: "+(app.status||"अज्ञात"));
-  const all=await getDocs(collection(db,"users")),occupied=[];
-  all.forEach(d=>{const x=d.data();if(x.role==="teacher"&&x.active!==false)(x.subjects||[]).forEach(y=>occupied.push(String(y.class)+"|"+String(y.subject)));});
-  const conflicts=(app.subjects||[]).filter(x=>occupied.includes(String(x.class)+"|"+String(x.subject)));
-  if(conflicts.length)throw new Error("विषय पहले से आवंटित हैं: "+conflicts.map(x=>"कक्षा "+x.class+" "+x.subject).join(", "));
+  // एक ही कक्षा/विषय के लिए एक से अधिक शिक्षक नियुक्त हो सकते हैं।
   await setDoc(doc(db,"users",uid),{uid,role:"teacher",name:app.name,mobile:app.mobile,classes:app.classes||[],subjects:app.subjects||[],active:true,approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
   await updateDoc(ref,{status:"approved",approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});
   showTeacherApprovalResult("स्वीकृत: "+app.name+" का पंजीकरण सफल रहा।");
