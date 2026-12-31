@@ -79,7 +79,18 @@ service cloud.firestore {
                    (isTeacher() &&
                     get(/databases/$(database)/documents/users/$(request.auth.uid)).data.classes.hasAny([resource.data.class])));
 
-      allow create, update, delete: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() ||
+                    (isTeacher() &&
+                     get(/databases/$(database)/documents/users/$(request.auth.uid)).data.classes.hasAny([resource.data.class]) &&
+                     request.resource.data.class == resource.data.class &&
+                     request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                       'attendanceRecords', 'attendancePresent',
+                       'attendanceTotal', 'attendanceUpdatedAt'
+                     ]) &&
+                     request.resource.data.attendanceRecords is map &&
+                     request.resource.data.attendancePresent is number &&
+                     request.resource.data.attendanceTotal is number);
 
       match /vocationalAssessments/{assessmentId} {
         allow read: if isAdmin() ||
