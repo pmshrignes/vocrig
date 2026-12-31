@@ -114,6 +114,12 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <div id="adminMasterDashboardStatus" class="admin-result" role="status">डैशबोर्ड लोड हो रहा है...</div>
 <div id="adminMasterDashboardCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:14px 0"></div>
 <div id="adminMasterDashboardClasswise" class="admin-list"></div>
+<div style="border-top:1px solid #dce8ee;margin-top:18px;padding-top:16px">
+ <h4>💾 Data Backup</h4>
+ <p class="hint">मुख्य VOCRIG रिकॉर्ड, अंक, Practical Assessment, Internship/OJT और Gallery का JSON Backup डाउनलोड करें। Aadhaar/Bank के गोपनीय विवरण इसमें शामिल नहीं होंगे।</p>
+ <button class="logout" type="button" id="downloadVocrigBackup">⬇️ Download Full Data Backup</button>
+ <div id="vocrigBackupStatus" class="admin-result" role="status"></div>
+</div>
 </div></details><details class="admin-accordion" id="galleryAdminAccordion">
 <summary>🖼️ Photo Gallery Management</summary><div class="accordion-content">
 <h3>🖼️ Photo Gallery में फोटो अपलोड करें</h3>
@@ -967,6 +973,8 @@ function setupAdminMasterDashboard(){
  if(!button||button.dataset.ready==="true")return;
  button.dataset.ready="true";
  button.addEventListener("click",loadAdminMasterDashboard);
+ const backupButton=$("downloadVocrigBackup");
+ if(backupButton&&backupButton.dataset.ready!=="true"){backupButton.dataset.ready="true";backupButton.addEventListener("click",downloadVocrigDataBackup);}
  loadAdminMasterDashboard();
 }
 async function loadAdminMasterDashboard(){
@@ -1005,6 +1013,52 @@ async function loadAdminMasterDashboard(){
  }catch(err){
   status.textContent=err.message||"डैशबोर्ड लोड नहीं हो सका।";status.className="admin-result error";status.style.display="block";
  }
+}
+
+async function downloadVocrigDataBackup(){
+ const button=$("downloadVocrigBackup"),status=$("vocrigBackupStatus");
+ if(!button||!status)return;
+ button.disabled=true;status.textContent="Backup तैयार हो रहा है... कृपया पेज बंद न करें।";status.className="admin-result";status.style.display="block";
+ try{
+  await verifyAdminSession();
+  const rootNames=["students","users","teacherApplications","registrations","notices","schoolEvents","hospitalOjtBatches","galleryPhotos"];
+  const root={};
+  for(const name of rootNames){
+   const snap=await getDocs(collection(db,name));
+   root[name]=snap.docs.map(d=>({id:d.id,...d.data()}));
+   status.textContent=name+" रिकॉर्ड सुरक्षित रूप से पढ़े जा रहे हैं...";
+  }
+  const studentSubcollections=["subjectMarks","vocationalAssessments","internshipLogs"];
+  const studentDetails=[];
+  for(let i=0;i<root.students.length;i++){
+   const student=root.students[i],subcollections={};
+   for(const name of studentSubcollections){
+    const snap=await getDocs(collection(db,"students",student.id,name));
+    subcollections[name]=snap.docs.map(d=>({id:d.id,...d.data()}));
+   }
+   studentDetails.push({studentId:student.id,subcollections});
+   if((i+1)%10===0||i===root.students.length-1)status.textContent="विद्यार्थी उप-रिकॉर्ड: "+(i+1)+" / "+root.students.length;
+  }
+  const batchAttendance=[];
+  for(const batch of root.hospitalOjtBatches){
+   const snap=await getDocs(collection(db,"hospitalOjtBatches",batch.id,"attendance"));
+   batchAttendance.push({batchId:batch.id,attendance:snap.docs.map(d=>({id:d.id,...d.data()}))});
+  }
+  const backup={application:"VOCRIG",backupVersion:1,generatedAt:new Date().toISOString(),note:"इस बैकअप में privateStudentData (Aadhaar/Bank विवरण) और Firebase Authentication PIN/password शामिल नहीं हैं।",collections:root,studentSubcollections:studentDetails,hospitalOjtAttendance:batchAttendance};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  const date=new Date().toISOString().slice(0,10);
+  a.href=url;a.download="VOCRIG_Full_Backup_"+date+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  const size=(blob.size/1024/1024).toFixed(2);
+  status.textContent="Backup डाउनलोड शुरू हो गया। फ़ाइल आकार: "+size+" MB · गोपनीय Aadhaar/Bank विवरण शामिल नहीं हैं।";
+  status.className="admin-result";
+ }catch(err){
+  console.error("VOCRIG backup failed:",err);
+  status.textContent="Backup नहीं बन पाया: "+(err.message||"कृपया दोबारा प्रयास करें।");
+  status.className="admin-result error";
+ }finally{button.disabled=false;}
 }
 function setupVocationalPerformanceDashboard(){
  const cls=$("performanceClass"),trade=$("performanceTrade"),exam=$("performanceExam"),status=$("vocationalPerformanceStatus"),out=$("vocationalPerformanceOutput"),print=$("printVocationalPerformance");
