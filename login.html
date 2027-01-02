@@ -235,7 +235,6 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
 <footer>© <span id="year"></span> VOCRIG · Vocational Education</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, deleteUser, getIdTokenResult, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
@@ -1109,7 +1108,6 @@ async function downloadVocrigStudentsOnly(){
   status.className="admin-result error";
  }finally{button.disabled=false;}
 }
-
 
 async function downloadVocrigExcelBackup(){
  const button=$("downloadVocrigExcelBackup"),status=$("vocrigBackupStatus");
