@@ -1127,7 +1127,7 @@ function parseBulkStudentDob(value){
  }
  const s=String(value??"").trim();
  let m=s.match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})$/);
- if(m){const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]);if(month<1||month>12||day<1||day>31)return null;return {iso:year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0"),pin:String(month).padStart(2,"0")+String(year)};}
+ if(m){const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]);if(month<1||month>12||day<1||day>31||new Date(Date.UTC(year,month-1,day)).getUTCMonth()!==month-1||new Date(Date.UTC(year,month-1,day)).getUTCDate()!==day)return null;return {iso:year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0"),pin:String(month).padStart(2,"0")+String(year)};}
  m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
  if(m){const year=Number(m[1]),month=Number(m[2]),day=Number(m[3]);if(month<1||month>12||day<1||day>31)return null;return {iso:year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0"),pin:String(month).padStart(2,"0")+String(year)};}
  return null;
@@ -1151,7 +1151,7 @@ function readBulkStudentRows(workbook){
 function downloadBulkStudentCredentials(rows){
  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
  const csv="Name,Class,Roll Number,Mobile Number,Login PIN\r\n"+rows.map(x=>[x.name,x.class,x.rollNumber,x.mobile,x.pin].map(q).join(",")).join("\r\n");
- const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+ const blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="VOCRIG_New_Student_Logins_"+new Date().toISOString().slice(0,10)+".csv";
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
