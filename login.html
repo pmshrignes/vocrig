@@ -119,6 +119,7 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
  <p class="hint">मुख्य VOCRIG रिकॉर्ड, अंक, Practical Assessment, Internship/OJT और Gallery का JSON Backup डाउनलोड करें। Aadhaar/Bank के गोपनीय विवरण इसमें शामिल नहीं होंगे।</p>
  <button class="logout" type="button" id="downloadVocrigBackup">⬇️ Download Full Data Backup</button>
  <button class="logout" type="button" id="downloadVocrigExcelBackup" style="margin-left:8px">📊 Download Excel Backup (.xls)</button>
+ <button class="logout" type="button" id="downloadVocrigStudentsOnly" style="margin-left:8px">👨‍🎓 केवल विद्यार्थियों का डेटा डाउनलोड करें (.xls)</button>
  <div id="vocrigBackupStatus" class="admin-result" role="status"></div>
 </div>
 </div></details><details class="admin-accordion" id="galleryAdminAccordion">
@@ -978,6 +979,8 @@ function setupAdminMasterDashboard(){
  if(backupButton&&backupButton.dataset.ready!=="true"){backupButton.dataset.ready="true";backupButton.addEventListener("click",downloadVocrigDataBackup);}
  const excelButton=$("downloadVocrigExcelBackup");
  if(excelButton&&excelButton.dataset.ready!=="true"){excelButton.dataset.ready="true";excelButton.addEventListener("click",downloadVocrigExcelBackup);}
+ const studentsOnlyButton=$("downloadVocrigStudentsOnly");
+ if(studentsOnlyButton&&studentsOnlyButton.dataset.ready!=="true"){studentsOnlyButton.dataset.ready="true";studentsOnlyButton.addEventListener("click",downloadVocrigStudentsOnly);}
  loadAdminMasterDashboard();
 }
 async function loadAdminMasterDashboard(){
@@ -1060,6 +1063,48 @@ async function downloadVocrigDataBackup(){
  }catch(err){
   console.error("VOCRIG backup failed:",err);
   status.textContent="Backup नहीं बन पाया: "+(err.message||"कृपया दोबारा प्रयास करें।");
+  status.className="admin-result error";
+ }finally{button.disabled=false;}
+}
+
+async function downloadVocrigStudentsOnly(){
+ const button=$("downloadVocrigStudentsOnly"),status=$("vocrigBackupStatus");
+ if(!button||!status)return;
+ button.disabled=true;status.textContent="केवल विद्यार्थियों का डेटा तैयार हो रहा है...";status.className="admin-result";status.style.display="block";
+ try{
+  await verifyAdminSession();
+  const snap=await getDocs(collection(db,"students"));
+  const blocked=/aadhaar|aadhar|bank|accountnumber|account_number|ifsc|upi|pin|password|otp|secret|token/i;
+  const rows=snap.docs.map(d=>{
+   const data=d.data(),clean={Student_ID:d.id};
+   Object.keys(data).sort().forEach(key=>{
+    if(!blocked.test(key))clean[key]=data[key];
+   });
+   return clean;
+  });
+  const esc=v=>String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
+  const cell=v=>{
+   if(v===null||v===undefined)return '<Cell><Data ss:Type="String"></Data></Cell>';
+   let value=v;
+   if(typeof value==="object"){
+    if(typeof value.toDate==="function")value=value.toDate().toISOString();
+    else value=JSON.stringify(value);
+   }
+   const type=typeof value==="number"&&Number.isFinite(value)?"Number":"String";
+   return '<Cell><Data ss:Type="'+type+'">'+esc(value)+'</Data></Cell>';
+  };
+  const keys=[...new Set(rows.flatMap(row=>Object.keys(row)))];
+  const header='<Row>'+keys.map(cell).join("")+'</Row>';
+  const body=rows.map(row=>'<Row>'+keys.map(k=>cell(row[k])).join("")+'</Row>').join("");
+  const xml='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Students"><Table>'+header+body+'</Table></Worksheet></Workbook>';
+  const blob=new Blob([xml],{type:"application/vnd.ms-excel;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a"),date=new Date().toISOString().slice(0,10);
+  a.href=url;a.download="VOCRIG_Students_Only_"+date+".xls";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  status.textContent="केवल "+rows.length+" विद्यार्थियों का डेटा डाउनलोड शुरू हो गया। अन्य रिकॉर्ड, अंक, शिक्षक और गोपनीय PIN/पासवर्ड शामिल नहीं हैं।";
+  status.className="admin-result";
+ }catch(err){
+  console.error("VOCRIG students-only export failed:",err);
+  status.textContent="विद्यार्थी डेटा डाउनलोड नहीं हो पाया: "+(err.message||"कृपया दोबारा प्रयास करें।");
   status.className="admin-result error";
  }finally{button.disabled=false;}
 }
