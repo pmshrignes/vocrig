@@ -1710,25 +1710,40 @@ function fillAdminProfile(uid){const s=recordStudentsCache.find(x=>x.uid===uid);
 
 async function openRequestedStudentEditor(){
  const params=new URLSearchParams(window.location.search);
- const cls=params.get("editClass"),roll=params.get("editRoll"),name=params.get("editName");
+ const cls=params.get("editClass"),roll=params.get("editRoll"),name=params.get("editName"),father=params.get("editFather")||"";
  if(!cls||(!roll&&!name))return;
  const normalize=value=>String(value||"").trim().toLocaleLowerCase();
  let student=recordStudentsCache.find(s=>String(s.cls)===String(cls)&&roll&&normalize(s.roll)===normalize(roll));
  if(!student&&name)student=recordStudentsCache.find(s=>String(s.cls)===String(cls)&&normalize(s.name)===normalize(name));
  const out=$("profileUpdateResult");
- if(!student){
-  out.textContent="इस विद्यार्थी का VOCRIG में Login/Profile रिकॉर्ड अभी नहीं मिला। पहले Admin Dashboard में विद्यार्थी का रिकॉर्ड जोड़ें; उसके बाद यहाँ Edit किया जा सकेगा।";
-  out.className="admin-result error";out.style.display="block";
- }else{
+ if(student){
   $("profileStudentSelect").value=student.uid;
   fillAdminProfile(student.uid);
   await loadPrivateStudentData(student.uid);
   out.textContent=student.name+" का रिकॉर्ड चुना गया है। जानकारी सुधारकर ‘बदलाव सेव करें’ दबाएँ।";
   out.className="admin-result";out.style.display="block";
+  let node=$("profileStudentSelect");
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  $("profileStudentSelect").scrollIntoView({behavior:"smooth",block:"center"});
+  return;
  }
- let node=$("profileStudentSelect");
- while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
- $("profileStudentSelect").scrollIntoView({behavior:"smooth",block:"center"});
+ const addForm=$("addStudentForm");
+ if(addForm){
+  $("newStudentName").value=name||"";
+  $("newStudentFather").value=father;
+  $("newStudentRoll").value=roll||"";
+  $("newStudentClass").value=cls;
+  $("newStudentTrade").value="Healthcare";
+  let node=addForm;
+  while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+  const status=$("studentCreateResult");
+  status.textContent="यह विद्यार्थी अभी VOCRIG Login/Profile में दर्ज नहीं है। नाम और कक्षा भर दिए गए हैं। पिता का नाम या रोल नंबर खाली हो तो सही जानकारी भरें, फिर ‘विद्यार्थी जोड़ें और PIN बनाएँ’ दबाएँ।";
+  status.className="admin-result";status.style.display="block";
+  addForm.scrollIntoView({behavior:"smooth",block:"center"});
+ }else{
+  out.textContent="इस विद्यार्थी का VOCRIG रिकॉर्ड नहीं मिला। Admin Dashboard में नया विद्यार्थी जोड़ें।";
+  out.className="admin-result error";out.style.display="block";
+ }
 }
 
 $("profileStudentSelect").addEventListener("change",async e=>{fillAdminProfile(e.target.value);await loadPrivateStudentData(e.target.value);});
