@@ -417,7 +417,7 @@ async function openDashboard(user, expectedRole){
   $("adminTools").classList.toggle("hidden",expectedRole!=="admin");
   $("studentRecords").classList.toggle("hidden",expectedRole!=="student");
   if(expectedRole==="student") { setupInternshipLogbook(); await loadStudentRecords(user.uid); }
-  if(expectedRole==="admin") { setupAdminMasterDashboard(); setupAdminVocSkillReport(); setupInternshipOjtSummary(); setupAdminInternshipReport(); setupCertificateTypeSelector(); setupAdminInternshipCertificate(); setupHospitalOjtCertificate(); setupAdminOjtReport(); setupAdminStudentProgressReport(); setupVocationalMeritList(); await loadPendingTeacherApplications(); await loadPendingStudents(); await loadStudentList(); await loadRecordStudentOptions(); setupVocationalDigitalPortfolio(); setupInspectionReport(); setupVocationalPerformanceDashboard(); }
+  if(expectedRole==="admin") { setupAdminMasterDashboard(); setupAdminVocSkillReport(); setupInternshipOjtSummary(); setupAdminInternshipReport(); setupCertificateTypeSelector(); setupAdminInternshipCertificate(); setupHospitalOjtCertificate(); setupAdminOjtReport(); setupAdminStudentProgressReport(); setupVocationalMeritList(); await loadPendingTeacherApplications(); await loadPendingStudents(); await loadStudentList(); await loadRecordStudentOptions(); await openRequestedStudentEditor(); setupVocationalDigitalPortfolio(); setupInspectionReport(); setupVocationalPerformanceDashboard(); }
 }
 // Restore the existing session after a page refresh; do not sign the user out.
 let initialAuthCheckComplete=false;
@@ -1707,6 +1707,30 @@ async function rejectStudent(uid){
 let recordStudentsCache=[];
 function renderAdminProfileOptions(){const select=$("profileStudentSelect");if(!select)return;const current=select.value;select.innerHTML='<option value="">विद्यार्थी चुनें</option>'+recordStudentsCache.map(s=>'<option value="'+escapeHtml(s.uid)+'">'+escapeHtml(s.name)+' — कक्षा '+escapeHtml(s.cls)+' / रोल '+escapeHtml(s.roll)+'</option>').join("");if(recordStudentsCache.some(s=>s.uid===current))select.value=current;}
 function fillAdminProfile(uid){const s=recordStudentsCache.find(x=>x.uid===uid);$("editProfileName").value=s?s.name:"";$("editProfileFather").value=s?s.father:"";$("editProfileMother").value=s?s.motherName||"":"";$("editProfileMobile").value=s?s.mobile:"";$("editProfileRoll").value=s?s.roll:"";$("editProfileDob").value=s?s.dob||"":"";$("editProfileGender").value=s?s.gender||"":"";$("editProfileClass").value=s?s.cls:"9";$("editProfileTrade").value=s?s.trade||"Healthcare":"Healthcare";$("editProfileSession").value=s?s.admissionSession||"":"";$("editProfileAddress").value=s?s.address||"":"";$("editProfilePhoto").value="";$("editProfilePhotoPreview").innerHTML=s&&s.photoData?'<img src="'+escapeHtml(s.photoData)+'" alt="वर्तमान फोटो" style="width:84px;height:84px;object-fit:cover;border-radius:10px">':"वर्तमान फोटो उपलब्ध नहीं है।";}
+
+async function openRequestedStudentEditor(){
+ const params=new URLSearchParams(window.location.search);
+ const cls=params.get("editClass"),roll=params.get("editRoll"),name=params.get("editName");
+ if(!cls||(!roll&&!name))return;
+ const normalize=value=>String(value||"").trim().toLocaleLowerCase();
+ let student=recordStudentsCache.find(s=>String(s.cls)===String(cls)&&roll&&normalize(s.roll)===normalize(roll));
+ if(!student&&name)student=recordStudentsCache.find(s=>String(s.cls)===String(cls)&&normalize(s.name)===normalize(name));
+ const out=$("profileUpdateResult");
+ if(!student){
+  out.textContent="इस विद्यार्थी का VOCRIG में Login/Profile रिकॉर्ड अभी नहीं मिला। पहले Admin Dashboard में विद्यार्थी का रिकॉर्ड जोड़ें; उसके बाद यहाँ Edit किया जा सकेगा।";
+  out.className="admin-result error";out.style.display="block";
+ }else{
+  $("profileStudentSelect").value=student.uid;
+  fillAdminProfile(student.uid);
+  await loadPrivateStudentData(student.uid);
+  out.textContent=student.name+" का रिकॉर्ड चुना गया है। जानकारी सुधारकर ‘बदलाव सेव करें’ दबाएँ।";
+  out.className="admin-result";out.style.display="block";
+ }
+ let node=$("profileStudentSelect");
+ while(node){if(node.tagName==="DETAILS")node.open=true;node=node.parentElement;}
+ $("profileStudentSelect").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
 $("profileStudentSelect").addEventListener("change",async e=>{fillAdminProfile(e.target.value);await loadPrivateStudentData(e.target.value);});
 async function loadPrivateStudentData(uid){
  const status=$("privateDataStatus");status.textContent="";
