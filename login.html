@@ -122,14 +122,6 @@ label{display:block;font-weight:700;margin:15px 0 6px}input{width:100%;padding:1
  <button class="logout" type="button" id="downloadVocrigStudentsOnly" style="margin-left:8px">👨‍🎓 केवल विद्यार्थियों का डेटा डाउनलोड करें (.xls)</button>
  <div id="vocrigBackupStatus" class="admin-result" role="status"></div>
 </div>
-<div style="border-top:1px solid #dce8ee;margin-top:18px;padding-top:16px">
- <h4>👨‍🎓 Bulk Student Registration</h4>
- <p class="hint">Registration Data For Website.xlsx अपलोड करें। जिन विद्यार्थियों का मोबाइल नंबर या DOB उपलब्ध नहीं है, वे छोड़ दिए जाएँगे। पहले से मौजूद मोबाइल/रोल नंबर दोबारा रजिस्टर नहीं होंगे। एक ही मोबाइल या रोल नंबर दोहराने वाले रिकॉर्ड भी छोड़ दिए जाएँगे।</p>
- <label for="bulkStudentExcel">विद्यार्थियों की Excel फाइल (.xlsx)</label>
- <input id="bulkStudentExcel" type="file" accept=".xlsx,.xls">
- <button class="logout" type="button" id="bulkStudentRegisterBtn" style="margin-top:10px">📥 पात्र विद्यार्थियों का Registration करें</button>
- <div id="bulkStudentRegistrationStatus" class="admin-result" role="status"></div>
-</div>
 </div></details><details class="admin-accordion" id="galleryAdminAccordion">
 <summary>🖼️ Photo Gallery Management</summary><div class="accordion-content">
 <h3>🖼️ Photo Gallery में फोटो अपलोड करें</h3>
@@ -1118,98 +1110,6 @@ async function downloadVocrigStudentsOnly(){
  }finally{button.disabled=false;}
 }
 
-
-function parseBulkStudentDob(value){
- if(value instanceof Date&&!Number.isNaN(value.getTime()))return {iso:value.toISOString().slice(0,10),pin:String(value.getUTCMonth()+1).padStart(2,"0")+String(value.getUTCFullYear())};
- if(typeof value==="number"&&window.XLSX?.SSF){
-  const d=XLSX.SSF.parse_date_code(value);
-  if(d&&d.y&&d.m&&d.d)return {iso:d.y+"-"+String(d.m).padStart(2,"0")+"-"+String(d.d).padStart(2,"0"),pin:String(d.m).padStart(2,"0")+String(d.y)};
- }
- const s=String(value??"").trim();
- let m=s.match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})$/);
- if(m){const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]);if(month<1||month>12||day<1||day>31||new Date(Date.UTC(year,month-1,day)).getUTCMonth()!==month-1||new Date(Date.UTC(year,month-1,day)).getUTCDate()!==day)return null;return {iso:year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0"),pin:String(month).padStart(2,"0")+String(year)};}
- m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
- if(m){const year=Number(m[1]),month=Number(m[2]),day=Number(m[3]);if(month<1||month>12||day<1||day>31)return null;return {iso:year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0"),pin:String(month).padStart(2,"0")+String(year)};}
- return null;
-}
-function bulkCell(v){return v===null||v===undefined?"":String(v).trim();}
-function readBulkStudentRows(workbook){
- const out=[];
- workbook.SheetNames.forEach(sheetName=>{
-  const match=sheetName.match(/(9|10|11|12)/);if(!match)return;
-  const cls=match[1],rows=XLSX.utils.sheet_to_json(workbook.Sheets[sheetName],{header:1,raw:true,defval:""});
-  rows.slice(3).forEach(row=>{
-   let roll,stream,name,father,mother,dob,gender,mobile,address;
-   if(cls==="9"||cls==="10"){[,roll,name]=row;name=[row[2],row[3]].map(bulkCell).filter(Boolean).join(" ");father=[row[4],row[5]].map(bulkCell).filter(Boolean).join(" ");mother=bulkCell(row[6]);dob=row[7];gender=bulkCell(row[8]);mobile=normalizeMobile(row[9]);address=bulkCell(row[10]);stream="";}
-   else{stream=bulkCell(row[1]);roll=bulkCell(row[2]);name=[row[3],row[4]].map(bulkCell).filter(Boolean).join(" ");father=[row[5],row[6]].map(bulkCell).filter(Boolean).join(" ");mother=bulkCell(row[7]);dob=row[8];gender=bulkCell(row[9]);mobile=normalizeMobile(row[10]);address=bulkCell(row[11]);}
-   if(!name&&!roll&&!mobile)return;
-   out.push({class:cls,rollNumber:bulkCell(roll),name,fatherName:father,motherName:mother,dobValue:dob,gender,mobile,address,stream,trade:"Healthcare"});
-  });
- });
- return out;
-}
-function downloadBulkStudentCredentials(rows){
- const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
- const csv="Name,Class,Roll Number,Mobile Number,Login PIN\r\n"+rows.map(x=>[x.name,x.class,x.rollNumber,x.mobile,x.pin].map(q).join(",")).join("\r\n");
- const blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="VOCRIG_New_Student_Logins_"+new Date().toISOString().slice(0,10)+".csv";
- document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-}
-$("bulkStudentRegisterBtn")?.addEventListener("click",async()=>{
- const button=$("bulkStudentRegisterBtn"),input=$("bulkStudentExcel"),status=$("bulkStudentRegistrationStatus");
- if(!button||!input||!status)return;
- button.disabled=true;status.style.display="block";status.className="admin-result";
- let created=[],skipped=0,failed=0;
- try{
-  await verifyAdminSession();
-  if(!window.XLSX)throw new Error("Excel reader लोड नहीं हुआ। इंटरनेट कनेक्शन जाँचकर पेज Refresh करें।");
-  const file=input.files?.[0];if(!file)throw new Error("पहले Excel फाइल चुनें।");
-  const workbook=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
-  const source=readBulkStudentRows(workbook);
-  if(!source.length)throw new Error("Excel में कक्षा 9वीं से 12वीं तक का विद्यार्थी डेटा नहीं मिला।");
-  status.textContent="मौजूदा विद्यार्थियों और लंबित पंजीकरण की जाँच हो रही है...";
-  const [studentSnap,userSnap,regSnap]=await Promise.all([getDocs(collection(db,"students")),getDocs(collection(db,"users")),getDocs(collection(db,"registrations"))]);
-  const existing=[...studentSnap.docs.map(d=>d.data()),...userSnap.docs.map(d=>d.data()).filter(x=>x.role==="student"),...regSnap.docs.map(d=>d.data())];
-  const existingMobiles=new Set(existing.map(x=>normalizeMobile(x.mobile)).filter(x=>x.length===10));
-  const existingRolls=new Set(existing.map(x=>String(x.rollNumber||"").trim()).filter(Boolean));
-  const mobileCounts=new Map(),rollCounts=new Map();
-  source.forEach(x=>{if(x.mobile)mobileCounts.set(x.mobile,(mobileCounts.get(x.mobile)||0)+1);if(x.rollNumber)rollCounts.set(x.rollNumber,(rollCounts.get(x.rollNumber)||0)+1);});
-  const sourceSeenMobiles=new Set(),sourceSeenRolls=new Set();
-  let noMobileOrDob=0,duplicates=0,already=0;
-  await signOut(studentAuth).catch(()=>{});
-  for(let index=0;index<source.length;index++){
-   const x=source[index],dob=parseBulkStudentDob(x.dobValue);
-   if(!validMobile(x.mobile)||!dob){noMobileOrDob++;skipped++;continue;}
-   if((mobileCounts.get(x.mobile)||0)>1||(x.rollNumber&&(rollCounts.get(x.rollNumber)||0)>1)||sourceSeenMobiles.has(x.mobile)||(x.rollNumber&&sourceSeenRolls.has(x.rollNumber))){
-    duplicates++;skipped++;continue;
-   }
-   sourceSeenMobiles.add(x.mobile);if(x.rollNumber)sourceSeenRolls.add(x.rollNumber);
-   if(existingMobiles.has(x.mobile)||(x.rollNumber&&existingRolls.has(x.rollNumber))){already++;skipped++;continue;}
-   let newUser=null;
-   try{
-    const credential=await createUserWithEmailAndPassword(studentAuth,phoneEmail(x.mobile),dob.pin);newUser=credential.user;
-    const uid=newUser.uid,profile={uid,role:"student",name:x.name,fatherName:x.fatherName,motherName:x.motherName,dob:dob.iso,gender:x.gender,mobile:x.mobile,class:x.class,rollNumber:x.rollNumber,trade:x.trade,stream:x.stream||"",address:x.address||"",active:true,approvedAt:serverTimestamp(),createdAt:serverTimestamp()};
-    await setDoc(doc(db,"users",uid),profile);
-    await setDoc(doc(db,"students",uid),{...profile,ownerUid:uid});
-    created.push({name:x.name,class:x.class,rollNumber:x.rollNumber,mobile:x.mobile,pin:dob.pin});
-    existingMobiles.add(x.mobile);if(x.rollNumber)existingRolls.add(x.rollNumber);
-    await signOut(studentAuth);newUser=null;
-   }catch(err){
-    failed++;
-    if(newUser){try{await deleteDoc(doc(db,"users",newUser.uid));await deleteDoc(doc(db,"students",newUser.uid));await deleteUser(newUser);}catch(cleanupErr){console.error("Bulk student rollback failed",cleanupErr);}}
-    await signOut(studentAuth).catch(()=>{});
-    if(err.code==="auth/email-already-in-use"){already++;failed--;}
-    console.error("Bulk student registration failed",x.name,err);
-   }
-   if((index+1)%5===0||index===source.length-1)status.textContent="प्रक्रिया जारी है: "+(index+1)+" / "+source.length+" रिकॉर्ड जाँचे गए...";
-  }
-  if(created.length)downloadBulkStudentCredentials(created);
-  status.textContent="काम पूरा हुआ। सफल Registration: "+created.length+" | पहले से मौजूद: "+already+" | मोबाइल/DOB अधूरा: "+noMobileOrDob+" | दोहराए मोबाइल/रोल: "+duplicates+" | अन्य त्रुटियाँ: "+failed+". नए विद्यार्थियों के Login विवरण की CSV डाउनलोड शुरू हो गई है।";
-  status.className="admin-result";
- }catch(err){status.textContent=err.message||"Bulk Registration पूरा नहीं हो सका।";status.className="admin-result error";}
- finally{button.disabled=false;}
-});
 
 async function downloadVocrigExcelBackup(){
  const button=$("downloadVocrigExcelBackup"),status=$("vocrigBackupStatus");
